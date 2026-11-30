@@ -760,7 +760,7 @@ pre {
   color: var(--blue);
 }
 
-/* ---------------------------------------------------------------- how to use: numbered steps, white cards, light pictures */
+/* ---------------------------------------------------------------- how to buy: numbered steps, white cards, light pictures */
 .guide::before {
   background: linear-gradient(180deg, transparent, var(--blue-line) 8%, var(--blue-line) 92%, transparent);
   opacity: 1;
