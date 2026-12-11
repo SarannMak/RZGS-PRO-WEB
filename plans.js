@@ -3,8 +3,10 @@
    the header, and the plans pop-up. Every page with the site header uses this file.
    The plans are written once, in PLANS below.
 
-   A link with data-plans opens the plans: for someone with no account yet it goes
-   to the sign-up page first, and the plans open when they are back (see auth.js).
+   A link with data-plans opens the plans. For someone with no account yet, a link
+   that says "plans" opens them too; a free-trial link, or choosing a plan, goes to
+   the sign-up page first, and the plans open when they are back (see auth.js).
+   A link with data-signed-in-href goes there instead for someone logged in.
    ========================================================================== */
 (() => {
   'use strict';
@@ -18,10 +20,11 @@
   const AFTER_KEY = 'rzgs_after_login'; // the page to come back to after signing in
   const BAR_KEY = 'rzgs_trial_bar_closed';
   const PROFILE_KEY = 'rzgs_profile'; // name, picture and plan, so the header is right at once
-  const BUSY_MS = 900; // how long "Processing..." stays at least
+  const BUSY_MS = 900; // how long "Processing..." (or a button's own data-busy-label words) stays at least
   const COMMUNITY_URL = 'https://t.me/+NvCIdtTmMIViMjg9';
   const JUST_IN_KEY = 'rzgs_just_in'; // auth.js leaves this for the next page, right after logging in
   const PRICES_KEY = 'rzgs_prices2'; // the Elite and VIP prices, as web_prices() said them last (for this visit)
+  const PICK_KEY = 'rzgs_plan_pick'; // the plan a visitor chose before signing up: the plans open on it afterwards
 
   // This file sits in the site's top folder, so other pages are found from here on any page.
   const SITE = new URL('./', document.currentScript.src);
@@ -58,6 +61,8 @@
     share: icon('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/>'),
     send: icon('<path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.63l-19 6.5a.5.5 0 0 0-.02.93l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/>'),
     timer: icon('<path d="M10 2h4M12 14l3-3"/><circle cx="12" cy="14" r="8"/>'),
+    spark: icon('<path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.13-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.13a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.13 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0z"/>'),
+    down: icon('<path d="m6 9 6 6 6-6"/>'),
   };
   const SPINNER = '<span class="plan-spin" aria-hidden="true"></span>';
 
@@ -71,8 +76,8 @@
     {
       id: 'trial', name: 'Free', tone: 'free', icon: 'zap', chip: '7 days',
       lead: 'Get familiar with the strategy.',
-      box: ['7 days on 1 MT5 account', 'Starts when your trial is approved', 'One free trial per person'],
-      amount: '$0', per: '/ 7 days', button: 'Claim Free Trial', under: 'No payment needed',
+      box: ['7 days on 1 MT5 account', 'Starts when your trial is approved'], tag: 'No payment needed',
+      amount: '$0', per: '/ 7 days', button: 'Claim Free Trial', under: 'One free trial per person',
       get: ['The same RZGS-PRO gold bot as Elite', 'Bot file and Bot Password on your dashboard', 'Phone control app', 'P/L Report in your account'],
       needs: [NEEDS_PARTNER, NEEDS_PC],
       not: ['VIP mode', 'Any broker of your choice'],
@@ -105,7 +110,8 @@
     const cents = Math.round(Number(value) * 100) / 100;
     return `$${Number.isInteger(cents) ? cents : cents.toFixed(2)}`;
   };
-  const PRICE_DEFAULT = { vip: { month: 29, year_off: 17, year: 289, year_save: 59 }, elite: { month: 5, year: 45, year_save: 15, months_free: 3 } };
+  // the prices of 7 Dec 2026 (the owner set VIP to $19 / $189 on the admin page), so the first count heads for the right figure
+  const PRICE_DEFAULT = { vip: { month: 19, year_off: 17, year: 189, year_save: 39 }, elite: { month: 5, year: 45, year_save: 15, months_free: 3 } };
   let prices = (() => {
     try { const saved = JSON.parse(sessionStorage.getItem(PRICES_KEY)); return saved && saved.vip && saved.elite ? saved : null; } catch (e) { return null; }
   })() || PRICE_DEFAULT;
@@ -161,9 +167,59 @@
     paintBill('vip');
   }
 
-  // A paid card of the plans: a month or a year, at the price of the moment. The words under its button say what a
-  // year gives (on Monthly) or what a year costs a month (on Yearly), unless the card has its own words to say there
-  // (renderCurrent: plan running, upgrade, free month).
+  // A price rolls up to its figure (the owner, 9 Dec 2026): from 0 as the plans open, and from the figure it shows
+  // when Monthly / Yearly or the price of the moment changes. The pace of the site's other counting figures (motion.js:
+  // 0.7 s, quick at first, slow at the end); a new figure on its way takes over from where the count is.
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const ROLL_MS = 700;
+  const rollEase = (t) => 1 - (1 - t) ** 3;
+  function paintAmount(el, value, from = null) {
+    const there = Number(el.dataset.value);
+    if (from === null && there === value) return; // there already, or on its way
+    const start = from !== null ? from : Number.isFinite(el.rzNow) ? el.rzNow : Number.isFinite(there) ? there : value;
+    el.dataset.value = String(value);
+    el.rzCounted = true; // motion.js counts figures too: this one is counted here
+    const token = {};
+    el.rzRoll = token;
+    // nothing to roll, the reduced-motion setting, or the plans are not open: the figure at once
+    if (start === value || calm.matches || !el.getClientRects().length) {
+      el.rzNow = value;
+      el.textContent = money(value);
+      return;
+    }
+    const cents = !Number.isInteger(value); // a whole-dollar price counts in whole dollars, even from a figure on its way
+    const shown = (v) => (cents ? `$${v.toFixed(2)}` : `$${Math.round(v)}`);
+    const began = performance.now();
+    el.classList.remove('is-rolling');
+    void el.offsetWidth; // its rise starts again
+    el.classList.add('is-rolling');
+    const step = (now) => {
+      if (el.rzRoll !== token) return; // a newer figure took over
+      const k = Math.min(1, (now - began) / ROLL_MS);
+      el.rzNow = start + (value - start) * rollEase(k);
+      el.textContent = k < 1 ? shown(el.rzNow) : money(value);
+      if (k < 1) requestAnimationFrame(step);
+      else el.rzNow = value;
+    };
+    el.rzNow = start;
+    el.textContent = shown(start);
+    requestAnimationFrame(step);
+  }
+  // new words in place of old ones come in with a short rise (only when they change, and only while they show)
+  function swapText(el, text, html = false) {
+    if (html ? el.innerHTML === text : el.textContent === text) return;
+    if (html) el.innerHTML = text;
+    else el.textContent = text;
+    if (calm.matches || !el.getClientRects().length) return;
+    el.classList.remove('pc-swap');
+    void el.offsetWidth;
+    el.classList.add('pc-swap');
+  }
+
+  // A paid card of the plans: a month or a year, at the price of the moment. Under its button (the owner, 9 Dec 2026):
+  // on Yearly what the year saves, in the plan's colour; on Monthly, softly, what Yearly would save. The words under
+  // that say what a year costs a month (on Yearly), unless the card has its own words to say there (renderCurrent:
+  // plan running, upgrade, free month).
   const underSaid = {}; // plan id -> words renderCurrent put under the button, or null
   function paintBill(id) {
     const card = dialog && dialog.querySelector(`[data-plan="${id}"]`);
@@ -172,15 +228,22 @@
     const year = billing[id] === 12;
     const deal = yearDeal(id);
     card.querySelectorAll('[data-bill]').forEach((choice) => choice.setAttribute('aria-pressed', String(Number(choice.dataset.bill) === billing[id])));
-    card.querySelector('[data-plan-amount]').textContent = money(year ? p.year : p.month);
-    card.querySelector('[data-plan-per]').textContent = year ? '/ year' : '/ month';
-    card.querySelector('[data-plan-box]').textContent = `${year ? 365 : 30} days on 1 MT5 account`;
+    paintAmount(card.querySelector('[data-plan-amount]'), year ? p.year : p.month);
+    swapText(card.querySelector('[data-plan-per]'), year ? '/ year' : '/ month');
+    const was = card.querySelector('[data-plan-was]');
+    was.textContent = money(p.year + p.year_save);
+    was.hidden = !(year && p.year_save > 0);
+    card.querySelector('[data-plan-box]').innerHTML = daysHtml(year ? 365 : 30);
     card.querySelectorAll('[data-plan-days]').forEach((days) => { days.textContent = `${year ? 365 : 30} days`; });
+    // the saving in two parts: how much less, and what that means (Elite "-25% 3 months free", VIP "-17% Save $39")
     const badge = card.querySelector('[data-plan-deal]');
-    badge.textContent = deal;
-    badge.hidden = !(year && deal);
-    card.querySelector('.pc-under').textContent = underSaid[id]
-      || (year ? `Only ${money(p.year / 12)} a month, paid once by KHQR` : deal ? `Or pay yearly: ${deal.replace(/^Save/, 'save')}` : planById(id).under);
+    const off = id === 'vip' ? p.year_off : Math.round((p.year_save / (p.year + p.year_save)) * 100);
+    const pill = id === 'vip' ? (p.year_save > 0 ? `Save ${money(p.year_save)}` : '') : deal;
+    const on = year && Boolean(pill);
+    swapText(badge, on ? `${off > 0 ? `<b>-${off}%</b>` : ''}<span>${pill}</span>` : deal ? `Yearly: ${deal.replace(/^Save/, 'save')}` : '', true);
+    badge.classList.toggle('is-on', on);
+    badge.hidden = !badge.innerHTML;
+    swapText(card.querySelector('.pc-under'), underSaid[id] || (year ? `Only ${money(p.year / 12)} a month, paid once by KHQR` : planById(id).under));
   }
 
   const EVERY_PLAN = [
@@ -192,35 +255,60 @@
     ['calc', 'Risk calculator', 'See the floating result at each grid level before you choose your lots.'],
   ];
 
-  function listHtml(title, items, mark, kind = '') {
+  // "30 days on 1 MT5 account", the days in the plan's colour
+  const daysHtml = (days) => `<em>${days} days</em> on 1 MT5 account`;
+  const MARKS = {
+    get: `<span class="pc-mark">${ICONS.check}</span>`,
+    need: '<span class="pc-mark pc-mark--need" aria-hidden="true"></span>',
+    off: `<span class="pc-mark pc-mark--off">${ICONS.x}</span>`,
+  };
+  function listHtml(title, items, kind) {
     if (!items || !items.length) return '';
-    return `<div class="pc-list ${kind}"><h4>${title}</h4><ul>${items.map((item) => `<li>${mark}<span>${item}</span></li>`).join('')}</ul></div>`;
+    return `<div class="pc-sec pc-sec--${kind}"><h4>${title}</h4><ul>${items.map((item) => `<li>${MARKS[kind]}<span>${item}</span></li>`).join('')}</ul></div>`;
   }
 
-  // Every card has the same rows, so the three line up (the owner, 2026-11-20): name, words, box, price, button,
-  // the words under it, the lists. A paid plan's Monthly / Yearly switch sits at the top right, where Free has its
-  // chip; Elite's "Most popular" (and "Your plan") is a flag on the card's top edge.
+  // The plan's picture again, big and faint behind its panel, drawn in dots (the owner, 8 Dec 2026)
+  function artHtml(plan) {
+    const shape = ICONS[plan.icon].replace(/^<svg[^>]*>|<\/svg>$/g, '');
+    return `<span class="pc-art-box" aria-hidden="true"><svg class="pc-art" viewBox="0 0 24 24" focusable="false">
+          <defs><pattern id="pc-dots-${plan.id}" width="0.7" height="0.7" patternUnits="userSpaceOnUse"><circle cx="0.35" cy="0.35" r="0.17" fill="currentColor"/></pattern></defs>
+          <g fill="url(#pc-dots-${plan.id})" stroke="currentColor" stroke-width="0.3" stroke-linecap="round" stroke-dasharray="0 0.7">${shape}</g>
+        </svg></span>`;
+  }
+
+  // A card (the owner, 7-8 Dec 2026, after a pricing page he liked): a coloured panel. At its top, as before, the
+  // plan's picture, its name and Monthly / Yearly (Free: its days), and "Most popular" / "Your plan" on its top edge;
+  // then the words, the price, the button and under it what a year saves. Under the panel the days with their
+  // rules, then the lists. Side by side (wide screens) everything shows and the rows of the three cards stay on one
+  // line (the owner, 2026-11-20); on a phone the part under the panel opens with "See what you get".
   function cardHtml(plan) {
     const right = plan.billing ? `<div class="pc-bill" role="group" aria-label="Pay for">
-        <button type="button" data-bill="1" aria-pressed="true">Monthly</button>
-        <button type="button" data-bill="12" aria-pressed="false">Yearly</button>
-      </div>` : `<span class="pc-chip" data-plan-chip>${plan.chip}</span>`;
-    return `<article class="pc pc--${plan.tone}" data-plan="${plan.id}"><span class="pc-flag" data-plan-flag${plan.flag ? '' : ' hidden'}>${plan.flag || ''}</span><div class="pc-in">
-      <div class="pc-top">
-        <span class="pc-icon">${ICONS[plan.icon]}</span>
-        <h3>${plan.name}</h3>
-        ${right}
+          <button type="button" data-bill="1" aria-pressed="true">Monthly</button>
+          <button type="button" data-bill="12" aria-pressed="false">Yearly</button>
+        </div>` : `<span class="pc-chip" data-plan-chip>${plan.chip}</span>`;
+    return `<article class="pc pc--${plan.tone}" data-plan="${plan.id}">
+      <div class="pc-hero">
+        ${artHtml(plan)}
+        <span class="pc-flag" data-plan-flag${plan.flag ? '' : ' hidden'}>${ICONS.spark}<span>${plan.flag || ''}</span></span>
+        <div class="pc-top"><span class="pc-icon">${ICONS[plan.icon]}</span><h3>${plan.name}</h3>${right}</div>
+        <p class="pc-lead">${plan.lead}</p>
+        <p class="pc-price"><s class="pc-was" data-plan-was hidden></s><b data-plan-amount>${plan.amount}</b><span data-plan-per>${plan.per}</span></p>
+        <span class="plan-btn-glow pc-go"><button class="plan-btn" type="button" data-plan-go="${plan.id}"><span data-plan-label>${plan.button}</span></button></span>
+        <p class="pc-tag">${plan.billing ? '<i class="pc-deal" data-plan-deal hidden></i>' : `<i class="pc-deal">${ICONS.check}<span>${plan.tag}</span></i>`}</p>
+        <p class="pc-under">${plan.under}</p>
       </div>
-      <p class="pc-lead">${plan.lead}</p>
-      <div class="pc-box"><strong data-plan-box>${plan.box[0]}</strong>${plan.box.slice(1).map((line) => `<span>${line}</span>`).join('')}</div>
-      <p class="pc-price"><b data-plan-amount>${plan.amount}</b><span data-plan-per>${plan.per}</span>${plan.billing ? '<i class="pc-deal" data-plan-deal hidden></i>' : ''}</p>
-      <span class="plan-btn-glow"><button class="plan-btn" type="button" data-plan-go="${plan.id}"><span data-plan-label>${plan.button}</span></button></span>
-      <p class="pc-under">${plan.under}</p>
-      ${listHtml('What you get', plan.get, ICONS.check, 'pc-list--hot')}
-      ${listHtml('What you need', plan.needs, ICONS.check)}
-      ${listHtml('Not included', plan.not, ICONS.x, 'pc-list--off')}
-      ${listHtml('Good to know', plan.note, ICONS.check)}
-    </div></article>`;
+      <button class="pc-more" type="button" data-plan-more aria-expanded="false" aria-controls="pc-more-${plan.id}"><span class="pc-more-show">See what you get</span><span class="pc-more-hide">Show less</span>${ICONS.down}</button>
+      <div class="pc-body" id="pc-more-${plan.id}">
+        <div class="pc-days">
+          <p class="pc-days-head"><span class="pc-mark">${ICONS.timer}</span><strong data-plan-box>${plan.box[0].replace(/^(\d+ days)/, '<em>$1</em>')}</strong></p>
+          <ul class="pc-tree">${plan.box.slice(1).map((line) => `<li>${line}</li>`).join('')}</ul>
+        </div>
+        ${listHtml('What you get', plan.get, 'get')}
+        ${listHtml('What you need', plan.needs, 'need')}
+        ${listHtml('Not included', plan.not, 'off')}
+        ${listHtml('Good to know', plan.note, 'need')}
+      </div>
+    </article>`;
   }
 
   /* ---------------------------------------------------------------- the account */
@@ -542,7 +630,7 @@
     if (busy) {
       button.dataset.was = label.innerHTML;
       button.style.minWidth = `${button.offsetWidth}px`;
-      label.innerHTML = `${SPINNER}Processing...`;
+      label.innerHTML = `${SPINNER}${button.dataset.busyLabel || 'Processing...'}`; // Sign out says "Signing out..."
       button.disabled = true;
       button.classList.add('is-busy');
       button.setAttribute('aria-busy', 'true');
@@ -568,12 +656,11 @@
       const card = dialog.querySelector(`[data-plan="${plan.id}"]`);
       const mine = current.plan === plan.id;
       card.classList.toggle('is-mine', mine);
-      // Free says "Your plan" in its chip; a paid card (its switch is where the chip was) in its flag
-      const chip = card.querySelector('[data-plan-chip]');
-      if (chip) chip.textContent = mine ? 'Your plan' : plan.chip;
+      // "Your plan" (a tick) or Elite's "Most popular" (a sparkle), beside the name
       const flag = card.querySelector('[data-plan-flag]');
-      const flagText = mine && plan.billing ? 'Your plan' : plan.flag || '';
-      flag.textContent = flagText;
+      const flagText = mine ? 'Your plan' : plan.flag || '';
+      flag.innerHTML = `${mine ? ICONS.check : ICONS.spark}<span></span>`;
+      flag.lastElementChild.textContent = flagText;
       flag.hidden = !flagText;
       const button = card.querySelector('[data-plan-go]');
       if (button.classList.contains('is-busy')) return;
@@ -597,6 +684,7 @@
         label.textContent = mine ? 'Renew Plan' : plan.button;
         button.disabled = false;
       }
+      card.classList.toggle('is-locked', button.disabled);
       const upgrade = plan.id === 'vip' && movingUp(current);
       const said = upgrade ? `Upgrade now. VIP starts when you pay and takes the place of your ${current.name} plan.`
         : paidRunning && current.endsText ? `You can ${running ? 'renew' : 'start this'} after ${current.endsText}` : null;
@@ -605,12 +693,12 @@
     });
     // the promotions: 10 free days for an account made during the welcome offer, and a free month of Elite from the
     // Affiliate program (the checkout function then skips the payment)
-    const days = (promo && promo.trial_days) || 7;
+    const days = (promo && promo.trial_days) || (!signedIn() && welcomeUntil() ? 10 : 7);
     const trial = dialog.querySelector('[data-plan="trial"]');
     dialog.querySelector('[data-plans-lead]').textContent = `Start free for ${days} days, then pick the plan that fits how you trade.`;
-    trial.querySelector('[data-plan-box]').textContent = `${days} days on 1 MT5 account`;
+    trial.querySelector('[data-plan-box]').innerHTML = daysHtml(days);
     trial.querySelector('[data-plan-per]').textContent = `/ ${days} days`;
-    if (current.plan !== 'trial') trial.querySelector('[data-plan-chip]').textContent = `${days} days`;
+    trial.querySelector('[data-plan-chip]').textContent = `${days} days`;
     // a free month of Elite from the Affiliate program is a month: it shows on Monthly only
     const elite = dialog.querySelector('[data-plan="elite"]');
     const eliteButton = elite.querySelector('[data-plan-go]');
@@ -619,8 +707,11 @@
     paintBill('elite');
     paintBill('vip');
     if (freeMonth) {
-      elite.querySelector('[data-plan-amount]').textContent = '$0';
-      elite.querySelector('[data-plan-per]').textContent = '/ free month';
+      const was = elite.querySelector('[data-plan-was]');
+      was.textContent = money(prices.elite.month);
+      was.hidden = false;
+      paintAmount(elite.querySelector('[data-plan-amount]'), 0);
+      swapText(elite.querySelector('[data-plan-per]'), '/ free month');
       if (!eliteButton.classList.contains('is-busy')) eliteButton.querySelector('[data-plan-label]').textContent = 'Use my free month';
     }
   }
@@ -669,8 +760,15 @@
     dialog.addEventListener('click', (event) => {
       const button = event.target.closest('[data-plan-go]');
       const bill = event.target.closest('[data-bill]');
+      const more = event.target.closest('[data-plan-more]');
       if (bill) { billing[bill.closest('[data-plan]').dataset.plan] = Number(bill.dataset.bill) === 12 ? 12 : 1; renderCurrent(); }
       else if (button) choose(planById(button.dataset.planGo), button);
+      else if (more) {
+        const card = more.closest('[data-plan]');
+        const open = !card.classList.contains('is-open');
+        card.classList.toggle('is-open', open);
+        more.setAttribute('aria-expanded', String(open));
+      }
       else if (event.target.closest('[data-plans-cancel]')) goCancel();
       // the X, or the empty space around the plans
       else if (event.target.closest('[data-plans-close]') || event.target === dialog || event.target.classList.contains('plans-wrap')) dialog.close();
@@ -689,13 +787,18 @@
     if (window.rzgsMotion) window.rzgsMotion.fromTap(dialog);
     dialog.showModal();
     dialog.scrollTop = 0;
+    // the prices roll up to their figures as the plans come in (the owner, 9 Dec 2026)
+    dialog.querySelectorAll('[data-plan-amount]').forEach((el) => {
+      const value = Number(el.dataset.value);
+      if (value > 0) paintAmount(el, value, 0);
+    });
     const card = pick && dialog.querySelector(`[data-plan="${pick}"]`);
     if (card) {
       card.scrollIntoView({ block: 'center' });
       card.classList.add('is-picked');
       setTimeout(() => card.classList.remove('is-picked'), 2600);
     }
-    freshCurrent();
+    if (signedIn()) freshCurrent();
   }
 
   async function goCancel() {
@@ -709,7 +812,11 @@
     if (button.disabled) return;
     setBusy(button, true);
     const session = await activeSession();
-    if (session === null) { toSignUp(); return; }
+    if (session === null) {
+      write(PICK_KEY, JSON.stringify({ plan: plan.id, months: billing[plan.id] || 1, at: Date.now() }));
+      toSignUp();
+      return;
+    }
     try {
       const [checkout] = await Promise.all([loadCheckout(), wait(BUSY_MS / 3)]);
       setBusy(button, false);
@@ -746,12 +853,12 @@
       logoutBox.className = 'plan-confirm';
       logoutBox.setAttribute('aria-labelledby', 'logout-title');
       logoutBox.innerHTML = `<div class="plan-confirm-in">
-        <h2 id="logout-title">Do you want to log out?</h2>
-        <p class="plan-confirm-lead">This device will be logged out. Your bot keeps running in MT5.</p>
+        <h2 id="logout-title">Sign out?</h2>
+        <p class="plan-confirm-lead">This device will be signed out. Your bot keeps running in MT5.</p>
         <p class="plan-confirm-lead pm-logout-msg" data-logout-msg role="alert" hidden></p>
         <div class="pm-logout-row">
           <button class="btn btn-ghost" type="button" data-logout-no>No</button>
-          <button class="plan-btn pm-yes" type="button" data-logout-yes><span data-plan-label>Yes</span></button>
+          <button class="plan-btn pm-yes" type="button" data-logout-yes data-busy-label="Signing out..."><span data-plan-label>Sign out</span></button>
         </div>
       </div>`;
       document.body.append(logoutBox);
@@ -1051,7 +1158,10 @@
     const link = event.target.closest('a[data-plans]');
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
     event.preventDefault();
-    if (signedIn()) openPlans();
+    // someone with no account can look at the plans too (the owner, 9 Dec 2026: "See plans" on the bot page); a
+    // free-trial link still goes to sign-up first, and so does choosing a plan in the pop-up
+    const showsPlans = /#(plans|pricing)$/.test(link.getAttribute('href') || '') || /\bplans?\b/i.test(link.textContent);
+    if (signedIn() || showsPlans) openPlans();
     else toSignUp();
   });
 
@@ -1088,11 +1198,26 @@
     sessionStorage.removeItem(JUST_IN_KEY);
   } catch (e) { /* private window */ }
   if (justIn) {
+    const pick = parse(read(PICK_KEY));
+    forget(PICK_KEY);
+    const picked = pick && planById(pick.plan) && Date.now() - pick.at < DAY ? pick : null;
+    if (picked && picked.plan in billing) billing[picked.plan] = picked.months === 12 ? 12 : 1;
     profileLoaded.then((profile) => {
-      if (profile && needsPlan(profile)) whenPageIsReady(() => openPlans());
+      if (profile && needsPlan(profile)) whenPageIsReady(() => openPlans(picked ? picked.plan : null));
     });
   }
   whenPageIsReady(paintTrialDays);
+  // A link that goes elsewhere for someone logged in: data-signed-in-href says where (the owner, 9 Dec 2026: the home
+  // page's "Start now for $0" goes to the partner brokers, or, logged in, to the dashboard and the plans). Set as the
+  // page shows, and again when the browser's back button brings the page back, so the address on hover is right.
+  function paintSignedInLinks() {
+    document.querySelectorAll('a[data-signed-in-href]').forEach((link) => {
+      if (!('guestHref' in link.dataset)) link.dataset.guestHref = link.getAttribute('href') || '';
+      link.setAttribute('href', signedIn() ? link.dataset.signedInHref : link.dataset.guestHref);
+    });
+  }
+  whenPageIsReady(paintSignedInLinks);
+  window.addEventListener('pageshow', (event) => { if (event.persisted) paintSignedInLinks(); });
   profileLoaded.then((profile) => whenPageIsReady(() => offerPromotion(profile, Boolean(justIn))));
   window.rzgsPlans = {
     db: getDb,
@@ -1123,15 +1248,17 @@
 
   // Sent here to see the plans: they asked, by a link from another page or from before the plans became a pop-up.
   // #vip: the control app's "Go VIP" (someone who has a bot, so logging in comes first, then the plans, VIP in view).
+  // On the dashboard the plans open over its Subscription view (#plan): the home page's "Start now for $0" brings
+  // someone logged in "to dashboard and then pricing" (the owner, 9 Dec 2026). Anyone else logs in first, then comes
+  // back to them.
   if (/^#(plans|pricing|vip)$/.test(location.hash)) {
     const vip = location.hash === '#vip';
-    history.replaceState(null, '', location.pathname + location.search);
+    const dashboard = /\/dashboard(\.html)?$/.test(location.pathname);
+    history.replaceState(null, '', location.pathname + location.search + (dashboard ? '#plan' : ''));
     if (signedIn()) whenPageIsReady(() => openPlans(vip ? 'vip' : null));
+    else if (dashboard) toSignUp(`${location.pathname}#${vip ? 'vip' : 'plans'}`, 'login');
     else if (vip) toSignUp(`${SITE.pathname}#vip`, 'login');
-    else {
-      const partners = document.getElementById('partners');
-      if (partners) partners.scrollIntoView();
-    }
+    else whenPageIsReady(() => openPlans()); // anyone can look at the plans (the owner, 9 Dec 2026)
   }
   // a page that shows the VIP price in its words, and the account pages (their plan cards): the price of the moment
   whenPageIsReady(() => {
