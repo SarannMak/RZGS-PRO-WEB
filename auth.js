@@ -1755,7 +1755,8 @@
     return () => setDrawer(false);
   }
 
-  // Logging out asks first, like the power button of the control app: "Do you want to log out?"  No / Yes.
+  // Logging out asks first, like the power button of the control app: "Sign out?"  No / Sign out
+  // ("Signing out..." while it works; the owner, 9 Dec 2026. The buttons that open it still say "Log out").
   // Every Log out button of the account pages comes here: in Manage account, in the Edit profile box and in the account card.
   function wireSignOut() {
     const confirmBox = $('[data-sign-out-dialog]');
@@ -1771,13 +1772,16 @@
     confirmBox.addEventListener('click', (event) => { if (event.target === confirmBox) confirmBox.close(); });
     $('[data-sign-out-yes]', confirmBox).addEventListener('click', async (event) => {
       const yes = event.currentTarget;
+      const label = yes.textContent;
       setBusy(yes, true);
+      yes.textContent = 'Signing out...';
       const { error } = await db.auth.signOut();
       // When the server can't be reached, this device may or may not have been signed out. Look, don't guess.
       const { data } = await db.auth.getSession();
       if (error && data.session) {
         // still signed in: say so instead of pretending
         setBusy(yes, false);
+        yes.textContent = label;
         confirmMsg.textContent = friendlyError(error);
         confirmMsg.hidden = false;
         return;

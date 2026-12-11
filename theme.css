@@ -1131,7 +1131,7 @@ pre {
    Pop-ups: the plans, the confirmations, the offers, the profile menu, the checkout
    ========================================================================== */
 dialog.plans {
-  background: rgba(245, 248, 253, 0.97);
+  background: #fff;
   color: var(--text);
 }
 dialog.plans::backdrop,
@@ -1162,143 +1162,675 @@ dialog.plan-confirm::backdrop {
   font: 500 13px/1 var(--font-body);
   clip-path: none;
 }
-/* each plan keeps a colour of its own, in light tones: Free lime, Elite blue, Diamond violet */
+/* The plan cards (the owner, 7 Dec 2026, after a pricing page he liked; our colours, not its): a coloured panel
+   with the name, the words, Monthly / Yearly, the price and the button, then the days and the lists on the white page.
+   Free is a light grey panel with a dark button, Elite blue, VIP gold, both with a white button. Every text on a panel
+   has 4.5:1 or more (the big names and old prices 3:1 or more). */
 .pc--free {
-  --a: #5f9e0b;
-  --a-rgb: 95, 158, 11;
-  --btn-bg: linear-gradient(180deg, #93d630 0%, #79bf14 100%);
-  --btn-fg: #0b1426;
+  --a-rgb: 11, 20, 38;
+  --pc-bg: linear-gradient(180deg, #f9fbfe 0%, #edf2f9 100%);
+  --pc-line: var(--border);
+  --pc-fg: var(--text);
+  --pc-fg2: var(--text-muted);
+  --pc-glow: 0 18px 40px -28px rgba(15, 35, 70, 0.3);
+  --pc-btn-bg: #0b1426;
+  --pc-btn-hover: #1b2a45;
+  --pc-btn-fg: #fff;
+  --pc-off-bg: rgba(11, 20, 38, 0.08);
+  --pc-off-fg: var(--text-muted);
+  --pc-focus: var(--blue);
+  --pc-flag-bg: #0b1426;
+  --pc-flag-fg: #fff;
+  --pc-ink: var(--text);
+  --pc-mark-bg: #0b1426;
+  --pc-mark-fg: #fff;
+  --pc-soft: rgba(11, 20, 38, 0.07);
+  --pc-tree: rgba(11, 20, 38, 0.22);
+  --pc-ring: rgba(11, 20, 38, 0.28);
+  --pc-tag-bg: #fff;
+  --pc-tag-fg: var(--text);
+  --pc-tag-line: rgba(11, 20, 38, 0.08);
+  --pc-icon-bg: #fff;
+  --pc-icon-fg: #0b1426;
+  --pc-icon-line: rgba(11, 20, 38, 0.08);
+  --pc-flag-shadow: 0 8px 18px -8px rgba(11, 20, 38, 0.55);
+  --pc-art: #0b1426;
+  --pc-art-o: 0.1;
 }
 .pc--elite {
-  --a: #0a6dd6;
-  --a-rgb: 11, 116, 222;
-  --btn-bg: var(--grad-btn);
-  --btn-fg: #fff;
+  --a-rgb: 10, 109, 214;
+  --pc-bg:
+    radial-gradient(110% 80% at 100% 0%, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 60%),
+    linear-gradient(165deg, #0a6dd6 0%, #0861cf 52%, #0750c4 100%);
+  --pc-line: rgba(255, 255, 255, 0.1);
+  --pc-fg: #fff;
+  --pc-fg2: rgba(255, 255, 255, 0.94);
+  --pc-glow: 0 24px 48px -22px rgba(10, 109, 214, 0.62);
+  --pc-btn-bg: #fff;
+  --pc-btn-hover: #f2f7ff;
+  --pc-btn-fg: #0b1426;
+  --pc-pill-bg: #0750c4;
+  --pc-off-bg: rgba(4, 30, 80, 0.28);
+  --pc-off-fg: #fff;
+  --pc-focus: #fff;
+  --pc-seg-bg: rgba(4, 30, 80, 0.24);
+  --pc-seg-line: rgba(255, 255, 255, 0.16);
+  --pc-seg-fg: #fff;
+  --pc-seg-on: #0753c8;
+  --pc-flag-bg: #fff;
+  --pc-flag-fg: #0753c8;
+  --pc-ink: #0753c8;
+  --pc-mark-bg: #0a6dd6;
+  --pc-mark-fg: #fff;
+  --pc-soft: rgba(10, 109, 214, 0.1);
+  --pc-tree: rgba(10, 109, 214, 0.38);
+  --pc-ring: rgba(10, 109, 214, 0.4);
+  --pc-tag-bg: rgba(4, 30, 80, 0.24);
+  --pc-tag-fg: #fff;
+  --pc-tag-line: rgba(255, 255, 255, 0.16);
+  --pc-icon-bg: rgba(255, 255, 255, 0.16);
+  --pc-icon-fg: #fff;
+  --pc-icon-line: rgba(255, 255, 255, 0.24);
+  --pc-flag-ring: rgba(10, 109, 214, 0.18);
+  --pc-flag-shadow: 0 8px 18px -8px rgba(10, 109, 214, 0.7);
+  --pc-art: #d6eaff;
+  --pc-art-o: 0.32;
 }
-.pc--diamond {
-  --a: #7c4dff;
-  --a-rgb: 124, 77, 255;
-  --btn-bg: linear-gradient(180deg, #8b62ff 0%, #6d3ff0 100%);
-  --btn-fg: #fff;
-}
-/* VIP (took Diamond's place, 19 Nov 2026): gold, with dark letters on its button (6.9:1) */
+/* VIP (took Diamond's place, 19 Nov 2026): gold, with dark brown letters (7.8:1 at its darkest) */
 .pc--vip {
-  --a: var(--vip);
-  --a-rgb: var(--vip-rgb);
-  --btn-bg: linear-gradient(180deg, #f6b73e 0%, #e2930f 100%);
-  --btn-fg: #2a1600;
+  --a-rgb: 143, 84, 0;
+  --pc-bg:
+    radial-gradient(110% 80% at 100% 0%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 60%),
+    linear-gradient(165deg, #ffd27a 0%, #f6b73e 52%, #e9a020 100%);
+  --pc-line: rgba(143, 84, 0, 0.16);
+  --pc-fg: #2a1600;
+  --pc-fg2: #4a2c00;
+  --pc-glow: 0 24px 48px -22px rgba(226, 147, 15, 0.62);
+  --pc-btn-bg: #fff;
+  --pc-btn-hover: #fffaf0;
+  --pc-btn-fg: #2a1600;
+  --pc-pill-bg: #8f5400;
+  --pc-off-bg: rgba(255, 255, 255, 0.42);
+  --pc-off-fg: #4a2c00;
+  --pc-focus: #2a1600;
+  --pc-seg-bg: rgba(255, 255, 255, 0.32);
+  --pc-seg-line: rgba(143, 84, 0, 0.18);
+  --pc-seg-fg: #4a2c00;
+  --pc-seg-on: #8f5400;
+  --pc-flag-bg: #2a1600;
+  --pc-flag-fg: #ffd27a;
+  --pc-ink: #8f5400;
+  --pc-mark-bg: #f6b73e;
+  --pc-mark-fg: #2a1600;
+  --pc-soft: rgba(246, 183, 62, 0.2);
+  --pc-tree: rgba(226, 147, 15, 0.5);
+  --pc-ring: rgba(226, 147, 15, 0.5);
+  --pc-tag-bg: rgba(255, 255, 255, 0.42);
+  --pc-tag-fg: #4a2c00;
+  --pc-tag-line: rgba(143, 84, 0, 0.16);
+  --pc-icon-bg: rgba(255, 255, 255, 0.45);
+  --pc-icon-fg: #8f5400;
+  --pc-icon-line: rgba(143, 84, 0, 0.14);
+  --pc-flag-shadow: 0 8px 18px -8px rgba(143, 84, 0, 0.7);
+  --pc-art: #8f5400;
+  --pc-art-o: 0.2;
 }
-/* Elite and VIP: a month or a year, at the top right of the card where Free has its chip (the owner, 2026-11-20).
-   It is no taller than the plan's picture beside the name, so the three cards keep the same rows. */
-.pc-bill {
-  display: inline-flex;
-  flex: none;
-  gap: 2px;
-  margin-left: auto;
-  padding: 3px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--surface-2);
+.plans-grid {
+  gap: 28px 24px;
 }
-/* 28 + 2 x 3 padding + 2 x 1 border = 36px, the height of the plan picture beside the name */
-.pc-bill button {
-  min-height: 28px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--text-muted);
-  font: 600 13px/1 var(--font-body);
-  cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
-}
-.pc-bill button:hover {
-  color: var(--text);
-}
-.pc-bill button[aria-pressed="true"] {
-  background: var(--surface);
-  color: rgb(var(--a-rgb));
-  box-shadow: var(--shadow-sm);
-}
-.pc-bill button:focus-visible {
-  outline: 2px solid rgba(var(--a-rgb), 0.7);
-  outline-offset: 1px;
-}
-/* what a year gives, beside the price when Yearly is on: Elite "3 months free", VIP "Save 17%" */
-.pc-deal {
-  align-self: center;
-  margin-left: auto;
-  padding: 5px 10px;
-  border-radius: var(--radius-pill);
-  background: rgba(var(--a-rgb), 0.1);
-  font: 600 13px/1 var(--font-body);
-  font-style: normal;
-  white-space: nowrap;
-}
-.pc--elite .pc-deal {
-  color: var(--blue-deep);
-}
-.pc--vip .pc-deal {
-  color: var(--vip);
-}
-/* Elite's "Most popular" (and "Your plan" on a paid card): a flag on the card's top edge, so the top rows stay the same */
+/* a card is a column: no frame of its own, the panel and what is under it */
 .pc {
   position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  clip-path: none;
 }
+.pc-hero {
+  position: relative;
+  padding: 24px;
+  border: 1px solid var(--pc-line);
+  border-radius: 28px;
+  background: var(--pc-bg);
+  color: var(--pc-fg);
+  box-shadow: var(--pc-glow), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  isolation: isolate;
+  transition: box-shadow 0.4s ease;
+}
+/* the plan someone was sent to see (rzgspro.com/#vip from the control app): a ring for a moment */
+.pc.is-picked .pc-hero {
+  box-shadow: 0 0 0 4px var(--pc-ring), var(--pc-glow);
+}
+.pc-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: center;
+  gap: 10px 12px;
+}
+/* The top row measures its own width (a narrow card: Monthly / Yearly on a line of its own). Not the panel: a box
+   that measures itself can't share the cards' rows. */
+.pc-top {
+  container-type: inline-size;
+}
+.pc-top h3 {
+  margin: 0;
+  color: inherit;
+  font: 700 36px/1.05 var(--font-display);
+  letter-spacing: -0.035em;
+}
+/* the plan's picture beside its name, as before (the owner, 8 Dec 2026) */
+.pc-hero .pc-icon {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--pc-icon-line);
+  border-radius: 14px;
+  background: var(--pc-icon-bg);
+  color: var(--pc-icon-fg);
+  box-shadow: 0 1px 2px rgba(11, 20, 38, 0.08);
+}
+.pc-hero .pc-icon .icon {
+  width: 22px;
+  height: 22px;
+}
+/* Free's days, where the paid cards have Monthly / Yearly */
+.pc-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin-left: auto;
+  padding: 0 14px;
+  border: 1px solid rgba(11, 20, 38, 0.08);
+  border-radius: var(--radius-pill);
+  background: #fff;
+  color: var(--text);
+  font: 600 13px/1 var(--font-body);
+  letter-spacing: 0;
+  white-space: nowrap;
+  clip-path: none;
+}
+/* Elite's "Most popular" and "Your plan": a flag on the panel's top edge, as before */
 .pc-flag {
   position: absolute;
   top: 0;
   left: 50%;
-  z-index: 1;
-  padding: 6px 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px 7px 10px;
   border-radius: var(--radius-pill);
-  background: rgb(var(--a-rgb));
-  color: #fff;
+  background: var(--pc-flag-bg);
+  color: var(--pc-flag-fg);
   font: 600 12px/1 var(--font-body);
   white-space: nowrap;
   transform: translate(-50%, -50%);
-  box-shadow: 0 6px 14px -8px rgba(var(--a-rgb), 0.9);
+  box-shadow: 0 0 0 1px var(--pc-flag-ring, transparent), var(--pc-flag-shadow);
 }
-.pc-flag[hidden] {
+.pc-flag .icon {
+  width: 14px;
+  height: 14px;
+}
+/* the plan's picture again, big and faint behind the panel's words, drawn in dots (the owner, 8 Dec 2026) */
+.pc-art-box {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.pc-art {
+  position: absolute;
+  top: 50%;
+  right: -30px;
+  width: 216px;
+  height: 216px;
+  color: var(--pc-art);
+  opacity: var(--pc-art-o);
+  transform: translateY(-50%) rotate(-10deg);
+  -webkit-mask-image: radial-gradient(closest-side, #000 82%, transparent);
+  mask-image: radial-gradient(closest-side, #000 82%, transparent);
+  transition: transform 0.6s var(--ease-out);
+}
+@media (hover: hover) {
+  .pc:hover .pc-art {
+    transform: translateY(-50%) rotate(-4deg) scale(1.04);
+  }
+}
+.pc-flag[hidden],
+.pc-was[hidden],
+.pc-deal[hidden] {
   display: none;
 }
-/* the words under the button: room for two lines in every card, so the lists below start on one line */
+.pc-lead {
+  min-height: 0;
+  margin: 12px 0 0;
+  color: var(--pc-fg2);
+  font-size: 15px;
+  line-height: 1.5;
+}
+/* Elite and VIP: a month or a year, at the top right as before (the owner, 2026-11-20 and 8 Dec 2026) */
+.pc-bill {
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  flex: none;
+  gap: 2px;
+  margin-left: auto;
+  padding: 4px;
+  border: 1px solid var(--pc-seg-line);
+  border-radius: var(--radius-pill);
+  background: var(--pc-seg-bg);
+}
+/* 34 + 2 x 4 padding + 2 x 1 border = 44px, the height of the picture beside the name */
+.pc-bill button {
+  min-height: 34px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--pc-seg-fg);
+  font: 600 13px/1 var(--font-body);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+.pc-bill button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--pc-seg-on);
+  box-shadow: 0 1px 2px rgba(11, 20, 38, 0.16);
+}
+.pc-bill button:not([aria-pressed="true"]):hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.pc-bill button:focus-visible {
+  outline: 2px solid var(--pc-focus);
+  outline-offset: 1px;
+}
+/* a narrow card: Monthly / Yearly gets a line of its own under the name */
+@container (max-width: 304px) {
+  .pc-bill {
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    margin-left: 0;
+  }
+  .pc-chip {
+    justify-content: center;
+    width: 100%;
+    min-height: 44px;
+    margin-left: 0;
+  }
+}
+/* the price; on Yearly the twelve months it replaces, struck through */
+.pc-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 20px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+.pc-price b {
+  color: var(--pc-fg);
+  font: 700 48px/1 var(--font-display);
+  letter-spacing: -0.035em;
+}
+.pc-price span {
+  color: var(--pc-fg2);
+  font: 500 15px/1.2 var(--font-body);
+}
+.pc-was {
+  color: var(--pc-fg2);
+  font: 600 26px/1 var(--font-display);
+  letter-spacing: -0.02em;
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  opacity: 0.72;
+}
+/* the button: white on Elite and VIP, dark on Free */
+.pc-go {
+  margin: 20px 0 0;
+}
+.pc .plan-btn {
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 18px;
+  border-radius: 14px;
+  background: var(--pc-btn-bg);
+  color: var(--pc-btn-fg);
+  font: 600 15px/1 var(--font-body);
+  box-shadow: 0 1px 2px rgba(11, 20, 38, 0.12), 0 10px 24px -14px rgba(11, 20, 38, 0.45);
+  transition: transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out), background-color 0.2s ease;
+}
+.pc .plan-btn:hover:not(:disabled) {
+  background: var(--pc-btn-hover);
+  filter: none;
+  transform: translateY(-1px);
+  box-shadow: 0 1px 2px rgba(11, 20, 38, 0.12), 0 14px 28px -14px rgba(11, 20, 38, 0.5);
+}
+.pc .plan-btn:active:not(:disabled) {
+  filter: none;
+  transform: scale(0.985);
+}
+.pc .plan-btn:focus-visible {
+  outline: 2px solid var(--pc-focus);
+  outline-offset: 3px;
+}
+.pc .plan-btn:disabled:not(.is-busy) {
+  background: var(--pc-off-bg);
+  color: var(--pc-off-fg);
+  box-shadow: none;
+  transform: none;
+}
+/* Under the button (the owner, 9 Dec 2026: not in it): on Yearly what the year saves, in the plan's colour; on
+   Monthly, softly, what Yearly would save; on Free, "No payment needed". The same row in the three cards, so
+   changing Monthly / Yearly moves nothing. */
+.pc-tag {
+  margin: 12px 0 0;
+  text-align: center;
+}
+.pc-deal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 0 12px;
+  border: 1px solid var(--pc-tag-line);
+  border-radius: var(--radius-pill);
+  background: var(--pc-tag-bg);
+  color: var(--pc-tag-fg);
+  font: 600 12px/1 var(--font-body);
+  font-style: normal;
+  white-space: nowrap;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease;
+}
+.pc-deal.is-on {
+  border-color: transparent;
+  background: var(--pc-pill-bg);
+  color: #fff;
+}
+.pc-deal b {
+  font-weight: 700;
+}
+.pc-deal .icon {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.5;
+}
+/* a plan that can't be chosen now (one is running): its saving shows, quieter */
+.pc.is-locked .pc-deal {
+  opacity: 0.55;
+}
+/* The price rolls up to its figure (counted in plans.js) and rises into place as it counts; the words that change
+   with Monthly / Yearly come in with a short rise; the old price appears the same way. Each ends on its own look
+   (no "to": the old price stays at its 0.72, a dimmed tag at its 0.55; the owner, 9 Dec 2026, saw the old price
+   go bright, then grey, when it ended at full opacity). */
+.pc-price b.is-rolling {
+  animation: pc-roll 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes pc-roll {
+  from { opacity: 0.35; transform: translateY(0.22em); filter: blur(2px); }
+}
+.pc-swap,
+.pc-was:not([hidden]) {
+  animation: pc-swap 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes pc-swap {
+  from { opacity: 0; transform: translateY(5px); }
+}
 .pc-under {
-  min-height: calc(2 * 1.45em);
+  min-height: 0;
+  margin: 8px 0 0;
+  color: var(--pc-fg2);
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: center;
+}
+/* under the panel: the days and their rules, then what the plan gives, needs and leaves out */
+.pc-body {
+  padding: 0 20px;
+}
+.pc-days {
+  margin: 24px 0 0;
+}
+.pc-days-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--text);
+  font: 600 16px/1.35 var(--font-body);
+}
+.pc-days-head em {
+  color: var(--pc-ink);
+  font-style: normal;
+}
+.pc-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--pc-mark-bg);
+  color: var(--pc-mark-fg);
+}
+.pc-mark .icon {
+  width: 11px;
+  height: 11px;
+  stroke-width: 3;
+}
+.pc-days-head .pc-mark {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  background: var(--pc-soft);
+  color: var(--pc-ink);
+}
+.pc-days-head .pc-mark .icon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.25;
+}
+/* the rules of the days hang from the clock like branches */
+.pc-tree {
+  margin: 4px 0 0 11px;
+  padding: 0;
+  list-style: none;
+}
+.pc-tree li {
+  position: relative;
+  padding: 4px 0 4px 20px;
+  color: var(--text-muted);
+  font-size: 14px;
   line-height: 1.45;
 }
-/* Side by side (wide screens), the three cards share their rows: the top, the words, the box, the price, the button,
-   the words under it and up to three lists. Each row starts on one line in all three and its boxes are one height,
-   whatever is written in them. 9 rows: a card with more parts needs a bigger span. Phones stack the cards. */
+.pc-tree li::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 12px;
+  height: calc(4px + 0.725em);
+  border-bottom: 1.5px solid var(--pc-tree);
+  border-left: 1.5px solid var(--pc-tree);
+  border-bottom-left-radius: 8px;
+}
+.pc-tree li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-left: 1.5px solid var(--pc-tree);
+}
+.pc-sec {
+  margin: 20px 0 0;
+  padding: 20px 0 0;
+  border-top: 1px solid var(--border);
+}
+.pc-sec h4 {
+  margin: 0 0 12px;
+  color: var(--text);
+  font: 600 14px/1.3 var(--font-body);
+}
+.pc-sec ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pc-sec li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.pc-mark--need {
+  background: transparent;
+}
+.pc-mark--need::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-subtle);
+  opacity: 0.6;
+}
+.pc-mark--off {
+  background: transparent;
+  color: var(--text-subtle);
+}
+.pc-mark--off .icon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.25;
+}
+.pc-sec--off li {
+  color: var(--text-subtle);
+}
+/* "See what you get": phones only, under the panel; side by side everything shows */
+.pc-more {
+  display: none;
+}
+@keyframes pc-open {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (max-width: 959.98px) {
+  .plans-grid {
+    max-width: 480px;
+  }
+  .pc-more {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 48px;
+    margin: 12px 0 0;
+    padding: 0 16px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+    color: var(--text);
+    font: 600 14px/1 var(--font-body);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+  .pc-more:hover {
+    border-color: var(--blue-line);
+  }
+  .pc-more:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+  }
+  .pc-more .icon {
+    width: 18px;
+    height: 18px;
+    transition: transform 0.25s var(--ease-out);
+  }
+  .pc-more[aria-expanded="true"] .icon {
+    transform: rotate(180deg);
+  }
+  .pc-more[aria-expanded="true"] .pc-more-show,
+  .pc-more:not([aria-expanded="true"]) .pc-more-hide {
+    display: none;
+  }
+  .pc-body {
+    display: none;
+    padding: 0 8px;
+  }
+  .pc.is-open .pc-body {
+    display: block;
+    animation: pc-open 0.28s var(--ease-out);
+  }
+  .pc-days {
+    margin-top: 20px;
+  }
+}
+@media (max-width: 599.98px) {
+  .pc-hero {
+    padding: 20px;
+    border-radius: 24px;
+  }
+  .pc-top h3 {
+    font-size: 32px;
+  }
+  .pc-price b {
+    font-size: 44px;
+  }
+}
+/* Side by side (wide screens), the three cards share their rows (the owner, 2026-11-20): in the panel the top (picture,
+   name, Monthly / Yearly), the words, the price, the button, what a year saves and the words under it; below it the
+   days and up to four lists.
+   Each row starts on one line in all three cards, whatever is written in them. Spaces come from the margins. */
 @supports (grid-template-rows: subgrid) {
   @media (min-width: 960px) {
     .plans-grid {
-      row-gap: 14px;
+      row-gap: 0;
     }
     .pc {
       display: grid;
-      grid-row: span 9;
+      grid-row: span 11;
       grid-template-rows: subgrid;
     }
-    .pc-in {
+    .pc-hero {
       display: grid;
-      grid-row: 1 / -1;
+      grid-row: 1 / span 6;
       grid-template-rows: subgrid;
-      height: auto;
+    }
+    .pc-body {
+      display: grid;
+      grid-row: 7 / span 5;
+      grid-template-rows: subgrid;
     }
   }
 }
-@media (max-width: 640px) {
-  .pc-bill button {
-    min-height: 38px;
+@media (prefers-reduced-motion: reduce) {
+  .pc-hero,
+  .pc-art,
+  .pc .plan-btn,
+  .pc-more,
+  .pc-more .icon {
+    transition: none;
   }
-}
-/* the plan someone was sent to see (rzgspro.com/#vip from the control app): a ring for a moment */
-.pc {
-  transition: box-shadow 0.4s ease;
-}
-.pc.is-picked {
-  box-shadow: 0 0 0 3px rgba(var(--a-rgb), 0.45), var(--shadow-md);
+  .pc.is-open .pc-body,
+  .pc-price b.is-rolling,
+  .pc-swap,
+  .pc-was:not([hidden]) {
+    animation: none;
+  }
+  .pc-deal {
+    transition: none;
+  }
 }
 /* the checkout box: Elite's "3 months free" in its own blue (VIP keeps its gold, .co-bill i below) */
 .co-bill.co-bill--elite i {
@@ -1360,61 +1892,11 @@ dialog.plan-confirm::backdrop {
     transition: none;
   }
 }
-.pc {
-  padding: 0;
-  border: 1px solid rgba(var(--a-rgb), 0.22);
-  border-radius: var(--radius-xl);
-  background: var(--surface);
-  box-shadow: var(--shadow-md);
-  clip-path: none;
-}
-.pc-in {
-  border-radius: inherit;
-  background:
-    linear-gradient(180deg, rgba(var(--a-rgb), 0.08), rgba(var(--a-rgb), 0) 38%),
-    var(--surface);
-  clip-path: none;
-}
-.pc-top h3 {
-  font: 600 24px/1 var(--font-display);
-  letter-spacing: -0.02em;
-}
 .pc-icon {
   border-radius: 12px;
   background: rgba(var(--a-rgb, 11, 116, 222), 0.12);
   color: rgb(var(--a-rgb, 11, 116, 222));
   clip-path: none;
-}
-.pc-chip {
-  padding: 6px 10px;
-  border-radius: var(--radius-pill);
-  background: rgba(var(--a-rgb), 0.12);
-  color: rgb(var(--a-rgb));
-  font: 600 12px/1 var(--font-body);
-  letter-spacing: 0.02em;
-  clip-path: none;
-}
-.pc-lead {
-  color: var(--text-muted);
-}
-.pc-box,
-.pc-list {
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--surface-2);
-}
-.pc-list--hot {
-  border-color: rgba(var(--a-rgb), 0.3);
-  background: rgba(var(--a-rgb), 0.06);
-}
-.pc-list h4 {
-  color: rgb(var(--a-rgb));
-  font: 600 12px/1 var(--font-body);
-  letter-spacing: 0.01em;
-}
-.pc-price b {
-  font: 700 46px/1 var(--font-display);
-  letter-spacing: -0.035em;
 }
 .plan-btn-glow,
 .plan-btn-glow:hover,
@@ -3836,7 +4318,7 @@ body {
   border-radius: 50%;
 }
 
-/* ---------------------------------------------------------------- "Do you want to log out?": Yes is a red button with a red shadow */
+/* ---------------------------------------------------------------- "Sign out?": its Sign out button is red with a red shadow */
 .pm-yes,
 .pm-yes:hover,
 .dash-confirm .btn-danger,
