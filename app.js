@@ -148,6 +148,9 @@ const ICONS = {
   home: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   external: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
   user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+  key: '<path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/>',
+  userPlus: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',
   zap: '<path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/>',
   hexagon: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16"/>',
   gridView: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
@@ -157,6 +160,15 @@ const ICONS = {
   arrowRight: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
   menu: '<path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/>',
   crosshair: '<circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/>',
+  arrowUpDown: '<path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/>',
+  ellipsis: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+  circleDollarSign: '<circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/>',
+  sortDown: '<path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M11 4h10"/><path d="M11 8h7"/><path d="M11 12h4"/>',
+  sortUp: '<path d="m3 8 4-4 4 4"/><path d="M7 4v16"/><path d="M11 12h4"/><path d="M11 16h7"/><path d="M11 20h10"/>',
+  calendarDays: '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/>',
+  report: '<path d="M13 17V9"/><path d="M18 17V5"/><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M8 17v-3"/>',
+  refresh: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+  download: '<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
 };
 
 
@@ -168,10 +180,11 @@ function ic(name, size = 22, sw = 1.75, cls = '') {
 
 /* ================================================================ this phone's own choices (kept here, never sent) */
 // The keys of the web app before (rz_chart, rz_hist, rz_range, rz_logtab, rz_show, rzgs_app_theme) are kept, so nobody
-// loses a choice. Light or dark: as chosen, or as the phone (or Telegram) is set.
+// loses a choice. Neon dark unless Light or the phone's own setting was chosen (12 Dec 2026: neon dark is the first look;
+// the phone's setting is kept as 'system' now, as no choice at all means neon dark).
 const prefs = (() => {
   const p = {
-    theme: ['light', 'dark'].includes(store.get('rzgs_app_theme')) ? store.get('rzgs_app_theme') : 'system',
+    theme: ['light', 'dark', 'system'].includes(store.get('rzgs_app_theme')) ? store.get('rzgs_app_theme') : 'dark',
     chartType: store.get('rz_chart') === 'line' ? 'line' : 'candle',
     chartTf: ['M1', 'M5', 'M15'].includes(store.get('rz_tf')) ? store.get('rz_tf') : 'M1',
     chartHist: store.get('rz_hist') !== 'off',
@@ -182,6 +195,12 @@ const prefs = (() => {
     chartColors: { theme: 'app', up: null, down: null, hollow: true },
     logShow: { tp: true, basket: true, risk: true, cool: true },
     range: ['week', 'last', 'month', 'all'].includes(store.get('rz_range')) ? store.get('rz_range') : 'week',
+    // History (12 Dec 2026): what it lists, which side, the order, the period (the Report shows the same period)
+    histKind: ['pos', 'basket', 'all'].includes(store.get('rz_h_kind')) ? store.get('rz_h_kind') : 'all',
+    histSide: ['all', 'buy', 'sell'].includes(store.get('rz_h_side')) ? store.get('rz_h_side') : 'all',
+    histSort: ['time', 'profit', 'volume', 'trades'].includes(store.get('rz_h_sort')) ? store.get('rz_h_sort') : 'time',
+    histDir: store.get('rz_h_dir') === 'asc' ? 'asc' : 'desc',
+    histRange: ['today', 'week', 'month', 'all'].includes(store.get('rz_h_range')) ? store.get('rz_h_range') : 'today',
     logTab: ['all', 'tp', 'basket', 'risk'].includes(store.get('rz_logtab')) ? store.get('rz_logtab') : 'all',
     toolsView: store.get('rz_tools') === 'grid' ? 'grid' : 'row',
   };
@@ -191,7 +210,7 @@ const prefs = (() => {
 })();
 function setPref(k, v) {
   prefs[k] = v;
-  if (k === 'theme') store.set('rzgs_app_theme', v === 'system' ? null : v);
+  if (k === 'theme') store.set('rzgs_app_theme', v);
   else if (k === 'chartType') store.set('rz_chart', v);
   else if (k === 'chartTf') store.set('rz_tf', v);
   else if (k === 'chartHist') store.set('rz_hist', v ? null : 'off');
@@ -201,6 +220,7 @@ function setPref(k, v) {
   else if (k === 'chartColors') store.set('rz_chart_colors', JSON.stringify(v));
   else if (k === 'logShow') store.set('rz_show', JSON.stringify(v));
   else if (k === 'range') store.set('rz_range', v);
+  else if (/^hist/.test(k)) store.set({ histKind: 'rz_h_kind', histSide: 'rz_h_side', histSort: 'rz_h_sort', histDir: 'rz_h_dir', histRange: 'rz_h_range' }[k], v);
   else if (k === 'logTab') store.set('rz_logtab', v);
   else if (k === 'toolsView') store.set('rz_tools', v);
 }
@@ -228,6 +248,31 @@ const app = {
   events: [], kindEvents: {}, oldBars: [], polled: false,
 };
 let savedAccount = app.account;              // the account of the real login on this phone (the demo never replaces it)
+// The MT5 accounts logged in on this phone (the owner, 14 Dec 2026: "click on the profile on the home screen: add another
+// account or switch account"), for VIP's up to 5 accounts or anyone with more than one bot. Each keeps its own login;
+// the one in use is rz_token / rz_account, as before. The list keeps the order they were added in.
+const ACCOUNTS_MAX = 10;
+function savedAccounts() {
+  let list = [];
+  try { list = JSON.parse(store.get('rz_accounts') || '[]'); } catch (e) {}
+  list = Array.isArray(list) ? list.filter((a) => a && /^[0-9]{1,18}$/.test(String(a.account)) && a.token) : [];
+  if (app.token && app.account && !app.demo && !list.some((a) => String(a.account) === String(app.account))) {
+    list.push({ account: String(app.account), token: app.token, symbol: app.symbol || '' });
+  }
+  return list;
+}
+function keepAccounts(list) { store.set('rz_accounts', list.length ? JSON.stringify(list.slice(0, ACCOUNTS_MAX)) : null); }
+function rememberAccount() {
+  if (app.demo || !app.token || !app.account) return;
+  const list = savedAccounts();
+  const i = list.findIndex((a) => String(a.account) === String(app.account));
+  const mine = { account: String(app.account), token: app.token, symbol: app.symbol || (i >= 0 ? list[i].symbol : '') || '' };
+  if (i >= 0) list[i] = mine; else list.push(mine);
+  keepAccounts(list);
+}
+function forgetAccount(acc) { keepAccounts(savedAccounts().filter((a) => String(a.account) !== String(acc))); }
+const otherAccounts = () => savedAccounts().filter((a) => app.demo || String(a.account) !== String(app.account));
+let adding = false;                          // logging in one more account; Back goes to the one in use
 // working values that change every second but no screen draws directly
 let evTop = null, barKey = null, botBars = null, lite = true, polling = false;
 const waiting = new Map();
@@ -439,8 +484,9 @@ function messageMoney(text) {
 const CHART_PAL = {
   light: { bg: '#ffffff', grid: '#eef2f7', text: '#667085', ink: '#0b1426', up: '#077a44', down: '#c42633', cross: '#98a2b3', accent: '#0a6dd6', muted: '#475467',
            buy: '#0b6bd3', sell: '#ad4a0c', warn: '#b95e04', subtle: '#667085', good: '#077a44', bad: '#c42633' },
-  dark: { bg: '#0e1730', grid: 'rgba(255,255,255,0.05)', text: '#8090b2', ink: '#eaf0fc', up: '#3ccb8f', down: '#ff6b78', cross: '#5d6b8c', accent: '#4da3ff', muted: '#a9b6d0',
-          buy: '#5aa9ff', sell: '#ff9d5c', warn: '#f2a33a', subtle: '#8090b2', good: '#3ccb8f', bad: '#ff6b78' },
+  // neon dark (12 Dec 2026): the website's teal-black, cyan, and its green and red
+  dark: { bg: '#051620', grid: 'rgba(25,211,255,0.07)', text: '#7fa3b3', ink: '#f3fbff', up: '#2bf391', down: '#ff5a6a', cross: '#4b7d90', accent: '#19d3ff', muted: '#c9dde6',
+          buy: '#19d3ff', sell: '#ff9d5c', warn: '#ffd23f', subtle: '#7fa3b3', good: '#2bf391', bad: '#ff5a6a' },
 };
 /** the chart's colours: light or dark as the app is (or as chosen in Custom color), with the candle colours chosen there */
 function chartPalette(c) {
@@ -582,23 +628,17 @@ function demoHist(bars) {
   return [find(1), find(-1)];
 }
 function makeDemo() {
-  const bars = demoBars(4121.35);
-  const now = Math.floor(Date.now() / 1000), day0 = Math.floor(now / DAY) * DAY, wd = (new Date(day0 * 1000).getUTCDay() + 6) % 7, bid = 4121.35;
-  const byWeekday = [8.2, 12.5, 6.4, -3.1, 15.4, 0, 0];                 // Monday .. Sunday; gold is closed at the weekend
-  const d14 = Array.from({ length: 14 }, (v, k) => rnd(byWeekday[(((wd - (13 - k)) % 7) + 7) % 7] * (k < 7 ? 0.9 : 1.1), 2));
-  const thisWeek = rnd(d14.slice(13 - wd).reduce((a, v) => a + v, 0), 2);
-  const wk = [21.4, 38.9, 12.6, -8.3, 44.2, 51.7, 29.8, 46.3, 33.1, 57.6, 41.2, thisWeek];
+  const bars = demoBars(4121.35), bid = 4121.35;
   const state = withDefaults({
     status: 'RUNNING', tone: 'good', paused: false, finish: false, cooldown: 0, cooldownSec: 20, risk: 0,
-    balance: 1842.56, equity: 1825.56, dayProfit: d14[13], floating: -17, drawdown: 0.92, trades: 14, cycles: 6, tpHits: 9, baskets: 2, maxDD: 2.41,
+    balance: 1842.56, equity: 1825.56, dayProfit: 0, floating: -17, drawdown: 0.92, trades: 14, cycles: 6, tpHits: 9, baskets: 2, maxDD: 2.41,
     mode: 'smart', cMode: 'smart', smart: false, sSteps: 0, sMax: 3, level: 2, maxLevels: 15, nextLot: 0.02, nextUp: 4125.4, nextDn: 4117.3,
     bid, ask: rnd(bid + 0.32), basketTarget: 0.1, bars, barTf: 'M1', license: '23 days left', licTone: 'good',
     positions: [
-      { side: 'buy', tag: 'L1', lot: 0.01, open: 4126.4, profit: 0, tp: 4127.4, bar: 34 },
-      { side: 'buy', tag: 'L2', lot: 0.02, open: 4123.9, profit: 0, tp: null, bar: 48 },
-      { side: 'sell', tag: 'L1', lot: 0.01, open: 4120.1, profit: 0, tp: 4119.1, bar: 55 },
+      { id: 74512301, side: 'buy', tag: 'L1', lot: 0.01, open: 4126.4, profit: 0, tp: 4127.4, bar: 34 },
+      { id: 74512318, side: 'buy', tag: 'L2', lot: 0.02, open: 4123.9, profit: 0, tp: null, bar: 48 },
+      { id: 74512342, side: 'sell', tag: 'L1', lot: 0.01, open: 4120.1, profit: 0, tp: 4119.1, bar: 55 },
     ],
-    days: d14.slice(7), rep: { d14, wk, wk0: day0 - wd * DAY - (wk.length - 1) * 7 * DAY, day0 },
     hist: demoHist(bars),
     sgrid: { ses: 1, asia: 1500, london: 2000, ny: 2500, now: 2000 }, dig: 2,
     cfg: { tpPts: 1000, gridPts: 2000, pt: 0.001, basket: 0.1, cooldown: 20, maxLevels: 15,
@@ -607,19 +647,95 @@ function makeDemo() {
            setApp: true, basketApp: true, basketMax: 1, tpApp: true, tpUsd: 1, tpMax: 5,
            vip: true, vipSec: 5, vipGrid: 1500, vipProfit: 0.1, vipLots: [0.01, 0.02, 0.03, 0.05, 0.08, 0.13, 0.21] },
   });
+  // nine weeks of closed trades (History, Report), and the bot's own figures made from them
+  const H = demoDeals(state.cfg, bid), t = Date.now(), t0 = Math.floor(t / 864e5) * 864e5, today = H.deals.filter((x) => x.ct >= t0);
+  Object.assign(state, { deals: H.deals, dayStats: H.dayStats, rep: H.rep, days: H.rep.d14.slice(7), dayProfit: H.rep.d14[13],
+    tpHits: today.filter((x) => x.by === 'tp').length, baskets: today.filter((x) => x.by === 'basket').length, trades: today.reduce((a, x) => a + x.n, 0) + state.positions.length });
   demoPrice(state);
-  const t = Date.now();
-  const events = [
-    { t: t - 40e3, kind: 'tp', text: 'TP hit SELL L1 0.01 +1.00$' },
-    { t: t - 6 * 60e3, kind: 'tp', text: 'TP hit BUY L1 0.01 +1.00$' },
-    { t: t - 19 * 60e3, kind: 'basket', text: 'Basket closed BUY 3 trades +0.42$' },
-    { t: t - 47 * 60e3, kind: 'cmd', text: 'Mode set to Smart (from the app)' },
-    { t: t - 2.2 * 3600e3, kind: 'risk', text: 'Spread 48 points is over the max. No new pairs until it drops.' },
-    { t: t - 3.1 * 3600e3, kind: 'tp', text: 'TP hit BUY L2 0.02 +2.00$' },
-    { t: t - 5.4 * 3600e3, kind: 'basket', text: 'Basket closed SELL 2 trades +0.18$' },
-    { t: t - 26 * 3600e3, kind: 'tp', text: 'TP hit SELL L1 0.01 +1.00$' },
-  ];
+  // the journal: the last day's closes in the bot's own words, and two other lines
+  const usd$ = (v) => (v >= 0 ? '+' : '') + v.toFixed(2) + '$', word = (w) => w.charAt(0).toUpperCase() + w.slice(1);
+  const events = H.deals.filter((x) => x.ct > t - 30 * 36e5).map((x) => ({ t: x.ct, kind: x.by === 'tp' ? 'tp' : x.by === 'basket' ? 'basket' : 'cmd',
+    text: x.by === 'tp' ? word(x.side) + ' ' + x.tag + ' Hits TP: ' + usd$(x.profit) : x.by === 'basket' ? word(x.side) + ' Basket Closed: ' + usd$(x.profit) + ' (' + x.n + ' trades)' : 'Close all (' + usd$(x.profit) + '). Bot paused.' }))
+    .concat([{ t: t - 47 * 60e3, kind: 'cmd', text: 'Mode set to Smart (from the app)' }, { t: t - 2.2 * 3600e3, kind: 'risk', text: 'Spread 48 points is over the max. No new pairs until it drops.' }])
+    .sort((a, b) => b.t - a.t);
   return { state, events };
+}
+/** a seeded random (mulberry32): the demo's history stays the same all day */
+function seeded(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+/** nine weeks of closed trades for the demo, in full (as a bot will send them after its next update), with each day's
+ *  most drawdown and cycles. Gold is closed at the weekend; the demo's today always trades. */
+function demoDeals(cfg, bid) {
+  const D = 864e5, now = Date.now(), t0 = Math.floor(now / D) * D, deals = [], dayStats = [], pv = cfg.pv || 100;
+  const G = (cfg.gridPts || 2000) * (cfg.pt || 0.001), move = (cfg.tpPts || 1000) * (cfg.pt || 0.001), lotOf = (k) => cfg.lots[k] || 0.01;
+  let id = 74500000;
+  for (let back = 62; back >= 0; back--) {
+    const day = t0 - back * D, wd = (new Date(day).getUTCDay() + 6) % 7;
+    if (back && wd >= 5) continue;
+    const r = seeded(Math.floor(day / D) * 7919 + 17), list = [], base = bid - back * 0.85 + (r() - 0.5) * 24;
+    const when = () => { const u = r(), h = u < 0.22 ? r() * 7 : u < 0.55 ? 7 + r() * 5 : 12 + r() * 10.8; return day + Math.floor(h * 36e5); };
+    const tp = (ct) => {
+      const lv = r() < 0.6 ? 1 : r() < 0.65 ? 2 : r() < 0.6 ? 3 : 4, lot = lotOf(lv - 1), side = r() < 0.5 ? 'buy' : 'sell';
+      const open = rnd(base + (r() - 0.5) * 16, 2), close = rnd(open + (side === 'buy' ? move : -move), 2);
+      id++;
+      return { key: 'd' + id, kind: 'pos', side, tag: 'L' + lv, lot, lots: null, n: 1, open, close, ot: ct - Math.floor((6 + r() * 170) * 6e4), ct,
+               profit: rnd(move * lot * pv, 2), by: 'tp', id, legs: null };
+    };
+    const nTp = 5 + Math.floor(r() * 7), nBk = 1 + Math.floor(r() * 2.4), loss = back > 0 && r() < 0.13;
+    for (let i = 0; i < nTp; i++) list.push(tp(when()));
+    for (let i = 0; i < nBk; i++) {                       // a side closed together at its target: its trades, top level first
+      const side = r() < 0.5 ? 'buy' : 'sell', dir = side === 'buy' ? 1 : -1, n = 2 + Math.floor(r() * 3), ct = when(), net = rnd(0.1 + r() * 0.45, 2);
+      const top = rnd(base + (r() - 0.5) * 16, 2), legs = [];
+      let L = 0, W = 0;
+      for (let k = 0; k < n; k++) { const lot = lotOf(k), open = rnd(top - dir * k * G, 2); legs.push({ tag: 'L' + (k + 1), lot, open, close: 0, profit: 0 }); L += lot; W += lot * open; }
+      const close = rnd((W + dir * net / pv) / L, 2);
+      let acc = 0;
+      legs.forEach((g, k) => { g.close = close; g.profit = k < n - 1 ? rnd(dir * (close - g.open) * g.lot * pv, 2) : rnd(net - acc, 2); acc = rnd(acc + g.profit, 2); });
+      id++;
+      list.push({ key: 'd' + id, kind: 'basket', side, tag: '', lot: null, lots: rnd(L, 2), n, open: null, close, ot: null, ct, profit: net, by: 'basket', id: null, legs });
+    }
+    if (loss) {                                           // now and then a Close all at a loss, as a real account has
+      const n = 3 + Math.floor(r() * 3);
+      id++;
+      list.push({ key: 'd' + id, kind: 'basket', side: 'both', tag: '', lot: null, lots: rnd(cfg.lots.slice(0, n).reduce((a, v) => a + v, 0), 2), n, open: null, close: null,
+                  ot: null, ct: day + Math.floor((13 + r() * 8) * 36e5), profit: -rnd(6 + r() * 12, 2), by: 'all', id: null, legs: null });
+    }
+    const keep = list.filter((x) => x.ct <= now);
+    while (!back && keep.length < 5) keep.push(tp(Math.max(day + 6e4, now - Math.floor((2 + r() * 150) * 6e4))));
+    deals.push(...keep);
+    if (back) dayStats.push({ t: day, dd: rnd(0.4 + r() * 2.8 + (loss ? 3.6 : 0), 2), cycles: nBk + 1 + Math.floor(r() * 4) });
+  }
+  deals.sort((a, b) => b.ct - a.ct);
+  // the bot's report made from them: the last 14 days, and every week since the first one (seconds, as the bot sends it)
+  const day0 = t0 / 1000, first = t0 - 62 * D, wk0 = (first - ((new Date(first).getUTCDay() + 6) % 7) * D) / 1000;
+  const nW = Math.floor((day0 - wk0) / 604800) + 1, d14 = new Array(14).fill(0), wk = new Array(nW).fill(0);
+  for (const x of deals) {
+    const ds = Math.floor(x.ct / D) * 86400, k = 13 - Math.round((day0 - ds) / 86400), w = Math.floor((ds - wk0) / 604800);
+    if (k >= 0 && k <= 13) d14[k] += x.profit;
+    if (w >= 0 && w < nW) wk[w] += x.profit;
+  }
+  return { deals, dayStats, rep: { day0, d14: d14.map((v) => rnd(v, 2)), wk0, wk: wk.map((v) => rnd(v, 2)) } };
+}
+/** demo trades closed from the app go into its history, its balance and today's profit */
+function demoClosed(s, gone, by) {
+  if (!gone.length) return s;
+  const t = Date.now(), sum = rnd(gone.reduce((a, p) => a + p.profit, 0), 2);
+  const add = gone.map((p, i) => ({ key: 'c' + p.id + '-' + t, kind: 'pos', side: p.side, tag: p.tag, lot: p.lot, lots: null, n: 1, open: p.open, close: rnd(s.bid, 2),
+    ot: t - (35 + i * 17) * 6e4, ct: t - i, profit: p.profit, by, id: p.id, legs: null }));
+  s.positions = s.positions.filter((p) => !gone.includes(p));
+  s.deals = add.concat(s.deals || []);
+  s.balance = rnd(s.balance + sum, 2);
+  s.dayProfit = rnd(s.dayProfit + sum, 2);
+  if (s.rep && Array.isArray(s.rep.d14) && Array.isArray(s.rep.wk)) {
+    const d14 = s.rep.d14.slice(), wk = s.rep.wk.slice();
+    d14[13] = rnd(d14[13] + sum, 2);
+    wk[wk.length - 1] = rnd(wk[wk.length - 1] + sum, 2);
+    s.rep = Object.assign({}, s.rep, { d14, wk });
+  }
+  demoPrice(s);
+  return s;
 }
 /** one second later: the price moves, the trades and the newest candle follow; a new candle every 20 seconds */
 function tickDemo(prev, tick) {
@@ -641,12 +757,10 @@ function demoAnswer(S, cmd, arg) {
     case 'mode': { const m = arg === 'high' && s.cfg.vip ? 'vip' : arg; return Object.assign(s, { mode: m, cMode: s.positions.length ? s.cMode : m }); }
     case 'cd': return Object.assign(s, { cooldown: s.cooldown + Number(arg) * 60, cooldownSec: Math.max(s.cooldownSec, s.cooldown + Number(arg) * 60) });
     case 'cdcancel': return Object.assign(s, { cooldown: 0 });
+    case 'closeid': return demoClosed(s, s.positions.filter((p) => String(p.id) === String(arg)), 'hand');
     case 'closebuy': case 'closesell': case 'closeall': {
-      const keep = s.positions.filter((p) => (cmd === 'closebuy' ? p.side !== 'buy' : cmd === 'closesell' ? p.side !== 'sell' : false));
-      Object.assign(s, { positions: keep });
       if (cmd === 'closeall') Object.assign(s, { paused: true, status: 'PAUSED', tone: 'hold' });
-      demoPrice(s);
-      return s;
+      return demoClosed(s, s.positions.filter((p) => (cmd === 'closebuy' ? p.side === 'buy' : cmd === 'closesell' ? p.side === 'sell' : true)), cmd === 'closeall' ? 'all' : 'hand');
     }
     case 'tp': s.cfg.tpUsd = Number(arg); return s;
     case 'basket': s.cfg.basket = Number(arg); return Object.assign(s, { basketTarget: Number(arg) });
@@ -1033,6 +1147,12 @@ function titleBar(title, sub) {
   return '<div class="bar-main"><h1 data-letters="' + esc(title) + '" data-own></h1>' + (sub ? '<p class="bar-sub">' + esc(sub) + '</p>' : '') + '</div>' + linkChip();
 }
 
+/** a menu screen's bar with the menu button on its left (the owner, 12 Dec 2026: History, and Trade too, as the Chart has it) */
+function tabBar(title, sub, right) {
+  return '<button type="button" class="bar-menu" data-act="menu" aria-label="Menu">' + ic('menu', 22, 2) + '</button>' +
+    '<div class="bar-main"><h1 data-letters="' + esc(title) + '" data-own></h1>' + (sub ? '<p class="bar-sub">' + esc(sub) + '</p>' : '') + '</div>' + (right != null ? right : linkChip());
+}
+
 /* ================================================================ the short message at the bottom */
 let toastT = 0;
 function toast(text) {
@@ -1161,27 +1281,29 @@ function openUrl(url) {
 const TABS = [
   { key: 'home', label: 'Home', icon: 'home' },
   { key: 'chart', label: 'Chart', icon: 'candles' },
-  { key: 'bot', label: 'Bot', icon: 'bot' },
+  { key: 'trade', label: 'Trade', icon: 'arrowUpDown' },
   { key: 'history', label: 'History', icon: 'history' },
   { key: 'settings', label: 'Settings', icon: 'settings' },
 ];
 const SESSIONS = ['Asia', 'London', 'New York'];
 let tab = 'home', page = null;
-const ui = { slide: 0, planOpen: false, planPick: 'all', filter: 'all', openPos: null, barPick: null, journalQ: '', faq: null, modePick: null, lastBid: 0, bidDir: 0, playN: {}, eyes: {}, pwMsg: null, signingOut: false };
+const ui = { slide: 0, planOpen: false, planPick: 'all', filter: 'all', openPos: null, barPick: null, journalQ: '', faq: null, modePick: null, lastBid: 0, bidDir: 0, playN: {}, eyes: {}, pwMsg: null, signingOut: false, hMenu: null, hOpen: null, hShow: 40, linePick: null, repBusy: false };
 const licTone = (s) => (s.licTone === 'bad' ? 'bad' : s.licTone === 'warn' ? 'warn' : 'good');
 
-/* ---------------------------------------------------------------- Balance: the account, the bot, every open trade */
-// (the owner, 9 Dec 2026: "in balance there is balance and equity and also the position it holding"), like MT5's Trade
-// screen. Until the first figures come the cards are empty frames with a scan line; then they fill in and the balance
-// counts up. A trade's details open smoothly and the rows below slide down to make room.
 const posKey = (p, i) => String(p.id != null ? p.id : p.side + p.tag + i);
-function posRow(p, key, d, s) {
+/* ---------------------------------------------------------------- Trade: the equity and every open trade (the owner's sketch, 12 Dec 2026) */
+// The Balance page became this menu screen, named Trade: the equity live in a box that opens for more figures, the
+// open trades (All, Buy, Sell) with the three dots for closing a whole side or everything, and each trade opening for
+// its details with a button that closes only that trade (a bot that says it can: cfg.closeOne).
+const canCloseOne = () => app.demo || (view().cfg.closeOne === true && app.online);
+function tradeRow(p, key, d, s) {
   const open = ui.openPos === key, note = positionNote(p, s.cfg, d), now = s.bid ? (p.side === 'sell' && s.ask ? s.ask : s.bid) : 0;
-  const pl = p.profit >= -0.004 ? 'tone-good' : 'tone-bad';
+  const pl = p.profit >= -0.004 ? 'tone-good' : 'tone-bad', one = canCloseOne() && p.id != null;
   const det = (l, v, cls) => '<div class="detail"><span>' + esc(l) + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(v) + '</b></div>';
   return '<div class="pos-wrap' + (open ? ' open' : '') + '" data-key="' + esc(key) + '">' +
-    '<button type="button" class="pos" data-act="pos" data-arg="' + esc(key) + '" aria-expanded="' + open + '" aria-label="' + esc(p.side + ' ' + p.tag + ' ' + lots(p.lot) + ' lot, ' + signedUsd(p.profit)) + '">' +
-      '<span class="pos-main"><span class="pos-top"><b class="pos-side ' + esc(p.side) + '">' + esc(String(p.side).toUpperCase()) + ' ' + lots(p.lot) + '</b>' + chip(String(p.tag), 'neutral', { size: 'xs' }) + '</span>' +
+    '<button type="button" class="pos" data-act="pos" data-arg="' + esc(key) + '" aria-expanded="' + open + '" aria-label="' + esc((app.symbol || 'XAUUSD') + ' ' + p.side + ' ' + p.tag + ' ' + lots(p.lot) + ' lot, ' + signedUsd(p.profit)) + '">' +
+      '<span class="pos-main"><span class="pos-top"><span class="pos-sym">' + esc(app.symbol || 'XAUUSD') + '</span><b class="pos-side ' + esc(p.side) + '">' + (p.side === 'buy' ? 'Buy' : 'Sell') + ' ' + lots(p.lot) + '</b>' +
+        chip(String(p.tag), 'neutral', { size: 'xs' }) + '</span>' +
       '<span class="t-mono pos-px">' + price(p.open, d) + ' → ' + (now ? price(now, d) : '—') + '</span>' +
       '<span class="t-small' + (note.good ? ' tone-good' : '') + '">' + esc(note.text) + '</span></span>' +
       '<span class="pos-end"><b class="pos-pl ' + pl + '">' + signedUsd(p.profit) + '</b>' + ic('chevDown', 18, 2, 'pos-chev') + '</span></button>' +
@@ -1189,50 +1311,77 @@ function posRow(p, key, d, s) {
       det('Ticket', p.id != null ? '#' + p.id : '—') + det('Type', (p.side === 'buy' ? 'Buy' : 'Sell') + ' · ' + p.tag) + det('Volume', lots(p.lot) + ' lot') +
       det('Open price', price(p.open, d)) + det('Price now', now ? price(now, d) : '—') +
       det('Take profit', p.tp ? price(p.tp, d) : typeof p.vip === 'number' ? 'VIP countdown' : 'With the basket') + det('Profit', signedUsd(p.profit), pl) +
+      btn('Close this position', { kind: 'danger', size: 'md', act: 'close-one', arg: p.id, disabled: !one || !open, cls: 'wide pos-close' }) +
+      (!app.demo && view().cfg.closeOne !== true ? '<p class="t-small center">Closing one trade needs the next bot update.</p>' : '') +
     '</div></div></div></div>';
 }
-function basketSide(name, side, b, target) {
-  const frac = b.count >= 2 && target > 0 ? Math.max(0, Math.min(1, b.profit / target)) : 0;
-  return '<div class="bk"><span class="bk-name" style="color:var(--' + side + ')">' + name + '</span>' +
-    '<b class="pos-pl ' + (b.profit >= -0.004 ? 'tone-good' : 'tone-bad') + '">' + signedUsd(b.profit) + '</b>' +
-    '<span class="t-small">' + b.count + (b.count === 1 ? ' trade' : ' trades') + ' · ' + lots(b.lots) + ' lots</span>' +
-    '<div class="track" role="img" aria-label="' + (b.count >= 2 ? Math.round(frac * 100) + '% of the basket target' : 'No basket') + '">' +
-    '<div class="fill" style="background:var(--' + side + ');--f:' + Math.max(0.001, frac).toFixed(3) + '"></div></div></div>';
-}
-function scrBalance() {
-  const S = app.S, s = view(), st = statusView(), d = s.dig != null ? s.dig : 2;
-  const head = titleBar('Balance', '#' + (app.account || '—') + (app.symbol ? ' · ' + app.symbol : ''));
-  if (!S && !app.polled && !app.demo) return { head, body: skeleton(2, true, 'sk-account') + skeleton(4, false, 'sk-positions') };
-  const out = [];
-  out.push('<div class="card pad" data-key="account"><p class="t-label">Balance</p>' +
-    (S ? '<p class="t-display bal" data-count="' + s.balance + '" data-fmt="usd" aria-label="' + esc(usd(s.balance)) + '">' + esc(usd(s.balance)) + '</p>' : '<p class="t-display bal">—</p>') +
-    '<div class="stats mt">' + stat('Equity', usd(s.equity)) + stat('Floating P/L', signedUsd(s.floating), { tone: s.floating >= -0.004 ? 'good' : 'bad' }) +
-      stat('Today', signedUsd(s.dayProfit), { tone: s.dayProfit >= -0.004 ? 'good' : 'bad', align: 'right' }) + '</div>' +
-    '<div class="divider"></div>' +
-    '<div class="botrow"><i class="dot10" style="background:' + toneVar(st.tone) + '"></i>' +
-      '<div class="botrow-main"><p class="t-headline">' + esc(st.status) + '</p><p class="t-caption">' + esc(st.meta || st.next) + '</p></div>' +
-      '<button type="button" class="pillbtn' + (s.paused ? ' on' : '') + '" data-act="cmd" data-arg="' + (s.paused ? 'activate' : 'pause') + '"' + (S ? '' : ' disabled') +
-        ' aria-label="' + (s.paused ? 'Activate the bot' : 'Pause the bot') + '">' + ic(s.paused ? 'play' : 'pause', 16, 2.2) + '<span>' + (s.paused ? 'Activate' : 'Pause') + '</span></button>' +
-    '</div></div>');
-  const n = s.positions.length, list = s.positions.filter((p) => ui.filter === 'all' || p.side === ui.filter);
-  out.push('<div class="stack" data-key="positions">' + secHead('Positions' + (n ? ' (' + n + ')' : '')) +
-    (n ? seg('posFilter', [{ key: 'all', label: 'All' }, { key: 'buy', label: 'Buy ' + s.buy.count }, { key: 'sell', label: 'Sell ' + s.sell.count }], ui.filter, true) : '') +
-    '<div class="card">' + (list.length ? list.map((p, i) => posRow(p, posKey(p, i), d, s)).join('')
-      : empty('inbox', n ? 'No ' + ui.filter + ' trades' : 'No open positions', n ? '' : 'The bot opens a pair when a cycle starts. ' + (st.next && st.next !== '-' ? 'Next: ' + st.next + '.' : ''))) +
-    '</div></div>');
-  if (n) {
-    out.push('<div class="stack" data-key="baskets">' + secHead('Baskets') + '<div class="card pad"><div class="baskets">' +
-      basketSide('Buy side', 'buy', s.buy, s.basketTarget) + '<i class="vline"></i>' + basketSide('Sell side', 'sell', s.sell, s.basketTarget) + '</div>' +
-      '<p class="t-small mt12">A side with 2 or more trades closes together when its total reaches ' + signedUsd(s.basketTarget) + '.</p>' +
-      (!st.flat ? '<p class="t-small strong">Next entry: ' + esc(st.next) + '</p>' : '') + '</div></div>');
-  }
-  out.push(group([
-    row({ icon: 'xCircle', danger: true, label: 'Close all buy trades', sub: s.buy.count + ' trades · ' + signedUsd(s.buy.profit), act: 'close', arg: 'closebuy', disabled: !app.online || !s.buy.count }),
-    row({ icon: 'xCircle', danger: true, label: 'Close all sell trades', sub: s.sell.count + ' trades · ' + signedUsd(s.sell.profit), act: 'close', arg: 'closesell', disabled: !app.online || !s.sell.count }),
-    row({ icon: 'layers', danger: true, label: 'Close all and pause', sub: 'Every trade closes and the bot stops opening new ones', act: 'close', arg: 'closeall', disabled: !app.online || !n }),
-  ], 'Close trades', 'close'));
+function scrTrade() {
+  const S = app.S, s = view(), d = s.dig != null ? s.dig : 2;
+  if (S && ui.tEq && s.equity !== ui.tEq) ui.tEqDir = s.equity > ui.tEq ? 1 : -1;   // which way the equity went last
+  if (S) ui.tEq = s.equity;
+  const head = tabBar('Trade', '#' + (app.account || '—') + (app.symbol ? ' · ' + app.symbol : ''));
+  if (!S && !app.polled && !app.demo) return { head, body: skeleton(2, true, 'sk-eq') + skeleton(4, false, 'sk-pos') };
+  const out = [], open = !!ui.eqOpen, n = s.positions.length;
+  const tone = (v) => (v >= -0.004 ? 'good' : 'bad');
+  // the equity box: the equity live, then balance, floating and today; the arrow opens the rest
+  const more = [
+    ['Drawdown now', s.drawdown > 0.004 ? percent(-s.drawdown) : '0.00%', s.drawdown > 0.004 ? 'bad' : ''],
+    ['Max drawdown today', s.maxDD > 0.004 ? percent(-s.maxDD) : '0.00%', s.maxDD > 0.004 ? 'bad' : ''],
+    ['Trades opened today', String(s.trades)], ['TP hits today', String(s.tpHits)],
+    ['Baskets closed today', String(s.baskets)], ['Cycles closed today', String(s.cycles)],
+    ['Open trades', n + ' · ' + lots(s.buy.lots + s.sell.lots) + ' lots'], ['Basket closes at', signedUsd(s.basketTarget)],
+    ['Buy side', signedUsd(s.buy.profit), tone(s.buy.profit)], ['Sell side', signedUsd(s.sell.profit), tone(s.sell.profit)],
+    ['Lot mode', modeText(s)], ['License', S ? s.license : '—', S ? licTone(s) : ''],
+  ];
+  out.push('<div class="card pad eqbox' + (open ? ' open' : '') + '" data-key="eq">' +
+    '<button type="button" class="eq-head" data-act="eq-toggle" aria-expanded="' + open + '" aria-label="' + (open ? 'Fewer figures' : 'More figures') + '">' +
+      '<span class="hero-l">' + ic('wallet', 18, 1.8) + 'Equity</span><span class="eq-chev">' + ic('chevDown', 20, 2) + '</span></button>' +
+    (S ? '<span class="tick-n eq-big' + (ui.tEqDir < 0 ? ' down' : '') + '" data-tick="' + s.equity + '"><i class="tick-bg"></i>' +
+         '<span class="t-display" data-count="' + s.equity + '" data-fmt="usd" aria-label="' + esc(usd(s.equity)) + '">' + esc(usd(s.equity)) + '</span></span>'
+       : '<span class="t-display eq-big">—</span>') +
+    '<div class="stats mt">' + stat('Balance', usd(s.balance)) + stat('Floating P/L', signedUsd(s.floating), { tone: tone(s.floating) }) +
+      stat('Today', signedUsd(s.dayProfit), { tone: tone(s.dayProfit), align: 'right' }) + '</div>' +
+    '<div class="eq-more" aria-hidden="' + !open + '"><div><div class="eq-grid">' +
+      more.map((x) => '<div class="eq-it"><span>' + esc(x[0]) + '</span><b' + (x[2] ? ' class="tone-' + x[2] + '"' : '') + '>' + esc(x[1]) + '</b></div>').join('') +
+    '</div></div></div></div>');
+  // the open trades, with the three dots for closing a whole side or everything
+  const list = s.positions.filter((p) => ui.filter === 'all' || p.side === ui.filter);
+  const item = (cmd, label, count) => '<button type="button" role="menuitem" data-act="close" data-arg="' + cmd + '"' + (!count || !canSend() ? ' disabled' : '') + '>' +
+    ic('xCircle', 20, 1.8) + '<span>' + label + '</span><small>' + count + '</small></button>';
+  out.push('<div class="stack" data-key="positions"><div class="sec-head"><h2 class="sec-title">Positions' + (n ? ' (' + n + ')' : '') + '</h2>' +
+      '<div class="pos-menu-w"><button type="button" class="ct-btn" data-act="pos-menu" aria-haspopup="menu" aria-expanded="' + !!ui.posMenu + '" aria-label="Close trades">' + ic('ellipsis', 22, 2) + '</button>' +
+      (ui.posMenu ? '<div class="ct-menu pos-menu" role="menu">' + item('closeall', 'Close all and pause', n) + item('closebuy', 'Close all buy', s.buy.count) + item('closesell', 'Close all sell', s.sell.count) + '</div>' : '') +
+      '</div></div>' +
+    seg('posFilter', [{ key: 'all', label: 'All' }, { key: 'buy', label: 'Buy ' + s.buy.count }, { key: 'sell', label: 'Sell ' + s.sell.count }], ui.filter, true) +
+    '<div class="card">' + (list.length ? list.map((p, i) => tradeRow(p, posKey(p, i), d, s)).join('')
+      : empty('inbox', n ? 'No ' + ui.filter + ' trades' : 'No open positions', n ? '' : 'The bot opens a pair when a cycle starts.')) + '</div></div>');
   if (app.demo) out.push('<p class="t-small center" data-key="demo">Demo figures. Nothing here is a real account.</p>');
   return { head, body: out.join('') };
+}
+// one trade, asked first like the others (the question runs out after 30 seconds)
+function askCloseOne(id) {
+  if (!canSend()) { toast('The bot is offline. Nothing can be closed from here now.'); return; }
+  const find = () => view().positions.find((p) => String(p.id) === String(id));
+  if (!find()) return;
+  closeAsk = { cmd: 'one', id: String(id), until: Date.now() + 30000 };
+  openSheet('closeone', () => {
+    const c = closeAsk, p = find(), d = view().dig != null ? view().dig : 2;
+    if (!c) return null;
+    if (!p) return { title: 'This trade has closed', html: '<p class="sheet-text">It is not open any more.</p>' + btn('OK', { kind: 'ghost', act: 'sheet-cancel', cls: 'wide' }) };
+    const left = Math.max(0, Math.ceil((c.until - Date.now()) / 1000));
+    return { title: 'Close this trade?', html:
+      '<p class="sheet-text">' + esc((app.symbol || 'XAUUSD') + ' ' + (p.side === 'buy' ? 'Buy' : 'Sell') + ' ' + lots(p.lot) + ' lot (' + p.tag + ')') + ', opened at ' + price(p.open, d) + '. It closes at the market price. The other trades stay open.</p>' +
+      '<div class="side-box" style="align-items:center"><span class="t-small">Profit now</span><span class="t-figure ' + (p.profit >= -0.004 ? 'tone-good' : 'tone-bad') + '">' + signedUsd(p.profit) + '</span></div>' +
+      '<p class="t-caption center">This question closes in ' + left + ' s.</p>' +
+      '<div class="btns">' + btn('Cancel', { kind: 'ghost', act: 'sheet-cancel' }) + btn('Close trade', { kind: 'danger', act: 'close-one-yes', disabled: !canSend() }) + '</div>' };
+  }, {
+    focus: '[data-act="sheet-cancel"]',
+    onDismiss: () => { closeAsk = null; toast('Canceled.'); },
+    every: () => {
+      if (closeAsk && Date.now() >= closeAsk.until) { closeAsk = null; closeSheet('done'); toast('Confirmation expired. Nothing was closed.'); }
+      else renderSheet();
+    },
+  });
 }
 
 /* ---------------------------------------------------------------- Chart: the trading screen (the owner's sketch, 11 Dec 2026) */
@@ -1273,6 +1422,7 @@ function scrChart() {
   const area = '<div class="ct-area' + (ui.pointer ? ' pointing' : '') + '" data-key="area" style="--cbg:' + pal.bg + ';--ctext:' + pal.ink + ';--cmuted:' + pal.muted + '">' +
     '<div class="chart-host" id="chartHost" data-key="host" data-own role="img" aria-label="Gold price chart with your trades"></div>' +
     '<div class="chart-legend" id="chartLegend" data-key="legend" data-own aria-hidden="true"></div>' +
+    (ready && ch.api && ch.api.priceScale('right').options().autoScale === false ? '<button type="button" class="chart-auto" data-key="auto" data-act="chart-auto" aria-label="Fit the prices to the chart again">Auto</button>' : '') +
     (ready ? '<button type="button" class="chart-now" data-key="now" data-act="chart-now" aria-label="Go to the price now">' + ic('chevsRight', 18, 2) + '</button>'
            : '<div class="chart-empty" data-key="empty">' + ic('candles', 28, 1.6) + '<p>' + (ch.failed ? 'The chart could not load. Check your internet and open this screen again.'
              : S ? 'The chart appears when your bot sends its price.' : 'Waiting for your bot.') + '</p></div>') + '</div>';
@@ -1319,7 +1469,7 @@ function chLegend(b, picked) {
   el.innerHTML = (picked ? '<span>' + chTime(b[0]) + '</span>' : '') + '<span>O <b>' + chFmt(b[1]) + '</b></span><span>H <b>' + chFmt(b[2]) + '</b></span>' +
     '<span>L <b>' + chFmt(b[3]) + '</b></span><span>C <b style="color:' + c + '">' + chFmt(b[4]) + '</b></span>';
 }
-const SCROLL_ON = { vertTouchDrag: false, mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true };
+const SCROLL_ON = { vertTouchDrag: true, mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true };
 const SCALE_ON = { pinch: true, mouseWheel: true, axisPressedMouseMove: true };
 function chInit(host, t) {
   const LC = window.LightweightCharts;
@@ -1350,7 +1500,12 @@ function chInit(host, t) {
   // The pointer, as TradingView's crosshair (the owner, 11 Dec 2026): on with its button, or by holding a finger still on
   // the chart; then a finger (or the mouse) moving over the chart reads the price and the time under it, and it stays
   // where it was left. One tap (or click) on the chart turns it off again.
-  let down = null, hold = 0, lastAim = null;
+  // The prices, as TradingView too (12 Dec 2026): a finger dragged up or down on the price scale stretches or squeezes
+  // them (the mouse does that by itself); once stretched, a drag up or down moves them; a double tap on the price scale,
+  // or Auto, fits them to the chart again. Two fingers are a pinch, for the chart itself.
+  let down = null, hold = 0, lastAim = null, squeeze = null, scaleTap = 0;
+  const fingers = new Set();
+  const onScale = (x) => { const w = ch.api ? ch.api.priceScale('right').width() : 0, r = host.getBoundingClientRect(); return w > 0 && x >= r.right - w; };
   const aim = (x, y) => {
     if (!ch.api) return;
     const r = host.getBoundingClientRect(), ser = ch.lastType === 'line' ? ch.line : ch.candles;
@@ -1361,23 +1516,62 @@ function chInit(host, t) {
     const b = ch.barMap.get(t);                       // the candle under the finger, in the line at the top
     if (b) { ch.picking = true; chLegend(b, true); }
   };
+  // the Auto button shows when the prices are not automatic any more (the mouse can change that by itself too)
+  const syncAuto = () => setTimeout(() => {
+    if (ch.api && (ch.api.priceScale('right').options().autoScale === false) !== !!host.parentNode.querySelector('.chart-auto')) renderAll();
+  }, 0);
+  host.addEventListener('dblclick', syncAuto);
   host.addEventListener('pointerdown', (e) => {
     if (!ch.api) return;
-    const d = down = { id: e.pointerId, x: e.clientX, y: e.clientY, at: performance.now(), moved: false, held: false };
+    if (e.isPrimary) fingers.clear();                    // a new touch: nothing left over from the last one
+    fingers.add(e.pointerId);
     clearTimeout(hold);
+    if (fingers.size > 1) { if (down) down.moved = true; squeeze = null; return; }
+    if (e.pointerType !== 'mouse' && onScale(e.clientX)) {
+      const ps = ch.api.priceScale('right'), now = performance.now();
+      down = null;
+      if (now - scaleTap < 320) { scaleTap = 0; squeeze = null; ps.setAutoScale(true); renderAll(); return; }   // double tap: fitted again
+      scaleTap = now;
+      const r = ps.getVisibleRange();
+      squeeze = r ? { id: e.pointerId, y: e.clientY, from: r.from, to: r.to, moved: false } : null;
+      return;
+    }
+    const d = down = { id: e.pointerId, x: e.clientX, y: e.clientY, at: performance.now(), moved: false, held: false };
     if (ui.pointer) { if (e.pointerType !== 'mouse') aim(e.clientX, e.clientY); return; }
     if (e.pointerType === 'mouse') return;
     hold = setTimeout(() => {                            // a finger held still: the pointer comes on, right there
-      if (down !== d || d.moved || ui.pointer) return;
+      if (down !== d || d.moved || ui.pointer || fingers.size > 1) return;
       d.held = true; ui.pointer = true; renderAll(); aim(d.x, d.y);
     }, 450);
   });
   host.addEventListener('pointermove', (e) => {
+    if (squeeze && squeeze.id === e.pointerId) {
+      const dy = e.clientY - squeeze.y;
+      if (!squeeze.moved && Math.abs(dy) < 4) return;
+      if (!squeeze.moved) { squeeze.moved = true; scaleTap = 0; ch.api.priceScale('right').setAutoScale(false); }
+      // down squeezes the prices together, up stretches them out, around the middle of the screen
+      const f = Math.exp(dy / 160), mid = (squeeze.from + squeeze.to) / 2, half = ((squeeze.to - squeeze.from) / 2) * f;
+      ch.api.priceScale('right').setVisibleRange({ from: mid - half, to: mid + half });
+      return;
+    }
     const mine = !!down && down.id === e.pointerId;
     if (mine && !down.moved && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) { down.moved = true; if (!ui.pointer) clearTimeout(hold); }
     if (ui.pointer && (e.pointerType === 'mouse' || mine)) aim(e.clientX, e.clientY);
+    // a drag that goes more up or down than sideways takes the prices along, as TradingView: they stop being automatic
+    // (the chart moves them from where the drag began, so they follow the finger the whole way)
+    if (mine && !ui.pointer && !down.free && fingers.size === 1 && (e.pointerType !== 'mouse' || e.buttons & 1)) {
+      const dx = e.clientX - down.x, dy = e.clientY - down.y;
+      if (Math.abs(dy) > 18 && Math.abs(dy) > Math.abs(dx)) {
+        down.free = true;
+        const ps = ch.api.priceScale('right');
+        if (ps.options().autoScale) ps.setAutoScale(false);
+      }
+    }
   });
   const release = (e) => {
+    fingers.delete(e.pointerId);
+    if (e.type === 'pointerup') syncAuto();
+    if (squeeze && squeeze.id === e.pointerId) { const moved = squeeze.moved; squeeze = null; if (moved) renderAll(); return; }   // Auto shows
     clearTimeout(hold);
     const d = down;
     if (!d || d.id !== e.pointerId) return;
@@ -1536,7 +1730,7 @@ function pgChartColors() {
 }
 
 /* the menu (the three lines at the top of the chart, as in MT5): the account and every place of the app */
-const MENU_ITEMS = [['tab:home', 'home', 'Home'], ['page:balance', 'wallet', 'Balance'], ['tab:chart', 'candles', 'Chart'], ['tab:bot', 'bot', 'Bot'], ['tab:history', 'history', 'History'],
+const MENU_ITEMS = [['tab:home', 'home', 'Home'], ['tab:chart', 'candles', 'Chart'], ['tab:trade', 'arrowUpDown', 'Trade'], ['page:bot', 'bot', 'Bot'], ['tab:history', 'history', 'History'], ['page:report', 'report', 'Report'],
   ['page:journal', 'notebook', 'Journal'], ['page:strategy', 'sliders', 'Strategy'], ['page:risk', 'calc', 'Risk calculator'], ['tab:settings', 'settings', 'Settings'], ['page:help', 'help', 'Help']];
 function openMenu() {
   openSheet('menu', () => {
@@ -1627,56 +1821,501 @@ function barsHtml(ser) {
   if (sel !== null) h += '<p class="bars-pick">' + esc(ser.labels[sel]) + ': <b class="' + (ser.vals[sel] < -0.004 ? 'tone-bad' : 'tone-good') + '">' + signedUsd(ser.vals[sel]) + '</b></p>';
   return h;
 }
-function groupByDay(list) {
-  const out = [], today = new Date(), yest = new Date(Date.now() - 86400000);
-  const same = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-  for (const e of list) {
-    const d = new Date(e.t), label = same(d, today) ? 'Today' : same(d, yest) ? 'Yesterday' : d.getDate() + ' ' + MONTHS[d.getMonth()], last = out[out.length - 1];
-    if (last && last.label === label) last.items.push(e); else out.push({ label, items: [e] });
-  }
-  return out;
-}
 const evKey = (e) => e.t + ':' + e.kind + ':' + String(e.text).length;
-function closedRow(e) {
-  const money = messageMoney(e.text), text = String(e.text).replace(/\s*[+-]\d[\d,]*(?:\.\d+)?\$/, '').replace(/[:\s]+$/, '');
-  const d = new Date(e.t);
-  return row({ icon: e.kind === 'basket' ? 'layers' : 'check', label: text, sub: (e.kind === 'basket' ? 'Basket' : 'Take profit') + ' · ' + two(d.getHours()) + ':' + two(d.getMinutes()),
-               value: money ? money.value : null, tone: money ? (money.good ? 'good' : 'bad') : null, key: evKey(e) });
+/* ---------------------------------------------------------------- History and Report (the owner's sketch, 12 Dec 2026) */
+// History: the bar has the menu, then Show (all, buy or sell trades), Sort (close time, profit, volume, trades; the
+// chosen one again turns the order round), Period (today, this week, this month, all time) and Report. Under it
+// Positions / Baskets / All, the figures of that choice, and the closed trades, by day when they are in time order.
+// Report: the period's closed profit by session, day, week or month, its running total and its figures, to refresh and
+// to download (a CSV file). Every closed result has one shape, whatever sent it:
+//   { key, kind: 'pos' | 'basket', side: 'buy' | 'sell' | 'both', tag, lot (a position), lots (a basket), n (trades),
+//     open, close, ot, ct (ms), profit, by: 'tp' | 'basket' | 'all' | 'stop' | 'hand', id (ticket), legs (a basket's trades) }
+// A live bot sends only its journal lines for these today (side, level, profit and the minute). The demo, and a bot after
+// its next update (S.deals, S.dayStats, S.tz), send every closed trade in full.
+const H_RANGES = [{ key: 'today', label: 'Today' }, { key: 'week', label: 'This week' }, { key: 'month', label: 'This month' }, { key: 'all', label: 'All time' }];
+const H_RANGES_SHORT = [{ key: 'today', label: 'Today' }, { key: 'week', label: 'Week' }, { key: 'month', label: 'Month' }, { key: 'all', label: 'All time' }];
+const H_SIDES = [{ key: 'all', label: 'All trades' }, { key: 'buy', label: 'Buy trades' }, { key: 'sell', label: 'Sell trades' }];
+const H_SORTS = [{ key: 'time', label: 'Close time' }, { key: 'profit', label: 'Profit' }, { key: 'volume', label: 'Volume' }, { key: 'trades', label: 'Trades' }];
+const H_KINDS = [{ key: 'pos', label: 'Positions' }, { key: 'basket', label: 'Baskets' }, { key: 'all', label: 'All' }];
+const H_BY = { tp: 'Take profit', basket: 'Basket target', all: 'Close all', stop: 'Stop out by the broker', hand: 'You' };
+const H_ROW = { all: 'Close all', stop: 'Stop out', hand: 'By you' };            // how a trade closed, short, in its row
+const H_PAGE = 40;
+const SES3 = ['Asia', 'London', 'New York'];
+
+/** the trading day starts at the bot's midnight: its server clock when it sends it (tz, seconds from UTC), else UTC (Exness) */
+const tradeTz = () => { const z = view().tz; return typeof z === 'number' && Math.abs(z) <= 50400 ? z * 1000 : 0; };
+function periodFrom(range, at = Date.now()) {
+  if (range === 'all') return 0;
+  const z = tradeTz(), d = new Date(at + z);                       // the server's wall clock, read as UTC
+  d.setUTCHours(0, 0, 0, 0);
+  if (range === 'week') d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  else if (range === 'month') d.setUTCDate(1);
+  return d.getTime() - z;
+}
+const dayStartOf = (ms) => { const z = tradeTz(), d = new Date(ms + z); d.setUTCHours(0, 0, 0, 0); return d.getTime() - z; };
+function dayLabel(t) {
+  const t0 = periodFrom('today');
+  if (t === t0) return 'Today';
+  if (t === t0 - 864e5) return 'Yesterday';
+  const d = new Date(t + tradeTz());
+  return WEEKDAYS[(d.getUTCDay() + 6) % 7] + ' ' + d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()];
+}
+/** the session a moment belongs to, by its UTC hour: Asia until 07:00, London until 12:00, then New York to the day's end */
+function sessionOf(ms) {
+  const h = new Date(ms).getUTCHours(), z = tradeTz() / 36e5;
+  return h >= 7 && h < 12 ? 1 : h >= 12 && h < 24 - z ? 2 : 0;
+}
+const weekendNow = () => { const d = new Date(Date.now() + tradeTz()).getUTCDay(); return d === 6 || d === 0; };
+const durText = (ms) => { const m = Math.max(1, Math.round(ms / 6e4)), h = Math.floor(m / 60), d = Math.floor(h / 24);
+  return d ? d + 'd ' + (h % 24) + 'h' : h ? h + 'h ' + (m % 60) + 'm' : m + 'm'; };
+const dateTime = (ms) => { const t = new Date(ms); return t.getDate() + ' ' + MONTHS[t.getMonth()] + ' ' + t.getFullYear() + ', ' + two(t.getHours()) + ':' + two(t.getMinutes()); };
+
+/** a journal line of a closed result, in the bot's words ("Buy L1 Hits TP: +1.00$", "Buy Basket Closed: +0.42$ (3 trades)")
+ *  or the older ones ("TP hit BUY L1 0.01 +1.00$") */
+function closeFromEvent(e) {
+  const s = String(e.text || ''), m = s.match(/([+-]?\d[\d,]*(?:\.\d+)?)\s*\$/), basket = e.kind === 'basket';
+  const lot = (s.match(/\bL\d{1,2}\s+(\d+\.\d+)\b/) || [])[1];
+  return { key: 'e' + e.t + e.kind + s.length, kind: basket ? 'basket' : 'pos', side: /\bbuy\b/i.test(s) ? 'buy' : /\bsell\b/i.test(s) ? 'sell' : 'both',
+           tag: (s.match(/\b(L\d{1,2})\b/) || [])[1] || '', lot: lot ? Number(lot) : null, lots: null, n: Number((s.match(/(\d+)\s+trades?/i) || [])[1]) || (basket ? 0 : 1),
+           open: null, close: null, ot: null, ct: e.t, profit: m ? Number(m[1].replace(/,/g, '')) : null, by: basket ? 'basket' : 'tp', id: null, legs: null };
+}
+/** every closed result we know, newest first */
+function histItems() {
+  const S = app.S;
+  if (S && Array.isArray(S.deals)) return S.deals;
+  const seen = new Set(), out = [];
+  for (const e of app.events.concat(app.kindEvents.tp || [], app.kindEvents.basket || [])) {
+    if (e.kind !== 'tp' && e.kind !== 'basket') continue;
+    const k = e.t + '|' + e.text;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(closeFromEvent(e));
+  }
+  return out.sort((a, b) => b.ct - a.ct);
+}
+const fullHistory = () => !!(app.S && Array.isArray(app.S.deals));
+
+/** what History lists: the period, Positions / Baskets / All, the side, in the chosen order */
+function histPick() {
+  const range = prefs.histRange, from = periodFrom(range), kind = prefs.histKind, side = prefs.histSide;
+  const list = histItems().filter((x) => x.ct >= from && (kind === 'all' || x.kind === kind) && (side === 'all' || x.side === side));
+  const by = prefs.histSort, dir = prefs.histDir === 'asc' ? 1 : -1;
+  const num = (x) => (by === 'profit' ? x.profit : by === 'volume' ? (x.kind === 'basket' ? x.lots : x.lot) : by === 'trades' ? x.n : x.ct);
+  list.sort((a, b) => {
+    const p = num(a), q = num(b);
+    if (p == null || q == null) return p == null && q == null ? b.ct - a.ct : p == null ? 1 : -1;     // not known: at the end
+    return (p - q) * dir || b.ct - a.ct;
+  });
+  return { range, from, kind, side, list, all: kind === 'all' && side === 'all' };
+}
+/** the most drawdown and the cycles of a period: today's from the bot; days before from S.dayStats (the demo, a newer bot) */
+function rangeDayStats(range) {
+  const S = app.S, s = view();
+  if (!S) return { dd: null, cycles: null };
+  if (range === 'today') return { dd: s.maxDD, cycles: s.cycles };
+  if (!Array.isArray(S.dayStats)) return { dd: null, cycles: null };
+  const from = periodFrom(range), t0 = periodFrom('today');
+  let dd = s.maxDD || 0, cycles = s.cycles || 0;
+  for (const d of S.dayStats) if (d.t >= from && d.t < t0) { dd = Math.max(dd, d.dd || 0); cycles += d.cycles || 0; }
+  return { dd, cycles };
+}
+/** the bot's own closed profit for a period (the same figure as Home and Trade), when it sends it */
+function periodProfit(range) {
+  if (!app.S) return null;
+  if (range === 'today') return view().dayProfit;
+  const ser = periodSeries(range);
+  return ser.empty ? null : rnd(ser.vals.reduce((a, v) => a + (v || 0), 0), 2);
+}
+/** the figures over History's list: closed profit (the bot's total when nothing is left out), TP hits, baskets, cycles, trades */
+function histFigures(pick) {
+  const s = view(), today = pick.range === 'today' && !!app.S, ds = rangeDayStats(pick.range), official = pick.all ? periodProfit(pick.range) : null;
+  return {
+    profit: official != null ? official : rnd(pick.list.reduce((a, x) => a + (x.profit || 0), 0), 2),
+    tp: pick.all && today ? s.tpHits : pick.list.filter((x) => x.kind === 'pos' && x.by === 'tp').length,
+    baskets: pick.all && today ? s.baskets : pick.list.filter((x) => x.kind === 'basket' && x.by === 'basket').length,
+    trades: pick.list.reduce((a, x) => a + (x.n || 0), 0), cycles: ds.cycles, dd: ds.dd,
+  };
+}
+
+/** each week of the bot's history split into the months its days belong to: by day for the last 14 days, before that the
+ *  whole week goes with the month of its Monday (the bot sends weeks only) */
+function weekParts(r) {
+  const D = 86400, lo = r.day0 - 13 * D, out = [];
+  const mk = (sec) => { const d = new Date(sec * 1000); return d.getUTCFullYear() * 12 + d.getUTCMonth(); };
+  for (let i = 0; i < r.wk.length; i++) {
+    const w = r.wk0 + i * 7 * D, parts = new Map();
+    let known = 0;
+    for (let k = 0; k < 7; k++) {
+      const day = w + k * D;
+      if (day < lo || day > r.day0) continue;
+      const v = Number(r.d14[Math.round((day - lo) / D)]) || 0;
+      known += v;
+      parts.set(mk(day), (parts.get(mk(day)) || 0) + v);
+    }
+    const rest = (Number(r.wk[i]) || 0) - known;
+    if (Math.abs(rest) > 0.004 || !parts.size) parts.set(mk(w), (parts.get(mk(w)) || 0) + rest);
+    out.push({ w, parts });
+  }
+  return { list: out, mk };
+}
+/** the period's closed profit in pieces: today by session, a week by day, a month by week, all time by month */
+function periodSeries(range) {
+  const s = view(), r = s.rep, D = 86400;
+  if (range === 'today') {
+    const t0 = periodFrom('today'), cur = sessionOf(Date.now()), vals = [0, 0, 0];
+    for (const x of histItems()) if (x.ct >= t0 && x.profit != null) vals[sessionOf(x.ct)] += x.profit;
+    return { title: 'today', unit: 'session', labels: SES3.slice(), vals: vals.map((v, i) => (i > cur ? null : rnd(v, 2))), now: cur };
+  }
+  if (fullHistory()) return seriesFromItems(range);
+  if (!r || !Array.isArray(r.d14) || !r.day0 || !Array.isArray(r.wk)) {
+    if (range === 'week' && Array.isArray(s.days) && s.days.length) {              // an older bot: only the last 7 days
+      const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], today = new Date().getUTCDay(), vals = s.days.slice(-7).map((v) => Number(v) || 0);
+      return { title: 'last7', unit: 'day', labels: vals.map((v, i) => (i === vals.length - 1 ? 'Today' : names[(today - (vals.length - 1 - i) + 14) % 7])), vals, now: vals.length - 1 };
+    }
+    return { title: range, unit: range === 'week' ? 'day' : range === 'month' ? 'week' : 'month', labels: [], vals: [], now: -1, empty: true };
+  }
+  const wd = (new Date(r.day0 * 1000).getUTCDay() + 6) % 7;
+  if (range === 'week') {
+    const vals = [], labels = WEEKDAYS.slice();
+    for (let i = 0; i < 7; i++) { const k = 13 - wd + i; vals.push(k <= 13 ? rnd(Number(r.d14[k]) || 0, 2) : null); }
+    labels[wd] = 'Today';
+    return { title: 'week', unit: 'day', labels, vals, now: wd };
+  }
+  const wp = weekParts(r), cur = wp.mk(r.day0);
+  if (range === 'month') {
+    const first = Date.UTC(Math.floor(cur / 12), cur % 12, 1) / 1000, wd1 = (new Date(first * 1000).getUTCDay() + 6) % 7, vals = [], labels = [];
+    for (let w = first - wd1 * D, i = 1; w <= r.day0; w += 7 * D, i++) {
+      const p = wp.list.find((x) => x.w === w);
+      vals.push(p ? rnd(p.parts.get(cur) || 0, 2) : null);                      // null: before the bot's first week
+      labels.push('Week ' + i);
+    }
+    return { title: 'month', unit: 'week', labels, vals, now: vals.length - 1 };
+  }
+  const sums = new Map();
+  for (const p of wp.list) for (const [m, v] of p.parts) sums.set(m, (sums.get(m) || 0) + v);
+  const m0 = sums.size ? Math.min(cur, ...sums.keys()) : cur, years = Math.floor(m0 / 12) !== Math.floor(cur / 12), vals = [], labels = [];
+  for (let m = m0; m <= cur; m++) {
+    vals.push(rnd(sums.get(m) || 0, 2));
+    labels.push(MONTHS[m % 12] + (years && (m === m0 || m % 12 === 0) ? " '" + String(Math.floor(m / 12)).slice(2) : ''));
+  }
+  return { title: 'all', unit: 'month', labels, vals, now: vals.length - 1, since: m0 };
+}
+function periodText(range, ser) {
+  if (range === 'today') return 'today';
+  if (range === 'week') return 'this week';
+  if (range === 'month') return 'in ' + new Date(Date.now() + tradeTz()).toLocaleString('en-GB', { month: 'long', timeZone: 'UTC' });
+  return ser && ser.since != null ? 'since ' + MONTHS[ser.since % 12] + ' ' + Math.floor(ser.since / 12) : 'so far';
+}
+/** the Report's figures for a period, over every closed result in it */
+function periodStats(range) {
+  const from = periodFrom(range), list = histItems().filter((x) => x.ct >= from), s = view(), today = range === 'today' && !!app.S, ds = rangeDayStats(range);
+  const profits = list.map((x) => x.profit).filter((v) => v != null), vol = (x) => (x.kind === 'basket' ? x.lots : x.lot);
+  return {
+    trades: list.reduce((a, x) => a + (x.n || 0), 0),
+    tp: today ? s.tpHits : list.filter((x) => x.kind === 'pos' && x.by === 'tp').length,
+    baskets: today ? s.baskets : list.filter((x) => x.kind === 'basket' && x.by === 'basket').length,
+    cycles: ds.cycles, dd: ds.dd,
+    volume: !list.length ? 0 : list.every((x) => vol(x) != null) ? rnd(list.reduce((a, x) => a + vol(x), 0), 2) : null,
+    best: profits.length ? Math.max(...profits) : null, worst: profits.length ? Math.min(...profits) : null, list,
+  };
+}
+/** the closed profit in pieces of time, oldest first: a day each where it is known by day, else what a week has left;
+ *  [{ t (ms), len (ms), v, week }]. Every closed trade in full (the demo, a newer bot): by day from the trades. */
+function profitChunks() {
+  const D = 864e5;
+  if (fullHistory()) {
+    const m = new Map();
+    for (const x of histItems()) if (x.profit != null) { const t = dayStartOf(x.ct); m.set(t, (m.get(t) || 0) + x.profit); }
+    return [...m].map(([t, v]) => ({ t, len: D, v })).sort((a, b) => a.t - b.t);
+  }
+  const r = view().rep, z = tradeTz();
+  if (!r || !Array.isArray(r.d14) || !Array.isArray(r.wk) || !r.day0) return null;
+  const lo = r.day0 - 13 * 86400, out = [];
+  r.wk.forEach((v, i) => {                                // a week before the last 14 days: the part not known by day
+    const w = r.wk0 + i * 604800;
+    if (w >= lo) return;
+    let known = 0;
+    for (let k = 0; k < 7; k++) { const d = w + k * 86400; if (d >= lo && d <= r.day0) known += Number(r.d14[Math.round((d - lo) / 86400)]) || 0; }
+    out.push({ t: w * 1000 - z, len: Math.min(7 * 86400, lo - w) * 1000, v: (Number(v) || 0) - known, week: true });
+  });
+  r.d14.forEach((v, k) => out.push({ t: (lo + k * 86400) * 1000 - z, len: D, v: Number(v) || 0 }));
+  return out.sort((a, b) => a.t - b.t);
+}
+/** with every closed trade in full, the bars come straight from them: a week by day, a month by week, all time by month */
+function seriesFromItems(range) {
+  const D = 864e5, z = tradeTz(), t0 = periodFrom(range), items = histItems(), now = Date.now(), wall = (ms) => new Date(ms + z);
+  if (range === 'week') {
+    const vals = new Array(7).fill(0), wd = (wall(now).getUTCDay() + 6) % 7, labels = WEEKDAYS.slice();
+    for (const x of items) if (x.ct >= t0 && x.profit != null) vals[Math.min(6, Math.floor((x.ct - t0) / D))] += x.profit;
+    labels[wd] = 'Today';
+    return { title: 'week', unit: 'day', labels, vals: vals.map((v, i) => (i > wd ? null : rnd(v, 2))), now: wd };
+  }
+  if (range === 'month') {
+    const w0 = periodFrom('week', t0), vals = [], labels = [];               // from the Monday of the week with the 1st in it
+    for (let w = w0, i = 1; w <= now; w += 7 * D, i++) { vals.push(0); labels.push('Week ' + i); }
+    for (const x of items) if (x.ct >= t0 && x.profit != null) { const k = Math.floor((x.ct - w0) / (7 * D)); if (k >= 0 && k < vals.length) vals[k] += x.profit; }
+    return { title: 'month', unit: 'week', labels, vals: vals.map((v) => rnd(v, 2)), now: vals.length - 1 };
+  }
+  const mk = (ms) => { const d = wall(ms); return d.getUTCFullYear() * 12 + d.getUTCMonth(); }, cur = mk(now), sums = new Map();
+  for (const x of items) if (x.profit != null) sums.set(mk(x.ct), (sums.get(mk(x.ct)) || 0) + x.profit);
+  const m0 = sums.size ? Math.min(cur, ...sums.keys()) : cur, years = Math.floor(m0 / 12) !== Math.floor(cur / 12), vals = [], labels = [];
+  for (let m = m0; m <= cur; m++) {
+    vals.push(rnd(sums.get(m) || 0, 2));
+    labels.push(MONTHS[m % 12] + (years && (m === m0 || m % 12 === 0) ? " '" + String(Math.floor(m / 12)).slice(2) : ''));
+  }
+  return { title: 'all', unit: 'month', labels, vals, now: vals.length - 1, since: m0 };
+}
+/** the running total over the period's real time: today trade by trade (the sessions under it), a week, a month or all
+ *  time day by day (by week where the bot sends only weeks), with the days, dates or months under it */
+function runningLine(range, ser) {
+  const D = 864e5, now = Date.now(), z = tradeTz();
+  if (range === 'today') {
+    const t0 = periodFrom('today'), h0 = new Date(t0).getUTCHours(), at = (h) => (((h - h0) % 24) + 24) % 24 / 24;
+    const xL = at(7), xN = at(12), pts = [{ x: 0, v: 0, label: 'Start of the day' }];
+    let v = 0;
+    for (const x of histItems().filter((y) => y.ct >= t0 && y.profit != null).sort((a, b) => a.ct - b.ct)) {
+      const d = new Date(x.ct);
+      v += x.profit;
+      pts.push({ x: Math.min(1, (x.ct - t0) / D), v: rnd(v, 2), label: two(d.getHours()) + ':' + two(d.getMinutes()) });
+    }
+    const xNow = Math.min(1, (now - t0) / D);
+    if (pts.length > 1 && xNow - pts[pts.length - 1].x > 0.004) pts.push({ x: xNow, v: rnd(v, 2), label: 'Now' });
+    return { pts, names: [{ x: xL / 2, text: SES3[0] }, { x: (xL + xN) / 2, text: SES3[1] }, { x: (xN + 1) / 2, text: SES3[2] }] };
+  }
+  const chunks = profitChunks();
+  if (!chunks) {                                          // an older bot: one point a piece
+    const n = ser.vals.length, pts = [{ x: 0, v: 0, label: 'Start' }];
+    let v = 0;
+    ser.vals.forEach((val, i) => { if (val == null) return; v += val; pts.push({ x: (i + 1) / n, v: rnd(v, 2), label: ser.labels[i] }); });
+    return { pts, names: ser.labels.map((t, i) => ({ x: (i + 0.5) / n, text: t, now: i === ser.now })) };
+  }
+  const t0 = periodFrom(range), wall = new Date(t0 + z);
+  let from = t0, to;
+  if (range === 'week') to = t0 + 7 * D;
+  else if (range === 'month') to = Date.UTC(wall.getUTCFullYear(), wall.getUTCMonth() + 1, 1) - z;
+  else { from = chunks.length ? Math.min(chunks[0].t, dayStartOf(now)) : dayStartOf(now); to = Math.max(now, from + D); }
+  const X = (ms) => Math.min(1, Math.max(0, (ms - from) / (to - from))), pts = [{ x: 0, v: 0, label: 'Start' }];
+  let v = 0;
+  for (const c of chunks) {
+    if (c.t < from || c.t >= to) continue;                // a week goes with the month of its Monday, as in the bars
+    v += c.v;
+    const d = new Date(c.t + z);
+    pts.push({ x: X(Math.min(c.t + c.len, now)), v: rnd(v, 2), label: c.week ? 'Week of ' + d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] : dayLabel(c.t) });
+  }
+  let names;
+  if (range === 'week') names = WEEKDAYS.map((t, i) => ({ x: (i + 0.5) / 7, text: i === ser.now ? 'Today' : t, now: i === ser.now }));
+  else if (range === 'month') names = [1, 8, 15, 22, 29].map((day) => ({ x: X(Date.UTC(wall.getUTCFullYear(), wall.getUTCMonth(), day) - z), text: day + ' ' + MONTHS[wall.getUTCMonth()] }))
+    .filter((nm) => nm.x < 0.97);
+  else {
+    names = [];
+    const f = new Date(from + z);
+    for (let y = f.getUTCFullYear(), m = f.getUTCMonth(); ; m++) {
+      const at = Date.UTC(y, m, 1) - z;
+      if (at > to) break;
+      const x = X(Math.max(at, from)), nx = X(Math.min(Date.UTC(y, m + 1, 1) - z, to));
+      if (nx - x > 0.04) names.push({ x: (x + nx) / 2, text: MONTHS[((m % 12) + 12) % 12] });
+    }
+  }
+  return { pts, names };
+}
+const niceStep = (raw) => { const p = Math.pow(10, Math.floor(Math.log10(raw > 0 ? raw : 1))), f = raw / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; };
+const shortUsd = (v) => (v > 0.004 ? '+' : v < -0.004 ? '−' : '') + '$' + Math.abs(v).toFixed(Math.abs(v) >= 100 || Math.abs(v - Math.round(v)) < 0.005 ? 0 : 2);
+/** the running total as a line, its area down to zero, the amounts on the right; a tap reads a point */
+function lineHtml(line, key, summary) {
+  const pts = line.pts;
+  if (pts.length < 2) return '<div class="bars-none"><p class="t-row">Nothing closed yet</p><p class="t-small">The line starts with the first closed trade.</p></div>';
+  let hi = Math.max(0, ...pts.map((p) => p.v)), lo = Math.min(0, ...pts.map((p) => p.v));
+  if (hi - lo < 1) hi = lo + 1;
+  const step = niceStep((hi - lo) / 3);
+  hi = Math.ceil(hi / step - 1e-9) * step; lo = Math.floor(lo / step + 1e-9) * step;
+  const H = 150, Y = (v) => ((hi - v) / (hi - lo)) * H, X = (x) => x * 100, f = (n) => n.toFixed(2);
+  const path = pts.map((p, i) => (i ? 'L' : 'M') + f(X(p.x)) + ' ' + f(Y(p.v))).join('');
+  const last = pts[pts.length - 1], area = path + 'L' + f(X(last.x)) + ' ' + f(Y(0)) + 'L0 ' + f(Y(0)) + 'Z';
+  let grid = '', yl = '';
+  for (let v = lo; v <= hi + step / 1000; v += step) {
+    const z = Math.abs(v) < step / 1000;
+    grid += '<line class="lc-grid' + (z ? ' zero' : '') + '" x1="0" x2="100" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/>';
+    yl += '<span class="lc-y" style="top:' + Y(v).toFixed(1) + 'px">' + esc(z ? '$0' : shortUsd(v)) + '</span>';
+  }
+  const pick = ui.linePick != null && ui.linePick > 0 && pts[ui.linePick] ? ui.linePick : pts.length - 1, pp = pts[pick];
+  const side = (pp.x < 0.16 ? ' l' : pp.x > 0.84 ? ' r' : '') + (Y(pp.v) < 34 ? ' b' : '');
+  let hits = '';
+  for (let i = 1; i < pts.length; i++) {
+    const a = i === 1 ? 0 : (pts[i - 1].x + pts[i].x) / 2, b = i === pts.length - 1 ? 1 : (pts[i].x + pts[i + 1].x) / 2;
+    if (b - a <= 0) continue;
+    hits += '<button type="button" data-act="lpick" data-arg="' + i + '" style="left:' + f(a * 100) + '%;width:' + f((b - a) * 100) + '%" aria-label="' + esc(pts[i].label + ': ' + signedUsd(pts[i].v) + ' so far') + '"></button>';
+  }
+  const every = Math.ceil(line.names.length / 7);
+  const names = line.names.map((nm, i) => ((line.names.length - 1 - i) % every ? '' : '<span class="lc-x' + (nm.now ? ' now' : '') + (nm.x < 0.07 ? ' l' : nm.x > 0.93 ? ' r' : '') + '" style="left:' + f(nm.x * 100) + '%">' + esc(nm.text) + '</span>')).join('');
+  return '<div class="lc" data-key="lc:' + esc(key) + '" role="img" aria-label="' + esc(summary) + '">' +
+    '<div class="lc-plot"><svg class="lc-draw" viewBox="0 0 100 ' + H + '" preserveAspectRatio="none" aria-hidden="true">' + grid +
+      '<path class="lc-area" d="' + area + '"/><path class="lc-line" d="' + path + '"/></svg>' +
+      '<i class="lc-dot" style="left:' + f(X(pp.x)) + '%;top:' + Y(pp.v).toFixed(1) + 'px"></i>' +
+      '<span class="lc-tip' + side + '" style="left:' + f(X(pp.x)) + '%;top:' + Y(pp.v).toFixed(1) + 'px">' + esc(pp.label + ' · ' + signedUsd(pp.v)) + '</span>' +
+      '<div class="lc-hit">' + hits + '</div></div>' +
+    '<div class="lc-yaxis" aria-hidden="true">' + yl + '</div><div class="lc-xaxis" aria-hidden="true">' + names + '</div></div>';
+}
+
+/* the History bar: Show, Sort, Period (each opens its list under it) and Report */
+function histMenu(id) {
+  const item = (act, key, label, on, end) => '<button type="button" role="menuitemradio" aria-checked="' + on + '" data-act="' + act + '" data-arg="' + key + '"><span>' + esc(label) + '</span>' +
+    (end || (on ? ic('check', 18, 2.4) : '')) + '</button>';
+  const box = (title, html) => '<div class="ct-menu hmenu" role="menu" aria-label="' + title + '"><p class="hmenu-h">' + title + '</p>' + html + '</div>';
+  if (id === 'side') return box('Show', H_SIDES.map((x) => item('h-side', x.key, x.label, x.key === prefs.histSide)).join(''));
+  if (id === 'range') return box('Period', H_RANGES.map((x) => item('h-range', x.key, x.label, x.key === prefs.histRange)).join(''));
+  return box('Sort by', H_SORTS.map((x) => {
+    const on = x.key === prefs.histSort, up = prefs.histDir === 'asc';
+    return item('h-sort', x.key, x.label, on, on ? '<span class="hmenu-dir">' + ic(up ? 'arrowUp' : 'arrowDown', 16, 2.4) + '<small>' + sortWord(x.key, prefs.histDir) + '</small></span>' : '');
+  }).join(''));
+}
+const sortWord = (k, d) => (k === 'time' ? (d === 'asc' ? 'oldest first' : 'newest first') : d === 'asc' ? 'lowest first' : 'highest first');
+function histTools() {
+  const tool = (id, icon, label, on) => '<div class="htw"><button type="button" class="ct-btn' + (on ? ' on' : '') + '" data-act="h-menu" data-arg="' + id + '" aria-haspopup="menu" aria-expanded="' + (ui.hMenu === id) + '" aria-label="' + esc(label) + '">' +
+    ic(icon, 21, 1.9) + '</button>' + (ui.hMenu === id ? histMenu(id) : '') + '</div>';
+  const side = H_SIDES.find((x) => x.key === prefs.histSide), sort = H_SORTS.find((x) => x.key === prefs.histSort), range = H_RANGES.find((x) => x.key === prefs.histRange);
+  return '<div class="bar-tools">' +
+    tool('side', 'circleDollarSign', 'Show: ' + side.label, prefs.histSide !== 'all') +
+    tool('sort', prefs.histDir === 'asc' ? 'sortUp' : 'sortDown', 'Sort: ' + sort.label + ', ' + sortWord(sort.key, prefs.histDir), prefs.histSort !== 'time' || prefs.histDir !== 'desc') +
+    tool('range', 'calendarDays', 'Period: ' + range.label, false) +
+    '<button type="button" class="ct-btn" data-act="page" data-arg="report" aria-label="Report">' + ic('report', 21, 1.9) + '</button></div>';
+}
+/** one closed result: XAUUSD, Buy 0.01, its level; the prices or how it closed; the profit and the time. A full record
+ *  (ticket, times, a basket's trades) opens for its details. */
+function histRow(x, flat) {
+  const open = ui.hOpen === x.key, d = new Date(x.ct), dg = view().dig != null ? view().dig : 2, basket = x.kind === 'basket';
+  const time = two(d.getHours()) + ':' + two(d.getMinutes()), when = flat ? d.getDate() + ' ' + MONTHS[d.getMonth()] + ' · ' + time : time;
+  const sideW = x.side === 'buy' ? 'Buy' : x.side === 'sell' ? 'Sell' : 'Both sides', vol = basket ? x.lots : x.lot;
+  const pl = x.profit == null ? '' : x.profit >= -0.004 ? 'tone-good' : 'tone-bad';
+  const name = basket ? (x.by === 'all' ? 'Close all' : sideW + ' basket') : sideW + (vol ? ' ' + lots(vol) : '');
+  const top = '<span class="pos-sym">' + esc(app.symbol || 'XAUUSD') + '</span><b class="pos-side ' + esc(x.side) + '">' + esc(name) + '</b>' +
+    (basket ? (x.n ? chip(x.n + ' trades', 'neutral', { size: 'xs' }) : '') : x.tag ? chip(x.tag, 'neutral', { size: 'xs' }) : '');
+  const why = x.by !== 'tp' && x.by !== 'basket' ? ' · ' + (H_ROW[x.by] || 'Closed') : '';
+  const sub = !basket && x.open != null && x.close != null ? '<span class="t-mono pos-px">' + price(x.open, dg) + ' → ' + price(x.close, dg) + esc(why) + '</span>'
+    : '<span class="t-small">' + esc((basket && vol ? lots(vol) + ' lots · ' : '') + (H_BY[x.by] || 'Closed')) + '</span>';
+  const end = '<span class="pos-end"><b class="pos-pl ' + pl + '">' + (x.profit == null ? '—' : signedUsd(x.profit)) + '</b><span class="pos-time">' + esc(when) + '</span></span>';
+  const main = '<span class="pos-main"><span class="pos-top">' + top + '</span>' + sub + '</span>' + end;
+  const label = (app.symbol || 'XAUUSD') + ' ' + name + ', ' + (x.profit == null ? '' : signedUsd(x.profit)) + ', closed ' + when;
+  if (x.id == null && x.ot == null && !(x.legs && x.legs.length)) return '<div class="pos-wrap" data-key="' + esc(x.key) + '"><div class="pos" role="group" aria-label="' + esc(label) + '">' + main + '</div></div>';
+  const det = (l, v, cls) => '<div class="detail"><span>' + esc(l) + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(v) + '</b></div>';
+  let rows;
+  if (basket) {
+    rows = det('Trades', String(x.n || (x.legs ? x.legs.length : '—'))) + (vol ? det('Volume', lots(vol) + ' lots') : '') + det('Closed', dateTime(x.ct)) +
+      det('Closed by', H_BY[x.by] || '—') + det('Profit', signedUsd(x.profit), pl);
+    if (x.legs && x.legs.length) rows += '<div class="legs">' + x.legs.map((g) => '<div class="leg"><span>' + esc(g.tag + ' · ' + lots(g.lot)) + '</span><span class="t-mono">' +
+      price(g.open, dg) + ' → ' + price(g.close, dg) + '</span><b class="' + (g.profit >= -0.004 ? 'tone-good' : 'tone-bad') + '">' + signedUsd(g.profit) + '</b></div>').join('') + '</div>';
+  } else {
+    rows = (x.id != null ? det('Ticket', '#' + x.id) : '') + det('Type', sideW + (x.tag ? ' · ' + x.tag : '')) + (vol ? det('Volume', lots(vol) + ' lot') : '') +
+      (x.ot != null ? det('Opened', dateTime(x.ot)) : '') + (x.open != null ? det('Open price', price(x.open, dg)) : '') + det('Closed', dateTime(x.ct)) +
+      (x.close != null ? det('Close price', price(x.close, dg)) : '') + (x.ot != null ? det('Time open', durText(x.ct - x.ot)) : '') +
+      det('Closed by', H_BY[x.by] || '—') + det('Profit', signedUsd(x.profit), pl);
+  }
+  return '<div class="pos-wrap' + (open ? ' open' : '') + '" data-key="' + esc(x.key) + '">' +
+    '<button type="button" class="pos" data-act="h-row" data-arg="' + esc(x.key) + '" aria-expanded="' + open + '" aria-label="' + esc(label) + '">' + main + ic('chevDown', 18, 2, 'pos-chev hrow-chev') + '</button>' +
+    '<div class="pos-more" aria-hidden="' + !open + '"><div><div class="details">' + rows + '</div></div></div></div>';
 }
 function scrHistory() {
-  const s = view(), ser = reportSeries(s, prefs.range), stats = seriesStats(ser), unit = ser.unit, out = [];
-  out.push(seg('range', RANGES, prefs.range, true));
-  out.push('<div class="card pad" data-key="total"><p class="t-label">' + esc(ser.title) + '</p>' +
-    (ser.empty ? '<p class="t-display total">—</p>'
-      : '<p class="t-display total' + (stats.total < -0.004 ? ' tone-bad' : '') + '" data-count="' + stats.total.toFixed(2) + '" data-fmt="signed" aria-label="' + esc(signedUsd(stats.total)) + '">' + esc(signedUsd(stats.total)) + '</p>') +
-    '<div class="stats mt10">' + stat('Average a ' + unit, ser.empty ? '—' : signedUsd(stats.average)) + stat('Best ' + unit, ser.empty ? '—' : signedUsd(stats.best), { tone: 'good' }) +
-      stat('Worst ' + unit, ser.empty ? '—' : signedUsd(stats.worst), { tone: stats.worst < -0.004 ? 'bad' : 'neutral', align: 'right' }) + '</div>' +
-    '<div class="mt16">' + barsHtml(ser) + '</div>' +
-    (ser.old ? '<p class="t-small mt10">This bot sends only the last 7 days. Update it to see last week, the month and all time.</p>' : '') + '</div>');
-  out.push('<div class="stack" data-key="today">' + secHead('Today') + '<div class="card pad"><div class="stats">' +
-      stat('Closed profit', signedUsd(s.dayProfit), { tone: s.dayProfit < -0.004 ? 'bad' : 'good' }) +
-      stat('Max drawdown', s.maxDD > 0.004 ? percent(-s.maxDD) : '0.00%', { tone: s.maxDD > 0.004 ? 'bad' : 'neutral', align: 'right' }) + '</div>' +
-    '<div class="stats mt14">' + stat('TP hits', String(s.tpHits)) + stat('Baskets', String(s.baskets)) + stat('Cycles', String(s.cycles)) + stat('Trades', String(s.trades), { align: 'right' }) +
-    '</div></div></div>');
-  // closed results: the newest from the live report, then the server's lists; each once, newest first
-  const seen = new Set();
-  const closed = app.events.filter((e) => e.kind === 'tp' || e.kind === 'basket').concat(app.kindEvents.tp || [], app.kindEvents.basket || [])
-    .filter((e) => { const k = e.t + '|' + e.text; if (seen.has(k)) return false; seen.add(k); return true; })
-    .sort((a, b) => b.t - a.t).slice(0, 60);
-  const days = groupByDay(closed);
-  out.push('<div class="stack" data-key="closed">' + secHead('Closed trades', 'Journal', 'journal') +
-    (days.length ? days.map((d) => group(d.items.map(closedRow), d.label, 'day-' + d.label)).join('')
-      : '<div class="card">' + empty('history', 'No closed trades yet', 'TP hits and closed baskets show here with their profit.') + '</div>') + '</div>');
-  return { head: titleBar('History'), body: out.join('') };
+  const S = app.S, head = tabBar('History', null, histTools());
+  if (!S && !app.polled && !app.demo) return { head, body: skeleton(2, true, 'sk-hsum') + skeleton(5, false, 'sk-hlist') };
+  const pick = histPick(), f = histFigures(pick), out = [seg('histKind', H_KINDS, prefs.histKind, true)];
+  // the figures of this choice (the owner: "I forgot this about the selection")
+  const kindW = { pos: 'positions', basket: 'baskets', all: 'trades' }[pick.kind], sideW = pick.side === 'all' ? 'All' : pick.side === 'buy' ? 'Buy' : 'Sell';
+  const tone = f.profit < -0.004 ? ' tone-bad' : f.profit > 0.004 ? ' tone-good' : '';
+  out.push('<div class="card pad hsum" data-key="hsum"><p class="t-label">' + esc(H_RANGES.find((x) => x.key === pick.range).label + ' · ' + sideW + ' ' + kindW) + '</p>' +
+    '<div class="hsum-top"><div class="hsum-l"><span class="t-small">Closed profit</span><span class="t-large' + tone + '" data-count="' + f.profit.toFixed(2) + '" data-fmt="signed" aria-label="' +
+      esc(signedUsd(f.profit)) + '">' + esc(signedUsd(f.profit)) + '</span></div>' +
+    '<div class="hsum-r"><span class="t-small">Max drawdown</span><b class="' + (f.dd > 0.004 ? 'tone-bad' : '') + '">' + (f.dd == null ? '—' : f.dd > 0.004 ? percent(-f.dd) : '0.00%') + '</b></div></div>' +
+    '<div class="stats mt14">' + stat('TP hits', String(f.tp)) + stat('Baskets', String(f.baskets)) + stat('Cycles', f.cycles == null ? '—' : String(f.cycles)) +
+      stat('Trades', String(f.trades), { align: 'right' }) + '</div></div>');
+  // the closed trades: by day in time order (each day with its total), one list in any other order
+  const shown = pick.list.slice(0, ui.hShow || H_PAGE);
+  if (!pick.list.length) {
+    const word = { today: 'today', week: 'this week', month: 'this month', all: 'yet' }[pick.range];
+    out.push('<div class="card" data-key="hempty">' + empty('history', 'No closed ' + kindW + ' ' + word,
+      pick.range === 'today' && weekendNow() ? 'Gold is closed at the weekend.' : !pick.all ? 'Try All trades or another period.' : 'Take profits and closed baskets show here.') + '</div>');
+  } else if (prefs.histSort !== 'time') {
+    out.push('<div class="card" data-key="hlist">' + shown.map((x) => histRow(x, true)).join('') + '</div>');
+  } else {
+    const days = [], sums = new Map();
+    for (const x of pick.list) { const t = dayStartOf(x.ct); sums.set(t, (sums.get(t) || 0) + (x.profit || 0)); }
+    for (const x of shown) { const t = dayStartOf(x.ct), last = days[days.length - 1]; if (last && last.t === t) last.items.push(x); else days.push({ t, items: [x] }); }
+    out.push(days.map((g) => {
+      const sum = sums.get(g.t) || 0;
+      return '<section class="grp" data-key="hd' + g.t + '"><div class="hday"><h2 class="grp-title">' + esc(dayLabel(g.t)) + '</h2><span class="hday-sum ' + (sum < -0.004 ? 'tone-bad' : 'tone-good') + '">' +
+        signedUsd(sum) + '</span></div><div class="card">' + g.items.map((x) => histRow(x, false)).join('') + '</div></section>';
+    }).join(''));
+  }
+  if (pick.list.length > shown.length) out.push(btn('Show ' + Math.min(H_PAGE, pick.list.length - shown.length) + ' more', { kind: 'ghost', size: 'md', act: 'h-more', cls: 'wide', key: 'hmore' }));
+  if (app.demo) out.push('<p class="t-small center" data-key="hnote">Demo figures. Nothing here is a real account.</p>');
+  else if (S && !fullHistory()) out.push('<p class="t-small center" data-key="hnote">Lots, prices and tickets of closed trades show after the next bot update.</p>');
+  return { head, body: out.join('') };
+}
+
+/* the Report page */
+function pgReport() {
+  const range = prefs.histRange, S = app.S;
+  const tool = (act, icon, label, busy) => '<button type="button" class="ct-btn' + (busy ? ' busy' : '') + '" data-act="' + act + '" aria-label="' + esc(label) + '"' + (busy ? ' aria-busy="true" disabled' : '') + '>' + ic(icon, 20, 2) + '</button>';
+  const right = '<div class="rep-tools">' + tool('rep-refresh', 'refresh', 'Refresh the report', ui.repBusy) + tool('rep-download', 'download', 'Download the report') + '</div>';
+  const out = [seg('histRange', H_RANGES_SHORT, range, true)];
+  if (!S && !app.polled && !app.demo) return { title: 'Report', right, body: out.join('') + skeleton(3, true, 'sk-rep') };
+  const ser = periodSeries(range), st = seriesStats(ser), ps = periodStats(range), unit = ser.unit, official = periodProfit(range);
+  const total = official != null ? official : rnd(st.total, 2), line = runningLine(range, ser), endV = line.pts[line.pts.length - 1].v;
+  // the sessions come from the journal on a bot of today: when they do not add up to its own total, say so
+  const off = range === 'today' && !fullHistory() && S && Math.abs(ser.vals.reduce((a, v) => a + (v || 0), 0) - total) > 0.01;
+  out.push('<div class="card pad" data-key="rep-total"><p class="t-label">Closed profit ' + esc(periodText(range, ser)) + '</p>' +
+    (ser.empty ? '<p class="t-display total">—</p>' : '<p class="t-display total' + (total < -0.004 ? ' tone-bad' : '') + '" data-count="' + total.toFixed(2) + '" data-fmt="signed" aria-label="' + esc(signedUsd(total)) + '">' + esc(signedUsd(total)) + '</p>') +
+    '<div class="stats mt10 rep-st">' + stat('Average a ' + unit, ser.empty ? '—' : signedUsd(st.average)) + stat('Best ' + unit, ser.empty ? '—' : signedUsd(st.best), { tone: st.best > 0.004 ? 'good' : 'neutral' }) +
+      stat('Worst ' + unit, ser.empty ? '—' : signedUsd(st.worst), { tone: st.worst < -0.004 ? 'bad' : 'neutral', align: 'right' }) + '</div>' +
+    '<div class="mt16">' + barsHtml(ser) + '</div>' + (off ? '<p class="t-small mt10">The sessions add up the bot’s journal, so they can be a little under its total.</p>' : '') + '</div>');
+  const g = [
+    ['Trades closed', String(ps.trades)], ['TP hits', String(ps.tp)], ['Baskets', String(ps.baskets)], ['Cycles', ps.cycles == null ? '—' : String(ps.cycles)],
+    ['Volume', ps.volume == null ? '—' : lots(ps.volume) + ' lots'], ['Max drawdown', ps.dd == null ? '—' : ps.dd > 0.004 ? percent(-ps.dd) : '0.00%', ps.dd > 0.004 ? 'bad' : ''],
+    ['Best close', ps.best == null ? '—' : signedUsd(ps.best), ps.best > 0.004 ? 'good' : ''], ['Worst close', ps.worst == null ? '—' : signedUsd(ps.worst), ps.worst < -0.004 ? 'bad' : ''],
+  ];
+  out.push('<div class="stack" data-key="rep-stats">' + secHead('Statistics') + '<div class="card pad">' +
+    '<div class="lc-head"><span class="t-label">Running total</span><b class="' + (endV < -0.004 ? 'tone-bad' : endV > 0.004 ? 'tone-good' : '') + '">' + signedUsd(endV) + '</b></div>' +
+    lineHtml(line, range, 'Running total of closed profit ' + periodText(range, ser) + ': ' + signedUsd(endV)) +
+    '<div class="rep-grid">' + g.map((x) => '<div class="eq-it"><span>' + esc(x[0]) + '</span><b' + (x[2] ? ' class="tone-' + x[2] + '"' : '') + '>' + esc(x[1]) + '</b></div>').join('') + '</div></div></div>');
+  if (app.demo) out.push('<p class="t-small center" data-key="rnote">Demo figures. Nothing here is a real account.</p>');
+  else if (S && !fullHistory() && range !== 'today') out.push('<p class="t-small center" data-key="rnote">Cycles, volume and max drawdown before today show after the next bot update.</p>');
+  return { title: 'Report', right, body: out.join('') };
+}
+/** the report as a CSV file: the figures, the pieces, then every closed result of the period */
+function reportCsv() {
+  const range = prefs.histRange, ser = periodSeries(range), st = seriesStats(ser), ps = periodStats(range), official = periodProfit(range);
+  const total = official != null ? official : st.total, unit = ser.unit, n2 = (v) => (v == null ? '' : Number(v).toFixed(2));
+  const iso = (ms) => new Date(ms).toISOString().slice(0, 16).replace('T', ' ');
+  const q = (v) => { const t = v == null ? '' : String(v); return /[",\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  const rows = [['RZGS-PRO report'], ['Account', '#' + (app.account || '')], ['Symbol', app.symbol || 'XAUUSD'], ['Period', 'Closed profit ' + periodText(range, ser)],
+    ['Made (UTC)', iso(Date.now())], [], ['Closed profit', n2(total)], ['Average a ' + unit, n2(st.average)], ['Best ' + unit, n2(st.best)], ['Worst ' + unit, n2(st.worst)],
+    ['Trades closed', ps.trades], ['TP hits', ps.tp], ['Baskets', ps.baskets], ['Cycles', ps.cycles == null ? '' : ps.cycles], ['Volume (lots)', ps.volume == null ? '' : ps.volume],
+    ['Max drawdown %', ps.dd == null ? '' : n2(ps.dd)], [], [unit.charAt(0).toUpperCase() + unit.slice(1), 'Closed profit']];
+  ser.labels.forEach((l, i) => rows.push([l, n2(ser.vals[i])]));
+  rows.push([], ['Closed (UTC)', 'Type', 'Side', 'Level', 'Lots', 'Trades', 'Open price', 'Close price', 'Profit', 'Closed by', 'Ticket']);
+  for (const x of ps.list.slice().sort((a, b) => a.ct - b.ct)) {
+    rows.push([iso(x.ct), x.kind === 'basket' ? 'Basket' : 'Position', x.side, x.tag || '', x.kind === 'basket' ? x.lots : x.lot, x.n, x.open, x.close, n2(x.profit), H_BY[x.by] || '', x.id]);
+  }
+  return rows.map((r) => r.map(q).join(',')).join('\r\n') + '\r\n';
+}
+async function downloadReport() {
+  const name = 'rzgs-report-' + prefs.histRange + '-' + new Date().toISOString().slice(0, 10) + '.csv', blob = new Blob([reportCsv()], { type: 'text/csv' });
+  try {                                                  // a phone: its share sheet (save to files, send in Telegram ...)
+    const file = new File([blob], name, { type: 'text/csv' });
+    if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'RZGS-PRO report' }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  toast('Report saved: ' + name);
 }
 
 /* ---------------------------------------------------------------- Settings: every setting in one place */
 // (the owner, 9 Dec 2026: "the setting is in all the setting not in tools or trade anymore, like theme dark or light,
 // enable history chart or not"): the account at the top, then grouped rows (Bot, Chart, App, Security, Support), Log out.
 const THEMES = [
-  { key: 'system', label: 'Phone setting', sub: 'Light or dark, as your phone is set', icon: 'phone' },
-  { key: 'light', label: 'Light', sub: 'White and soft blue, like the website', icon: 'sun' },
-  { key: 'dark', label: 'Dark', sub: 'Easy on the eyes at night', icon: 'moon' },
+  { key: 'dark', label: 'Neon dark', sub: 'Cyan and lime on dark, like the website', icon: 'moon' },
+  { key: 'light', label: 'Light', sub: 'White and soft blue', icon: 'sun' },
+  { key: 'system', label: 'Phone setting', sub: 'Light or neon dark, as your phone is set', icon: 'phone' },
 ];
 function scrSettings() {
   const S = app.S, s = view(), st = statusView();
@@ -1687,6 +2326,7 @@ function scrSettings() {
     '<span class="profile-main"><span class="profile-name">MT5 #' + esc(app.account || '—') + '</span>' +
     '<span class="t-caption">' + esc((app.symbol || 'XAUUSD') + (app.demo ? ' · Demo' : '')) + '</span>' +
     (S ? '<span style="margin-top:4px">' + chip('License ' + s.license, licTone(s)) + '</span>' : '') + '</span>' + ic('chevRight', 22, 2, 'row-chev') + '</button>');
+  out.push(acctGroup());
   out.push(group([
     row({ icon: 'sliders', label: 'Strategy', sub: 'Take profit, grid, basket, levels', act: 'page', arg: 'strategy' }),
     row({ icon: 'shield', label: 'Protection', sub: 'Max lots, equity stop, daily target', act: 'page', arg: 'protection' }),
@@ -1694,8 +2334,9 @@ function scrSettings() {
     row({ icon: 'calc', label: 'Risk calculator', sub: 'If gold keeps moving one way', act: 'page', arg: 'risk' }),
   ], 'Bot', 'g-bot'));
   out.push(group([
-    row({ icon: 'palette', label: 'Appearance', value: { system: 'Phone setting', light: 'Light', dark: 'Dark' }[prefs.theme], act: 'page', arg: 'appearance' }),
+    row({ icon: 'palette', label: 'Appearance', value: { system: 'Phone setting', light: 'Light', dark: 'Neon dark' }[prefs.theme], act: 'page', arg: 'appearance' }),
     row({ icon: 'bell', label: 'Journal alerts', sub: 'TP hits, baskets, risk warnings', act: 'page', arg: 'alerts' }),
+    row({ icon: 'play', label: 'App tour', sub: 'The five tabs, one by one', act: 'tour' }),
   ], 'App', 'g-app'));
   out.push(group([
     row({ icon: 'lock', label: 'Change app password', act: 'page', arg: 'password' }),
@@ -1708,7 +2349,7 @@ function scrSettings() {
   ], 'Support', 'g-sup'));
   out.push(group([row({ icon: 'logout', danger: true, label: app.demo ? 'Leave the demo' : 'Log out', act: 'signout-ask', chevron: false })], '', 'g-out'));
   out.push('<p class="app-foot" data-key="foot">' + APP_NAME + (app.demo ? ' · Demo mode' : '') + '</p>');
-  return { head: titleBar('Settings'), body: out.join('') };
+  return { head: tabBar('Settings'), body: out.join('') };
 }
 /* ---------------------------------------------------------------- Home (the owner's sketch, 11 Dec 2026: "I want this home screen") */
 // A greeting with the account and a bell for the bot's alerts; the Balance card with the bot's state, the gold session
@@ -1833,9 +2474,10 @@ function sessionGauge() {
 }
 
 /* the bell: alerts from the bot that came after the journal was last opened */
-const seenAt = () => Number(store.get('rz_seen') || 0);
+const seenKey = () => 'rz_seen' + (app.account && !app.demo ? '_' + app.account : '');
+const seenAt = () => Number(store.get(seenKey()) || store.get('rz_seen') || 0);
 const newAlerts = () => app.events.filter((e) => e.t > seenAt() && e.kind !== 'cool' && e.kind !== 'cmd' && prefs.logShow[e.kind] !== false).length;
-function markSeen() { store.set('rz_seen', String(Date.now())); }
+function markSeen() { store.set(seenKey(), String(Date.now())); }
 
 /* the slides: the owner's own backgrounds (9 Marketing), the words written here so they stay sharp. To add one: copy a
    line, give it a picture in assets/banners and a link (./#vip, ./#plans, dashboard#awards, a t.me link) or none. */
@@ -1911,7 +2553,7 @@ function scrHome() {
   const dot = app.demo ? 'var(--accent)' : st.linkTone === 'good' ? LIME : st.linkTone === 'warn' ? 'var(--warn)' : 'var(--bad)';
   const fresh = newAlerts();
   const head = '<div class="hello">' +
-    '<button type="button" class="avatar-btn" data-act="page" data-arg="account" aria-label="Your account">' + (pic ? '<img src="' + esc(pic) + '" alt="" width="48" height="48">' : ic('user', 24, 1.8)) +
+    '<button type="button" class="avatar-btn" data-act="accounts" aria-label="Your accounts: switch or add one">' + (pic ? '<img src="' + esc(pic) + '" alt="" width="48" height="48">' : ic('user', 24, 1.8)) +
       '<i style="background:' + dot + '"></i></button>' +
     '<div class="hello-main"><p class="hello-hi" data-letters="' + esc(hello) + '" data-own></p><p class="t-caption">#' + esc(app.account || '—') + (app.symbol ? ' · ' + esc(app.symbol) : '') + '</p></div>' +
     '<button type="button" class="bell" data-act="bell" aria-label="' + (fresh ? fresh + ' new alerts from the bot' : 'Alerts from the bot') + '">' + ic('bell', 22, 1.8) + (fresh ? '<i></i>' : '') + '</button></div>';
@@ -1939,8 +2581,8 @@ function scrHome() {
           '<path class="g-fill" d="M10 50 A40 40 0 0 1 90 50" pathLength="100" data-ring="' + g.frac.toFixed(4) + '" data-c="100" data-js="stroke-dasharray"/></svg>' +
           '<span class="gauge-name">' + esc(g.name) + '</span><span class="gauge-sub">' + esc(g.sub) + '</span></div></div>' +
       '<div class="hero-links">' +
-        '<button type="button" class="hl" data-act="page" data-arg="balance">' + ic('wallet', 18, 1.8) + '<span>Balance</span></button>' +
-        '<button type="button" class="hl" data-act="tab" data-arg="bot"><img src="assets/logo-192.png" alt="" width="22" height="22"><span>Bot</span></button>' +
+        '<button type="button" class="hl" data-act="tab" data-arg="trade">' + ic('arrowUpDown', 18, 1.9) + '<span>Trade</span></button>' +
+        '<button type="button" class="hl-logo" data-act="page" data-arg="bot" aria-label="Bot"><img src="assets/logo-192.png" alt="" width="52" height="52"></button>' +
         '<button type="button" class="hl" data-act="tab" data-arg="history">' + ic('history', 18, 1.8) + '<span>History</span></button></div></div>');
   }
 
@@ -2026,7 +2668,7 @@ function scrHome() {
   return { head, body: out.join('') };
 }
 
-const SCREENS = { home: scrHome, chart: scrChart, bot: scrBot, history: scrHistory, settings: scrSettings };
+const SCREENS = { home: scrHome, chart: scrChart, trade: scrTrade, history: scrHistory, settings: scrSettings };
 
 /* ================================================================ pages (a back arrow and a centred title) */
 const canSet = () => view().cfg.setApp === true && (app.online || app.demo);
@@ -2205,9 +2847,9 @@ function pgJournal() {
     seg('journal', [{ key: 'all', label: 'All' }, { key: 'tp', label: 'TP' }, { key: 'basket', label: 'Basket' }, { key: 'risk', label: 'Risk' }], kind, true) +
     '<div class="card" data-key="list">' + list + '</div>' };
 }
-// Balance (since 11 Dec 2026 a page, opened from the Balance card on Home): every open trade, the baskets, closing
-function pgBalance() { return { title: 'Balance', right: linkChip(), body: scrBalance().body }; }
-const PAGES = { balance: pgBalance, chartColors: pgChartColors, strategy: pgStrategy, protection: pgProtection, vip: pgVip, risk: pgRisk, appearance: pgAppearance, alerts: pgAlerts, password: pgPassword,
+// Bot (since 12 Dec 2026 a page, opened from the logo on Home): its state, Activate / Pause / Finish, the lot mode, the cooldown
+function pgBot() { return { title: 'Bot', right: linkChip(), body: scrBot().body }; }
+const PAGES = { me: pgMe, email: pgEmail, sitepw: pgSitePw, plan: pgPlan, mybot: pgMyBot, guide: pgGuide, bot: pgBot, report: pgReport, chartColors: pgChartColors, strategy: pgStrategy, protection: pgProtection, vip: pgVip, risk: pgRisk, appearance: pgAppearance, alerts: pgAlerts, password: pgPassword,
                 devices: pgDevices, help: pgHelp, about: pgAbout, account: pgAccount, journal: pgJournal };
 
 
@@ -2231,9 +2873,9 @@ function renderTab(name, playing) {
 function renderNav() {
   const S = app.S, dot = !S ? 'var(--subtle)' : !app.online ? 'var(--bad)' : S.paused ? 'var(--warn)' : 'var(--good)';
   morph($('navIn'), '<i class="pill" data-js="style"></i>' + TABS.map((t) => {
-    const on = t.key === tab, state = t.key === 'bot' && S ? (app.online ? (S.paused ? ', paused' : ', running') : ', offline') : '';
+    const on = t.key === tab, state = t.key === 'trade' && S ? (app.online ? (S.paused ? ', paused' : ', running') : ', offline') : '';
     return '<button type="button" role="tab" aria-selected="' + on + '" data-act="tab" data-arg="' + t.key + '" aria-label="' + esc(t.label + state) + '">' +
-      '<span class="ni-box"><span class="ni">' + ic(t.icon, 22, on ? 2.1 : 1.75) + '</span>' + (t.key === 'bot' && (S || app.demo) ? '<i class="ni-dot" style="background:' + dot + '"></i>' : '') + '</span>' +
+      '<span class="ni-box"><span class="ni">' + ic(t.icon, 22, on ? 2.1 : 1.75) + '</span>' + (t.key === 'trade' && (S || app.demo) ? '<i class="ni-dot" style="background:' + dot + '"></i>' : '') + '</span>' +
       '<span>' + esc(t.label) + '</span></button>';
   }).join(''));
   placePills($('nav'));
@@ -2247,7 +2889,7 @@ function showTab(name) {
     return;
   }
   tab = name;
-  ui.barPick = null; ui.tfOpen = false;
+  ui.barPick = null; ui.tfOpen = false; ui.posMenu = false; ui.hMenu = null;
   for (const t of TABS) $('tab-' + t.key).hidden = t.key !== name;
   const el = $('tab-' + name);
   el.classList.remove('fade'); void el.offsetWidth; el.classList.add('fade');
@@ -2260,7 +2902,7 @@ function openPage(id) {
   if (!PAGES[id]) return;
   if (sheet) closeSheet('silent');
   page = { id };
-  ui.faq = null; ui.pwMsg = null; ui.eyes = {}; ui.journalQ = ''; ui.colorDraft = null;
+  ui.faq = null; ui.pwMsg = null; ui.eyes = {}; ui.journalQ = ''; ui.colorDraft = null; ui.linePick = null; ui.barPick = null; ui.hMenu = null;
   const el = $('page');
   el.querySelector('.content').innerHTML = '';
   el.querySelector('.tb-right').innerHTML = '';
@@ -2310,7 +2952,7 @@ function renderAll() {
 function background() {
   if (app.demo || !app.token) return;
   if (!page && tab === 'home') loadSite(false);
-  if (!page && tab === 'history') { loadKind('tp'); loadKind('basket'); }
+  if ((!page && tab === 'history') || (page && page.id === 'report')) { loadKind('tp'); loadKind('basket'); }
   if (!page && tab === 'chart') loadOldBars();
   if (page && page.id === 'journal' && prefs.logTab !== 'all') loadKind(prefs.logTab);
 }
@@ -2456,7 +3098,9 @@ function flipSetting(id) {
 function askSignOut() {
   ui.signingOut = false;
   openSheet('signout', () => ({ title: 'Sign out?', html:
-    '<p class="sheet-text">' + (app.demo ? 'The demo closes. You can open it again from the log in page.' : 'This device will be signed out of the control app. The bot keeps running in MT5.') + '</p>' +
+    '<p class="sheet-text">' + (app.demo ? 'The demo closes. You can open it again from the log in page.'
+      : otherAccounts().length ? 'This device will be signed out of #' + esc(app.account) + ' and go on with #' + esc(otherAccounts()[0].account) + '. The bot keeps running in MT5.'
+        : 'This device will be signed out of the control app. The bot keeps running in MT5.') + '</p>' +
     '<div class="btns">' + btn('No', { kind: 'ghost', act: 'sheet-cancel', disabled: ui.signingOut }) +
       btn(ui.signingOut ? 'Signing out...' : 'Sign out', { kind: 'danger', act: 'signout', busy: ui.signingOut }) + '</div>' }), { focus: '[data-act="sheet-cancel"]' });
 }
@@ -2521,6 +3165,8 @@ const ACTIONS = {
     if (name === 'posFilter') { ui.filter = k; ui.openPos = null; }
     else if (name === 'chartTf') setPref('chartTf', k);
     else if (name === 'range') { setPref('range', k); ui.barPick = null; }
+    else if (name === 'histKind') { setPref('histKind', k); ui.hOpen = null; ui.hShow = H_PAGE; }
+    else if (name === 'histRange') { setPref('histRange', k); ui.barPick = null; ui.linePick = null; ui.hShow = H_PAGE; }
     else if (name === 'journal') setPref('logTab', k);
     else if (name === 'toolsView') setPref('toolsView', k);
     else if (name === 'planPick') ui.planPick = k;
@@ -2538,10 +3184,34 @@ const ACTIONS = {
   finish: () => send('finish'),
   cd: (m) => send('cd', m),
   cdcancel: () => send('cdcancel'),
-  close: (c) => askClose(c),
+  close: (c) => { ui.posMenu = false; askClose(c); },
+  'close-one': (id) => askCloseOne(id),
+  'close-one-yes': () => { const c = closeAsk; closeAsk = null; closeSheet('done'); if (c && c.id != null) send('closeid', c.id); },
+  'eq-toggle': () => { ui.eqOpen = !ui.eqOpen; renderAll(); },
+  'pos-menu': () => { ui.posMenu = !ui.posMenu; renderAll(); },
+  'chart-auto': () => { if (ch.api) ch.api.priceScale('right').setAutoScale(true); renderAll(); },
   'close-yes': () => { const c = closeAsk && closeAsk.cmd; closeAsk = null; closeSheet('done'); if (c) send(c); },
   pos: (k) => { ui.openPos = ui.openPos === k ? null : k; renderAll(); },
   bar: (i) => { const n = Number(i); ui.barPick = ui.barPick === n ? null : n; renderAll(); },
+  lpick: (i) => { const n = Number(i); ui.linePick = ui.linePick === n ? null : n; renderAll(); },
+  'h-menu': (id) => { ui.hMenu = ui.hMenu === id ? null : id; renderAll(); },
+  'h-side': (k) => { ui.hMenu = null; ui.hOpen = null; ui.hShow = H_PAGE; setPref('histSide', k); renderAll(); },
+  'h-range': (k) => { ui.hMenu = null; ui.hOpen = null; ui.hShow = H_PAGE; ui.barPick = null; ui.linePick = null; setPref('histRange', k); renderAll(); },
+  'h-sort': (k) => {                                     // the chosen order again: the other way round
+    if (prefs.histSort === k) setPref('histDir', prefs.histDir === 'asc' ? 'desc' : 'asc'); else { setPref('histSort', k); setPref('histDir', 'desc'); }
+    ui.hMenu = null; renderAll();
+  },
+  'h-row': (k) => { ui.hOpen = ui.hOpen === k ? null : k; renderAll(); },
+  'h-more': () => { ui.hShow = (ui.hShow || H_PAGE) + H_PAGE; renderAll(); },
+  'rep-download': () => downloadReport(),
+  'rep-refresh': () => {
+    if (ui.repBusy) return;
+    ui.repBusy = true; renderAll();
+    const done = () => { ui.repBusy = false; renderAll(); toast(app.demo ? 'Demo: the figures are up to date.' : 'Report updated.'); };
+    if (app.demo || !app.token) { setTimeout(done, 700); return; }
+    kindAt.tp = 0; kindAt.basket = 0;
+    Promise.all([loadKind('tp'), loadKind('basket')]).catch(() => {}).finally(done);
+  },
   'chart-type': (t) => { setPref('chartType', t); renderAll(); },
   'chart-now': () => { if (ch.api) ch.api.timeScale().scrollToRealTime(); },
   'chart-style': () => chartStyle(),
@@ -2558,6 +3228,26 @@ const ACTIONS = {
   'sheet-dismiss': () => closeSheet('dismiss'),
   'vip-go': () => { closeSheet('done'); openUrl('./#vip'); },
   'signout-ask': () => askSignOut(),
+  accounts: () => openAccounts(),
+  // the whole account in the app (15 Dec 2026)
+  'ac-open': () => showAcct(store.get(AUTH_KEY) ? 'signin' : 'choose', { fromApp: true }),
+  'ac-store': (q) => openStore(q),
+  'ac-file': (a, el) => downloadBotFile(el),
+  'ac-copy': async (v) => { try { await navigator.clipboard.writeText(v); toast('Copied'); } catch (e) { toast('Could not copy: select it instead'); } },
+  'ac-eye': (k) => { shownKeys[k] = !shownKeys[k]; if (!$('acct').hidden) drawAcct(false); else renderPage(false); },
+  'ac-link': () => acctLinkNow(),
+  'ac-mt5': () => { const l = acct.checkout && acct.checkout.licence; $('acct').hidden = true; showLogin(''); if (l && l.mt5) $('acc').value = l.mt5; },
+  'ac-demo': () => { $('acct').hidden = true; startDemo(); },
+  'ac-logout': () => acctLogout(),
+  'ac-google-email': () => { closeSheet('done'); showAcct('signup'); },
+  'me-save': () => saveMe(),
+  'em-save': () => saveEmail(),
+  'sp-save': () => saveSitePw(),
+  'va-add': () => vipAdd(),
+  tour: () => startTour(),
+  'acct-switch': (a) => switchAccount(a),
+  'acct-add': () => addAccount(),
+  'acct-details': () => openPage('account'),
   signout: () => { ui.signingOut = true; renderSheet(); logout(); },
   'devices-out': () => askLogoutOthers(),
   'others-yes': () => { closeSheet('done'); logoutOthers(); },
@@ -2567,6 +3257,8 @@ const ACTIONS = {
 };
 document.addEventListener('click', (e) => {
   if (ui.tfOpen && !(e.target.closest && e.target.closest('.ct-tfw'))) { ui.tfOpen = false; renderAll(); }    // a tap outside closes the timeframe list
+  if (ui.posMenu && !(e.target.closest && e.target.closest('.pos-menu-w'))) { ui.posMenu = false; renderAll(); } // and the three dots' menu
+  if (ui.hMenu && !(e.target.closest && e.target.closest('.htw'))) { ui.hMenu = null; renderAll(); }               // and History's lists
   const el = e.target.closest('[data-act]');
   if (!el || el.disabled || el.closest('[hidden]')) return;
   const fn = ACTIONS[el.getAttribute('data-act')];
@@ -2578,7 +3270,7 @@ document.addEventListener('input', (e) => {
   else if (e.target.dataset && e.target.dataset.color && ui.colorDraft) { ui.colorDraft[e.target.dataset.color] = e.target.value.toLowerCase(); renderPage(false); }
 });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { if (ui.tfOpen) { ui.tfOpen = false; renderAll(); } else if (sheet) closeSheet('dismiss'); else if (page) goBack(); }
+  if (e.key === 'Escape') { if (ui.hMenu) { ui.hMenu = null; renderAll(); } else if (ui.posMenu) { ui.posMenu = false; renderAll(); } else if (ui.tfOpen) { ui.tfOpen = false; renderAll(); } else if (sheet) closeSheet('dismiss'); else if (page) goBack(); }
   else if (e.key === 'Enter' && e.target.id === 'edInput') { e.preventDefault(); editorSave(); }
   else if (e.key === 'Enter' && e.target.closest && e.target.closest('#pwForm')) { e.preventDefault(); checkPassword(); }
 });
@@ -2623,6 +3315,8 @@ $('loginForm').addEventListener('submit', async (e) => {
                            events: [], kindEvents: {}, oldBars: [], devices: null, polled: false });
       savedAccount = app.account;
       store.set('rz_token', app.token); store.set('rz_account', app.account);
+      rememberAccount();
+      if (adding) { adding = false; clearTabs(); }
       linkState = 'ok'; renderLoginChip(); loginButton('Linked', true);
       setTimeout(enter, reduced() ? 0 : 640);
       return;
@@ -2648,10 +3342,21 @@ $('lnEye').addEventListener('click', () => {
 });
 $('demoBtn').addEventListener('click', startDemo);
 function showLogin(message) {
+  $('intro').hidden = true;
+  $('acct').hidden = true;
   $('login').hidden = false;
+  // adding one more account, or other accounts saved on this phone: a way back to one of them
+  const back = adding ? (app.demo ? null : app.account) : (otherAccounts()[0] || {}).account;
+  $('lnBack').hidden = !back;
+  if (back) $('lnBack').innerHTML = ic('arrowLeft', 18, 2) + '<span>Back to #' + esc(back) + '</span>';
+  $('lnBack').dataset.to = back || '';
+  $('demoBtn').hidden = adding;
+  const title = adding ? 'Add an account' : 'Link your bot';
+  const h = $('login').querySelector('.ln-title');
+  if (h.getAttribute('data-letters') !== title) { h.setAttribute('data-letters', title); h.textContent = title; }
   document.body.classList.add('no-nav');
   $('loginErr').textContent = message || '';
-  $('acc').value = app.account || '';
+  $('acc').value = adding ? '' : app.account || '';
   $('pw').value = ''; $('pw').type = 'password';
   $('acc').classList.remove('wrong'); $('pw').classList.remove('wrong');
   $('lnEye').setAttribute('aria-pressed', 'false'); $('lnEye').setAttribute('aria-label', 'Show password'); $('lnEye').innerHTML = ic('eye', 20, 1.8);
@@ -2665,11 +3370,18 @@ function showLogin(message) {
 
 /* ================================================================ in and out */
 function enter() {
+  rememberAccount();
+  adding = false;
   $('login').hidden = true;
+  $('intro').hidden = true;
+  $('acct').hidden = true;
+  if (store.get(AUTH_KEY)) acctLoad(true);
+  // the first time in: a short tour of the tabs (the owner, 15 Dec 2026: "the app has a tutorial, like a real app")
+  if (!store.get('rz_tour_done')) setTimeout(() => { if (!$('main').hidden && tourAt < 0) startTour(); }, 1600);
   $('main').hidden = false;
   document.body.classList.remove('no-nav');
   tab = 'home'; page = null;
-  Object.assign(ui, { filter: 'all', openPos: null, barPick: null, modePick: null, lastBid: 0, bidDir: 0, lastEq: 0, eqDir: 0, pointer: false, tfOpen: false });
+  Object.assign(ui, { filter: 'all', openPos: null, barPick: null, modePick: null, lastBid: 0, bidDir: 0, lastEq: 0, eqDir: 0, pointer: false, tfOpen: false, hMenu: null, hOpen: null, hShow: 40, linePick: null });
   for (const t of TABS) $('tab-' + t.key).hidden = t.key !== 'home';
   renderNav();
   renderTab('home', true);
@@ -2692,13 +3404,14 @@ function leave(message) {
   closeSheet('silent');
   if (page) { page = null; $('page').hidden = true; document.body.classList.remove('no-nav'); }
   const wasDemo = app.demo;
+  if (!wasDemo && app.account) forgetAccount(app.account);   // its login ended: it leaves the list of this phone
   resetWorking();
   Object.assign(site, { licence: null, trialUsed: false, at: 0 });
   if (!wasDemo) store.set('rz_token', null);
   Object.assign(app, { token: null, demo: false, account: savedAccount, symbol: '', S: null, age: null, online: false, netErr: false, events: [], kindEvents: {},
                        oldBars: [], devices: null, polled: false });
   chReset();
-  for (const t of TABS) { const el = $('tab-' + t.key); el.querySelector('.bar').innerHTML = ''; el.querySelector('.content').innerHTML = ''; }
+  clearTabs();
   $('main').hidden = true;
   showLogin(message);
   syncTrap();
@@ -2709,15 +3422,73 @@ async function logout() {
   if (app.demo) { leave(); return; }
   const t = app.token;
   clearInterval(timer);
+  forgetAccount(app.account);
   app.token = null; store.set('rz_token', null);
   try { await Promise.race([rpc('app_logout', { p_token: t }), new Promise((done) => setTimeout(done, 1500))]); } catch (e) {}
+  const next = savedAccounts()[0];
+  if (next) { ui.signingOut = false; switchAccount(next.account); return; }   // another account of this phone goes on
   location.replace(siteBack);
 }
+
+/* ================================================================ more than one account on this phone */
+function clearTabs() {
+  for (const t of TABS) { const el = $('tab-' + t.key); el.querySelector('.bar').innerHTML = ''; el.querySelector('.content').innerHTML = ''; }
+}
+// the Home profile button: the accounts of this phone, the one in use ticked; tap another to switch, or add one more
+function openAccounts() {
+  openSheet('accounts', () => {
+    const list = savedAccounts();
+    const rows = (app.demo ? [{ account: app.account, demo: true }] : []).concat(list);
+    return { title: 'Your accounts', html:
+      '<div class="card group acct-list">' + rows.map((a) => {
+        const on = a.demo ? true : !app.demo && String(a.account) === String(app.account);
+        return '<button type="button" class="row acct-row" role="radio" aria-checked="' + on + '" data-act="acct-switch" data-arg="' + esc(a.demo ? 'demo' : a.account) + '">' +
+          tile(a.demo ? 'play' : 'user', on ? 'accent' : 'neutral', 40) +
+          '<span class="row-main"><span class="row-label">#' + esc(a.account) + '</span><span class="row-sub">' +
+            esc(a.demo ? 'The demo' : (a.symbol || 'XAUUSD') + (on ? ' · In use now' : '')) + '</span></span>' + radio(on) + '</button>';
+      }).join('') + '</div>' +
+      btn('Add another account', { kind: 'secondary', act: 'acct-add', cls: 'wide', icon: 'userPlus' }) +
+      btn('Account details', { kind: 'ghost', act: 'acct-details', cls: 'wide', icon: 'user' }) +
+      '<p class="t-small center">Each account logs in with its own MT5 number and App Password. VIP covers up to 5 accounts.</p>' };
+  }, { focus: '[aria-checked="true"]' });
+}
+function switchAccount(acc) {
+  if (acc === 'demo' || (!app.demo && String(acc) === String(app.account))) { closeSheet('done'); return; }
+  const a = savedAccounts().find((x) => String(x.account) === String(acc));
+  if (!a) { closeSheet('done'); return; }
+  closeSheet('silent');
+  clearInterval(timer); timer = 0;
+  if (page) { page = null; $('page').hidden = true; }
+  resetWorking();
+  chReset();
+  Object.assign(app, { token: a.token, account: String(a.account), symbol: a.symbol || '', demo: false, S: null, age: null, online: false, netErr: false,
+                       events: [], kindEvents: {}, oldBars: [], devices: null, polled: false });
+  savedAccount = app.account;
+  store.set('rz_token', app.token); store.set('rz_account', app.account);
+  clearTabs();
+  enter();
+  toast('Now on #' + app.account);
+}
+// Add another account: the log in page, with a way back to the account in use (it stays logged in)
+function addAccount() {
+  closeSheet('silent');
+  adding = true;
+  clearInterval(timer); timer = 0;
+  if (page) { page = null; $('page').hidden = true; }
+  $('main').hidden = true;
+  showLogin('');
+  syncTrap();
+}
+$('lnBack').addEventListener('click', () => {
+  const to = $('lnBack').dataset.to;
+  if (adding) { adding = false; if (to && app.token) { enter(); return; } }
+  if (to) switchAccount(to);
+});
 
 /* ================================================================ light or dark */
 // As chosen in Settings > Appearance, or as the phone (inside Telegram: Telegram) is set. Inside Telegram its bar takes
 // the colour too, and the chart is drawn again in the new colours.
-const MODE_BG = { dark: '#060b1c', light: '#f5f8fd' };
+const MODE_BG = { dark: '#030c13', light: '#f5f8fd' };
 function themeNow() {
   if (prefs.theme === 'light' || prefs.theme === 'dark') return prefs.theme;
   if (tg && (tg.colorScheme === 'light' || tg.colorScheme === 'dark')) return tg.colorScheme;
@@ -2762,6 +3533,888 @@ if (tg) { try { tg.onEvent('themeChanged', () => { if (prefs.theme === 'system')
   document.addEventListener('focusout', () => setTimeout(measure, 150));
 })();
 
+/* ================================================================ the whole account in the app (15 Dec 2026) */
+// The owner (15 Dec 2026): "the app has the website's functions too ... a direct /app with no login shows a splash, a
+// welcome page introducing the app and the bot (Strategy, Brain, Live, Shields, Session and more), log in / sign up
+// (Google later, email now), a tutorial, and the dashboard's own things: edit profile, change password and email, the
+// subscription and its checkout. The future Google Play app, on the website first; it can take the dashboard's place."
+// Two logins live side by side: the website account (email, the same session as the website's pages) and the bot's
+// link (MT5 number + App Password, as before). With the first, the second is made by itself where it can.
+const SB_URL = 'https://zaziizzsbytkdlatoutv.supabase.co';
+const SB_LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0';
+const CHECKOUT_FN = SB_URL + '/functions/v1/checkout?forceFunctionRegion=ap-southeast-1';
+const TURNSTILE_KEY = '0x4AAAAAAFwg386OwHI2rRsi';   // Cloudflare's "not a robot" check, as on the website's forms
+const BOT_SERVER = SB_URL;                        // the address MT5 must allow (Tools > Options > Expert Advisors)
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+
+let sbPromise = null;
+/** the website's sign-in, shared with its pages (the same saved session) */
+function sb() {
+  if (!sbPromise) {
+    sbPromise = new Promise((resolve, reject) => {
+      const make = () => resolve(window.supabase.createClient(SB_URL, APIKEY, {
+        auth: { flowType: 'implicit', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+      }));
+      if (window.supabase) { make(); return; }
+      const s = document.createElement('script');
+      s.src = SB_LIB;
+      s.onload = make;
+      s.onerror = () => { sbPromise = null; reject(new Error('The sign-in library did not load')); };
+      document.head.append(s);
+    });
+  }
+  return sbPromise;
+}
+
+let tsLoad = null;
+function turnstileLib() {
+  if (window.turnstile && window.turnstile.render) return Promise.resolve(window.turnstile);
+  if (!tsLoad) {
+    tsLoad = new Promise((resolve, reject) => {
+      window.rzAppTurnstile = () => resolve(window.turnstile);
+      const s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=rzAppTurnstile';
+      s.onerror = () => { tsLoad = null; reject(new Error('turnstile')); };
+      document.head.append(s);
+    });
+  }
+  return tsLoad;
+}
+/** a "not a robot" answer for one request, shown in `slot` only if Cloudflare needs a tap; none when it can't be had
+ *  (the server decides: it accepts the request without one as long as its CAPTCHA is off) */
+async function captchaToken(slot) {
+  if (!TURNSTILE_KEY) return undefined;
+  let ts;
+  try { ts = await Promise.race([turnstileLib(), wait(8000).then(() => { throw new Error('slow'); })]); } catch (e) { return undefined; }
+  return new Promise((resolve) => {
+    const box = document.createElement('div');
+    (slot || document.body).append(box);
+    let id = null, over = false;
+    const end = (v) => { if (over) return; over = true; try { if (id != null) ts.remove(id); } catch (e) {} box.remove(); resolve(v || undefined); };
+    try {
+      id = ts.render(box, { sitekey: TURNSTILE_KEY, theme: themeNow() === 'dark' ? 'dark' : 'light', appearance: 'interaction-only',
+        callback: end, 'error-callback': () => end(), 'timeout-callback': () => end(), 'expired-callback': () => end() });
+    } catch (e) { end(); }
+    setTimeout(() => end(), 25000);
+  });
+}
+function authWords(error) {
+  const code = error && (error.code || error.error_code), m = String(error && error.message || '');
+  if (code === 'invalid_credentials' || /invalid login/i.test(m)) return 'Wrong email or password.';
+  if (code === 'email_not_confirmed') return 'Please confirm your email first: open the link we sent you, then log in.';
+  if (code === 'captcha_failed' || /captcha/i.test(m)) return 'The safety check did not pass. Please try again.';
+  if (code === 'user_already_exists' || code === 'email_exists') return 'This email already has an account. Log in instead.';
+  if (code === 'weak_password') return 'Please choose a stronger password.';
+  if (/rate limit|too many/i.test(m) || code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit') return 'Too many tries. Please wait a minute and try again.';
+  if (/fetch|network/i.test(m)) return 'No connection to the server. Check your internet.';
+  return m || 'Something went wrong. Please try again.';
+}
+
+/* ---------------------------------------------------------------- the website account: who, their profile, their plan */
+const acct = { user: null, profile: null, checkout: null, at: 0, busy: null };
+const acctIn = () => !!(acct.user || siteSession());
+function acctLoad(force) {
+  if (acct.busy) return acct.busy;
+  if (!force && Date.now() - acct.at < 60000) return Promise.resolve();
+  acct.busy = (async () => {
+    try {
+      const db = await sb();
+      const { data } = await db.auth.getSession();
+      acct.user = data && data.session ? data.session.user : null;
+      if (acct.user) {
+        const [p, c] = await Promise.all([
+          db.from('web_users').select('full_name, username, avatar_url, email, plan, plan_expires_at, country, phone, telegram_username, trial_used').eq('id', acct.user.id).maybeSingle(),
+          db.rpc('web_my_checkout'),
+        ]);
+        acct.profile = p && p.data ? p.data : null;
+        acct.checkout = c && c.data && c.data.ok ? c.data : null;
+        const l = acct.checkout && acct.checkout.licence;
+        // the plan and its dates for the screens that already show it (Home's plan card)
+        site.licence = l ? { plan: String(l.plan || ''), mt5: String(l.mt5 || ''), starts: Date.parse(l.starts_at), ends: Date.parse(l.expires_at) } : null;
+        site.trialUsed = !!(acct.checkout && acct.checkout.trial_used);
+        if (acct.profile) store.set('rzgs_profile', JSON.stringify(Object.assign({}, readProfile() || {}, acct.profile)));
+      } else {
+        acct.profile = null; acct.checkout = null;
+      }
+    } catch (e) { /* what was known stays */ }
+    acct.at = Date.now();
+    acct.busy = null;
+    renderAll();
+  })();
+  return acct.busy;
+}
+async function acctToken() {
+  const db = await sb();
+  const { data } = await db.auth.getSession();
+  return data && data.session ? data.session.access_token : null;
+}
+/** the checkout function (the website's): the bot file, one more VIP account */
+async function checkoutCall(body) {
+  const token = await acctToken();
+  if (!token) return { ok: false, code: 'signed_out' };
+  try {
+    const r = await fetch(CHECKOUT_FN, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: APIKEY, Authorization: 'Bearer ' + token }, body: JSON.stringify(body) });
+    if (body.action === 'file') return r;
+    return await r.json();
+  } catch (e) { return { ok: false, code: 'net' }; }
+}
+async function downloadBotFile(button) {
+  if (button) { button.disabled = true; button.querySelector('span').textContent = 'Downloading...'; }
+  const r = await checkoutCall({ action: 'file' });
+  if (button) { button.disabled = false; button.querySelector('span').textContent = 'Download the bot file'; }
+  if (!r || !r.ok || typeof r.blob !== 'function') { toast('The download did not work. Please try again.'); return; }
+  const name = ((r.headers.get('content-disposition') || '').match(/filename="([^"]+)"/) || [])[1] || 'RZGS-PRO.ex5';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(await r.blob());
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  toast('Saved: ' + name);
+}
+
+/* ---------------------------------------------------------------- the bot linked by itself */
+// With the website account, the bot's App Password is known (the dashboard gives it), so the app logs in to the bot
+// by itself: every MT5 account of the plan (VIP: up to 5) goes into this phone's list. A pair that was refused is not
+// tried again (5 wrong App Passwords lock an account for 10 minutes).
+const refusedKey = (mt5, pw) => 'rz_autolink_no_' + mt5 + '_' + String(pw).length + String(pw).slice(-2);
+async function linkLicence(lic) {
+  if (!lic || !lic.mt5) return { ok: false, why: 'none' };
+  const list = Array.isArray(lic.accounts) && lic.accounts.length ? lic.accounts : [{ mt5: lic.mt5, app_password: lic.app_password }];
+  let first = null, why = 'unknown';
+  for (const a of list) {
+    if (!a.mt5 || !a.app_password || store.get(refusedKey(a.mt5, a.app_password))) continue;
+    try {
+      const r = await rpc('app_login', { p_account: Number(a.mt5), p_password: a.app_password });
+      if (r && r.ok) {
+        const entry = { account: String(r.account), token: r.token, symbol: r.symbol || '' };
+        const saved = savedAccounts().filter((x) => String(x.account) !== entry.account);
+        saved.push(entry);
+        keepAccounts(saved);
+        if (!first) first = entry;
+      } else if (r && r.err === 'password') {
+        store.set(refusedKey(a.mt5, a.app_password), '1');
+        why = 'password';
+      } else if (r && r.err === 'locked') why = 'locked';
+    } catch (e) { why = 'net'; }
+  }
+  if (!first) return { ok: false, why };
+  resetWorking();
+  Object.assign(app, { token: first.token, account: first.account, symbol: first.symbol, demo: false, S: null, age: null, online: false, netErr: false,
+                       events: [], kindEvents: {}, oldBars: [], devices: null, polled: false });
+  savedAccount = app.account;
+  store.set('rz_token', app.token); store.set('rz_account', app.account);
+  return { ok: true };
+}
+
+/* ---------------------------------------------------------------- the first open: the logo, then the welcome */
+const WELCOME = [
+  { key: 'strategy', kicker: 'The strategy', title: 'One cycle, step by step',
+    text: 'A buy and a sell open together on gold. The side that wins takes profit; the other side is managed by a grid and closes as one basket.' },
+  { key: 'brain', kicker: 'The brain', title: 'A smart automated machine',
+    text: 'It catches the gold step, works out the risk, finds the entry zone and closes trades by itself, while MT5 runs.' },
+  { key: 'live', kicker: 'Live', title: 'Your bot, live on your phone',
+    text: 'Balance, equity, every open trade and the gold chart, updated every second. Pause, activate or close from here.' },
+  { key: 'shields', kicker: 'Shields', title: 'Four shields on your account',
+    text: 'A max spread, max total lots, an equity stop and a daily target. You set them; the bot keeps them.' },
+  { key: 'sessions', kicker: 'Sessions', title: 'Made for each session',
+    text: 'The grid distance follows the gold session that is open: Asia, London or New York.' },
+  { key: 'more', kicker: 'And more', title: 'Everything in one app',
+    text: 'The risk calculator, your P/L report, alerts, VIP mode, up to 5 MT5 accounts, your plan and your bot files.' },
+];
+// each slide's picture, drawn here so it stays sharp and follows light or neon dark
+function welcomeArt(key) {
+  const svg = (inner, vb = '0 0 320 220') => '<svg class="wel-art-svg" viewBox="' + vb + '" aria-hidden="true">' + inner + '</svg>';
+  if (key === 'strategy') {
+    // a rising gold chart: the buy and the sell open together at the first close; the buy's take profit is above
+    const c = [[140, 128], [128, 134], [134, 118], [118, 110], [110, 116], [116, 100], [100, 92], [92, 98], [98, 84], [84, 76]];
+    return svg('<g class="wa-grid">' + [50, 90, 130, 170].map((y) => '<line x1="20" x2="300" y1="' + y + '" y2="' + y + '"/>').join('') + '</g>' +
+      c.map(([o, cl], i) => {
+        const x = 34 + i * 21, top = Math.min(o, cl), bot = Math.max(o, cl);
+        return '<g class="wa-candle' + (cl < o ? ' up' : ' down') + '" style="--d:' + i * 60 + 'ms"><line x1="' + x + '" x2="' + x + '" y1="' + (top - 7) + '" y2="' + (bot + 7) + '"/>' +
+          '<rect x="' + (x - 6) + '" y="' + top + '" width="12" height="' + Math.max(4, bot - top) + '" rx="1"/></g>';
+      }).join('') +
+      '<line class="wa-tp" x1="20" x2="248" y1="88" y2="88"/><line class="wa-buy" x1="20" x2="248" y1="127" y2="127"/><line class="wa-sell" x1="20" x2="248" y1="131" y2="131"/>' +
+      '<g class="wa-tag wa-tag--tp"><rect x="250" y="78" width="64" height="20" rx="3"/><text x="282" y="92">TP +1.00$</text></g>' +
+      '<g class="wa-tag wa-tag--buy"><rect x="250" y="112" width="64" height="20" rx="3"/><text x="282" y="126">BUY L1</text></g>' +
+      '<g class="wa-tag wa-tag--sell"><rect x="250" y="136" width="64" height="20" rx="3"/><text x="282" y="150">SELL L1</text></g>');
+  }
+  if (key === 'brain') {
+    const jobs = [['Gold step', 0], ['Risk', 90], ['Entry zone', 180], ['Close', 270]];
+    return svg('<circle class="wa-orbit" cx="160" cy="110" r="78"/><circle class="wa-orbit wa-orbit--in" cx="160" cy="110" r="52"/>' +
+      '<g class="wa-chip"><rect x="128" y="78" width="64" height="64" rx="10"/>' + [92, 104, 116, 128].map((y) => '<line x1="118" x2="128" y1="' + y + '" y2="' + y + '"/><line x1="192" x2="202" y1="' + y + '" y2="' + y + '"/>').join('') +
+      '<text x="160" y="117">RZ</text></g>' +
+      '<g class="wa-spin">' + jobs.map(([w, a]) => {
+        const r = (a - 90) * Math.PI / 180, x = 160 + Math.cos(r) * 78, y = 110 + Math.sin(r) * 78;
+        return '<g class="wa-job"><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="6"/><text x="' + x.toFixed(1) + '" y="' + (y + (y > 110 ? 22 : -12)).toFixed(1) + '">' + w + '</text></g>';
+      }).join('') + '</g>');
+  }
+  if (key === 'live') {
+    return svg('<rect class="wa-phone" x="104" y="10" width="112" height="200" rx="18"/><rect class="wa-notch" x="140" y="18" width="40" height="6" rx="3"/>' +
+      '<text class="wa-cap" x="120" y="50">EQUITY</text><text class="wa-big" x="120" y="74" data-wa-count="1842.56">$1,842.56</text>' +
+      '<polyline class="wa-line" points="118,150 132,142 146,146 160,128 174,134 188,116 202,120"/>' +
+      '<rect class="wa-pill wa-pill--on" x="118" y="170" width="40" height="18" rx="3"/><text class="wa-pill-t" x="138" y="183">ACTIVE</text>' +
+      '<rect class="wa-pill" x="162" y="170" width="40" height="18" rx="3"/><text class="wa-pill-t wa-pill-t--off" x="182" y="183">PAUSE</text>' +
+      '<g class="wa-ping"><circle cx="198" cy="46" r="4"/><circle class="wa-ping-ring" cx="198" cy="46" r="4"/></g>');
+  }
+  if (key === 'shields') {
+    const names = [['Max spread', 70, 14], ['Max lots', 190, 14], ['Equity stop', 70, 116], ['Daily target', 190, 116]];
+    return svg(names.map(([w, x, y], i) => '<g class="wa-shield" style="--d:' + i * 120 + 'ms"><path d="M' + (x + 30) + ' ' + y + ' l26 10 v22 c0 18 -12 30 -26 36 c-14 -6 -26 -18 -26 -36 v-22 z"/>' +
+      '<path class="wa-tick" d="M' + (x + 20) + ' ' + (y + 34) + ' l7 7 l13 -14"/><text x="' + (x + 30) + '" y="' + (y + 86) + '">' + w + '</text></g>').join(''));
+  }
+  if (key === 'sessions') {
+    const s = [['Asia', 2500, 0.62], ['London', 2250, 0.86], ['New York', 1500, 1]];
+    return svg(s.map(([n, pts, h], i) => {
+      const x = 54 + i * 86, bh = 120 * h;
+      return '<g class="wa-ses' + (i === 1 ? ' is-now' : '') + '" style="--d:' + i * 140 + 'ms"><rect class="wa-ses-bar" x="' + x + '" y="' + (170 - bh) + '" width="40" height="' + bh + '" rx="3"/>' +
+        '<text class="wa-ses-n" x="' + (x + 20) + '" y="194">' + n + '</text><text class="wa-ses-v" x="' + (x + 20) + '" y="' + (162 - bh) + '">' + pts + '</text></g>';
+    }).join('') + '<text class="wa-now" x="160" y="22">LONDON OPEN NOW</text>');
+  }
+  const tiles = [['calc', 'Risk calculator'], ['report', 'P/L report'], ['bell', 'Alerts'], ['crown', 'VIP mode'], ['devices', 'Up to 5 accounts'], ['palette', 'Light or neon']];
+  return '<div class="wa-more">' + tiles.map(([i, w], k) => '<span class="wa-more-t" style="--d:' + k * 70 + 'ms">' + ic(i, 24, 1.8) + '<b>' + w + '</b></span>').join('') + '</div>';
+}
+let welAt = 0;
+function showIntro() {
+  hideAll();
+  const el = $('intro');
+  el.hidden = false;
+  document.body.classList.add('no-nav');
+  const splash = $('splash'), wel = $('wel');
+  wel.hidden = true; splash.hidden = false;
+  splash.classList.remove('out'); void splash.offsetWidth; splash.classList.add('in');
+  setTimeout(() => {
+    splash.classList.add('out');
+    setTimeout(() => { splash.hidden = true; showWelcome(); }, reduced() ? 0 : 420);
+  }, reduced() ? 300 : 1500);
+  syncTrap();
+}
+function showWelcome() {
+  const wel = $('wel'), track = $('welTrack');
+  if (!track.children.length) {
+    track.innerHTML = WELCOME.map((w, i) => '<article class="wel-slide wel-' + w.key + '" aria-roledescription="slide" aria-label="' + (i + 1) + ' of ' + WELCOME.length + '">' +
+      '<div class="wel-art">' + welcomeArt(w.key) + '</div><p class="wel-kicker">' + esc(w.kicker) + '</p><h2 class="wel-title">' + esc(w.title) + '</h2><p class="wel-text">' + esc(w.text) + '</p></article>').join('');
+    $('welDots').innerHTML = WELCOME.map((w, i) => '<button type="button" class="wel-dot" data-wel="' + i + '" aria-label="' + esc(w.kicker) + '"></button>').join('');
+    track.addEventListener('scroll', () => { const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); if (i !== welAt) { welAt = i; paintWelcome(); } }, { passive: true });
+  }
+  wel.hidden = false;
+  welAt = 0; track.scrollLeft = 0;
+  paintWelcome();
+}
+function paintWelcome() {
+  const n = WELCOME.length;
+  [...$('welDots').children].forEach((d, i) => { d.setAttribute('aria-current', String(i === welAt)); });
+  [...$('welTrack').children].forEach((s, i) => s.classList.toggle('is-on', i === welAt));
+  $('welNext').innerHTML = '<span>' + (welAt >= n - 1 ? 'Get started' : 'Next') + '</span>' + ic(welAt >= n - 1 ? 'arrowRight' : 'chevRight', 18, 2);
+  const count = $('welTrack').children[welAt] && $('welTrack').children[welAt].querySelector('[data-wa-count]');
+  if (count && !count.dataset.done) {
+    count.dataset.done = '1';
+    const to = Number(count.dataset.waCount), t0 = performance.now();
+    const step = (t) => { const k = Math.min(1, (t - t0) / 900); count.textContent = '$' + grouped(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+    if (!reduced()) requestAnimationFrame(step);
+  }
+}
+function welcomeGo(i) {
+  const track = $('welTrack');
+  welAt = Math.max(0, Math.min(WELCOME.length - 1, i));
+  track.scrollTo({ left: welAt * track.clientWidth, behavior: reduced() ? 'auto' : 'smooth' });
+  paintWelcome();
+}
+function welcomeDone() {
+  store.set('rz_intro_seen', '1');
+  showAcct('choose');
+}
+
+/* ---------------------------------------------------------------- the account screen: log in, sign up, set up the bot */
+const acctUi = { view: 'choose', msg: null, busy: false, email: '', fromApp: false, pwShow: false };
+function hideAll() {
+  for (const id of ['intro', 'acct', 'login']) $(id).hidden = true;
+}
+function showAcct(view, o) {
+  o = o || {};
+  if (o.fromApp != null) acctUi.fromApp = o.fromApp;
+  clearInterval(timer); timer = 0;
+  if (page) { page = null; $('page').hidden = true; }
+  if (sheet) closeSheet('silent');
+  hideAll();
+  $('main').hidden = true;
+  acctUi.view = view; acctUi.msg = o.msg || null; acctUi.busy = false; acctUi.pwShow = false;
+  const el = $('acct');
+  el.hidden = false;
+  document.body.classList.add('no-nav');
+  drawAcct(true);
+  el.querySelector('.body').scrollTop = 0;
+  syncTrap();
+}
+function backToAppFromAcct() {
+  acctUi.fromApp = false;
+  $('acct').hidden = true;
+  if (app.token || app.demo) enter(); else showAcct('choose');
+}
+const pwRules = (p) => [
+  ['8 to 15 characters', p.length >= 8 && p.length <= 15],
+  ['An upper and a lower case letter', /[a-z]/.test(p) && /[A-Z]/.test(p)],
+  ['A number', /[0-9]/.test(p)],
+  ['A special character, like ! @ # $', /[^A-Za-z0-9]/.test(p)],
+];
+const GOOGLE_G = '<svg class="g-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.8 3.6-4.9 6.7-4.9z"/></svg>';
+function acctHead(title, lead, back) {
+  return '<div class="ac-top">' + (back ? '<button type="button" class="back ac-back" data-ac="' + back + '" aria-label="Back">' + ic('arrowLeft', 24, 2) + '</button>' : '<span></span>') +
+    '<img class="ac-logo" src="assets/logo-192.png" alt="RZGS-PRO" width="44" height="44"></div>' +
+    '<h1 class="ln-title ac-title" data-letters="' + esc(title) + '">' + esc(title) + '</h1>' + (lead ? '<p class="t-callout ln-lead">' + lead + '</p>' : '');
+}
+const acMsg = () => '<p class="err' + (acctUi.msg && acctUi.msg.ok ? ' ok' : '') + '" id="acMsg" role="alert">' + esc(acctUi.msg ? acctUi.msg.text : '') + '</p>';
+const pwField = (id, label, auto, hint) => '<div class="field-l"><label class="t-label" for="' + id + '">' + label + '</label><div class="pwbox">' +
+  '<input class="input" id="' + id + '" type="' + (acctUi.pwShow ? 'text' : 'password') + '" autocomplete="' + auto + '" autocapitalize="none" spellcheck="false"' + (hint ? ' placeholder="' + esc(hint) + '"' : '') + '>' +
+  '<button type="button" class="eye" data-ac="pw-eye" aria-label="' + (acctUi.pwShow ? 'Hide password' : 'Show password') + '" aria-pressed="' + acctUi.pwShow + '">' + ic(acctUi.pwShow ? 'eyeOff' : 'eye', 20, 1.8) + '</button></div></div>';
+function acctView() {
+  const v = acctUi.view;
+  if (v === 'loading') return '<div class="ac-wait"><img class="ac-logo ac-logo--big" src="assets/logo-192.png" alt="" width="72" height="72"><p class="t-callout"><i class="spin" aria-hidden="true"></i> Opening your account...</p></div>';
+  if (v === 'choose') {
+    return acctHead('Welcome to RZGS-PRO', 'Your gold bot and your account, in one app. Log in or create your account.', acctUi.fromApp ? 'to-app' : 'to-welcome') +
+      '<div class="ac-stack">' +
+      '<button type="button" class="btn ac-google" data-ac="google">' + GOOGLE_G + '<span>Continue with Google</span></button>' +
+      '<button type="button" class="btn primary" data-ac="go-signup">' + ic('mail', 18, 2) + '<span>Sign up with email</span></button>' +
+      '<button type="button" class="btn ghost" data-ac="go-signin"><span>Log in</span></button>' +
+      '<p class="ac-or"><span>or</span></p>' +
+      '<button type="button" class="btn ghost" data-ac="mt5">' + ic('key', 18, 2) + '<span>Log in with MT5 instead</span></button>' +
+      '<button type="button" class="btn plain" data-ac="demo">' + ic('play', 18, 2) + '<span>Try the demo</span></button>' +
+      '</div><p class="t-small center ac-legal">By continuing you agree to our <a href="terms" target="_blank" rel="noopener">Terms</a> and <a href="privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>';
+  }
+  if (v === 'signin') {
+    return acctHead('Log in', 'With the email and password of your RZGS-PRO account.', 'to-choose') +
+      '<form class="card pad form" id="acSignin" novalidate>' +
+      '<div class="field-l"><label class="t-label" for="acEmail">Email</label><input class="input" id="acEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com" value="' + esc(acctUi.email) + '"></div>' +
+      pwField('acPw', 'Password', 'current-password', '') +
+      '<button type="button" class="link ac-forgot" data-ac="go-forgot">Forgot password?</button>' +
+      '<div class="ts-slot" id="acTs" data-own></div>' + acMsg() +
+      '<button class="btn primary" type="submit"' + (acctUi.busy ? ' disabled' : '') + '>' + (acctUi.busy ? '<i class="spin" aria-hidden="true"></i><span>Logging in...</span>' : '<span>Log in</span>') + '</button></form>' +
+      '<p class="t-caption center">No account yet? <button type="button" class="link" data-ac="go-signup">Sign up</button></p>';
+  }
+  if (v === 'signup') {
+    return acctHead('Create your account', 'Free to make. Then start your free trial or choose a plan.', 'to-choose') +
+      '<form class="card pad form" id="acSignup" novalidate>' +
+      '<div class="field-l"><label class="t-label" for="acEmail">Email</label><input class="input" id="acEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com" value="' + esc(acctUi.email) + '"></div>' +
+      pwField('acPw', 'Create a password', 'new-password', '') +
+      '<ul class="ac-rules" id="acRules" data-own>' + pwRules('').map(([w]) => '<li>' + esc(w) + '</li>').join('') + '</ul>' +
+      '<label class="ac-agree"><input type="checkbox" id="acAgree"><span>I accept the <a href="terms" target="_blank" rel="noopener">Terms &amp; Conditions</a> and the <a href="privacy" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>' +
+      '<div class="ts-slot" id="acTs" data-own></div>' + acMsg() +
+      '<button class="btn primary" type="submit"' + (acctUi.busy ? ' disabled' : '') + '>' + (acctUi.busy ? '<i class="spin" aria-hidden="true"></i><span>Creating...</span>' : '<span>Create my account</span>') + '</button></form>' +
+      '<p class="t-caption center">Already have an account? <button type="button" class="link" data-ac="go-signin">Log in</button></p>';
+  }
+  if (v === 'forgot') {
+    return acctHead('Forgot your password?', 'We send a link to your email. It opens a page where you choose a new password.', 'go-signin') +
+      '<form class="card pad form" id="acForgot" novalidate>' +
+      '<div class="field-l"><label class="t-label" for="acEmail">Email</label><input class="input" id="acEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" value="' + esc(acctUi.email) + '"></div>' +
+      '<div class="ts-slot" id="acTs" data-own></div>' + acMsg() +
+      '<button class="btn primary" type="submit"' + (acctUi.busy ? ' disabled' : '') + '><span>' + (acctUi.busy ? 'Sending...' : 'Send me the link') + '</span></button></form>';
+  }
+  if (v === 'sent' || v === 'sent-reset') {
+    return acctHead('Check your email', v === 'sent' ? 'We sent a link to <b>' + esc(acctUi.email) + '</b>. Open it on this phone to confirm your account, then log in here.'
+      : 'If <b>' + esc(acctUi.email) + '</b> has an account, a link to choose a new password is on its way.', 'go-signin') +
+      '<div class="ac-mail">' + tile('mail', 'accent', 72) + '</div>' +
+      '<button type="button" class="btn primary" data-ac="go-signin"><span>I confirmed it, log in</span></button>' +
+      '<p class="t-caption center">No email after a few minutes? Look in spam, or <a href="https://t.me/sarannsadboi" target="_blank" rel="noopener">contact us</a>.</p>';
+  }
+  if (v === 'plans') return acctPlansView();
+  if (v === 'setup') return acctSetupView();
+  return '';
+}
+function drawAcct(playing) {
+  const box = $('acctContent');
+  box.innerHTML = acctView();
+  if (playing) rise(box);
+  lettersSync($('acct'), playing);
+  const pw = $('acPw');
+  if (pw && $('acRules')) pw.addEventListener('input', paintRules);
+}
+function paintRules() {
+  const pw = $('acPw'), list = $('acRules');
+  if (!pw || !list) return;
+  pwRules(pw.value).forEach(([, ok], i) => { if (list.children[i]) list.children[i].classList.toggle('is-ok', ok); });
+}
+function acctSay(text, ok) {
+  acctUi.msg = text ? { text, ok: !!ok } : null;
+  const m = $('acMsg');
+  if (m) { m.textContent = text || ''; m.classList.toggle('ok', !!ok); }
+}
+function acctBusy(on, words) {
+  acctUi.busy = on;
+  const b = $('acctContent').querySelector('form [type=submit]');
+  if (b) { b.disabled = on; b.innerHTML = on ? '<i class="spin" aria-hidden="true"></i><span>' + esc(words || 'Working...') + '</span>' : b.dataset.label || b.innerHTML; }
+}
+async function acctSignin(form) {
+  const email = $('acEmail').value.trim(), pw = $('acPw').value;
+  acctUi.email = email;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { acctSay('Type the email of your account.'); $('acEmail').focus(); return; }
+  if (!pw) { acctSay('Type your password.'); $('acPw').focus(); return; }
+  const button = form.querySelector('[type=submit]');
+  button.dataset.label = button.innerHTML;
+  acctSay(''); acctBusy(true, 'Logging in...');
+  try {
+    const db = await sb();
+    const captcha = await captchaToken($('acTs'));
+    const { error } = await db.auth.signInWithPassword({ email, password: pw, options: captcha ? { captchaToken: captcha } : {} });
+    acctBusy(false);
+    if (error) { acctSay(authWords(error)); return; }
+    acctStart();
+  } catch (e) { acctBusy(false); acctSay(authWords(e)); }
+}
+async function acctSignup(form) {
+  const email = $('acEmail').value.trim(), pw = $('acPw').value;
+  acctUi.email = email;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { acctSay('Type a real email address: your account and your bot are sent to it.'); $('acEmail').focus(); return; }
+  if (!pwRules(pw).every(([, ok]) => ok)) { acctSay('Your password needs everything in the list.'); $('acPw').focus(); paintRules(); return; }
+  if (!$('acAgree').checked) { acctSay('Please accept the Terms and the Privacy Policy.'); $('acAgree').focus(); return; }
+  const button = form.querySelector('[type=submit]');
+  button.dataset.label = button.innerHTML;
+  acctSay(''); acctBusy(true, 'Creating...');
+  try {
+    const db = await sb();
+    const captcha = await captchaToken($('acTs'));
+    const name = email.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()).slice(0, 40);
+    const { data, error } = await db.auth.signUp({ email, password: pw, options: {
+      emailRedirectTo: location.origin + location.pathname.replace(/\/[^/]*$/, '/') + 'app',
+      data: { full_name: name, accepted_terms: true, signed_up_in: 'app' },
+      ...(captcha ? { captchaToken: captcha } : {}),
+    } });
+    acctBusy(false);
+    const exists = !error && data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0;
+    if (exists || (error && (error.code === 'user_already_exists' || error.code === 'email_exists'))) { acctSay('This email already has an account. Log in instead.'); return; }
+    if (error) { acctSay(authWords(error)); return; }
+    if (data && data.session) { acctStart(); return; }   // no confirmation asked: in at once
+    showAcct('sent');
+  } catch (e) { acctBusy(false); acctSay(authWords(e)); }
+}
+async function acctForgot(form) {
+  const email = $('acEmail').value.trim();
+  acctUi.email = email;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { acctSay('Type the email of your account.'); return; }
+  const button = form.querySelector('[type=submit]');
+  button.dataset.label = button.innerHTML;
+  acctBusy(true, 'Sending...');
+  try {
+    const db = await sb();
+    const captcha = await captchaToken($('acTs'));
+    const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname.replace(/\/[^/]*$/, '/') + 'reset-password', ...(captcha ? { captchaToken: captcha } : {}) });
+    acctBusy(false);
+    if (error) { acctSay(authWords(error)); return; }
+    showAcct('sent-reset');
+  } catch (e) { acctBusy(false); acctSay(authWords(e)); }
+}
+function googleDemo() {
+  openSheet('google', () => ({ title: 'Google sign-in is coming soon', html:
+    '<div class="ac-mail">' + GOOGLE_G.replace('g-logo', 'g-logo g-logo--big') + '</div>' +
+    '<p class="sheet-text">Signing in with Google will be ready soon. For now, sign up or log in with your email: it takes a minute.</p>' +
+    '<div class="btns">' + btn('Close', { kind: 'ghost', act: 'sheet-cancel' }) + btn('Use my email', { act: 'ac-google-email' }) + '</div>' }), { focus: '[data-act="ac-google-email"]' });
+}
+
+/** signed in on the website: the bot links by itself if it can, otherwise the set-up guide or the plans */
+async function acctStart() {
+  showAcct('loading');
+  await acctLoad(true);
+  if (!acct.user) { showAcct('choose'); return; }
+  const lic = acct.checkout && acct.checkout.licence;
+  if (lic) {
+    const r = await linkLicence(lic);
+    if (r.ok) { enter(); toast('Welcome' + (acct.profile && acct.profile.full_name ? ', ' + String(acct.profile.full_name).split(/\s+/)[0] : '') + '. Your bot is linked.'); return; }
+    acctUi.linkWhy = r.why;
+    showAcct('setup');
+    return;
+  }
+  showAcct('plans');
+}
+function acctPlansView() {
+  const pr = prices(), name = acct.profile && acct.profile.full_name ? String(acct.profile.full_name).split(/\s+/)[0] : '';
+  const order = acct.checkout && acct.checkout.order;
+  const trialUsed = acct.checkout && acct.checkout.trial_used;
+  const card = (id, price, per, chipText, why) => {
+    const info = PLAN_INFO[id];
+    return '<article class="card ac-plan ac-plan--' + id + '">' +
+      '<p class="ac-plan-top">' + tile(info.icon, info.tone === 'vip' ? 'vip' : 'accent', 40) + '<span class="ac-plan-name">' + esc(info.name) + '</span>' + (chipText ? chip(chipText, id === 'vip' ? 'vip' : 'accent', { size: 'xs' }) : '') + '</p>' +
+      '<p class="ac-plan-price"><b>' + esc(price) + '</b><span>' + esc(per) + '</span></p><p class="t-caption">' + esc(info.lead) + '</p>' +
+      '<ul class="ac-plan-get">' + info.get.slice(0, 3).map((g) => '<li>' + ic('check', 16, 2) + '<span>' + esc(g) + '</span></li>').join('') + '</ul>' +
+      btn(why, { kind: id === 'elite' ? 'primary' : 'ghost', act: 'ac-store', arg: '?checkout=' + id, cls: 'wide' }) + '</article>';
+  };
+  return acctHead('Get your bot' + (name ? ', ' + name : ''), 'Your account is ready. Choose how to start: the bot file and its passwords come to this app right after.', null) +
+    (order ? '<div class="card pad ac-order"><p class="t-label">Your order #' + esc(order.id) + ' is waiting</p><p class="t-caption">' + esc(PLAN_INFO[order.plan] ? PLAN_INFO[order.plan].name : order.plan) + ' · ' + esc(order.stage === 'pay' ? 'payment' : order.stage === 'review' ? 'being checked by our team' : 'next step') + '</p>' + btn('Continue my order', { act: 'ac-store', arg: '?resume=1', cls: 'wide' }) + '</div>' : '') +
+    '<div class="ac-plans">' +
+    (trialUsed ? '' : card('trial', '$0', ' / 7 days', 'No payment', 'Start my free trial')) +
+    card('elite', '$' + pr.elite.month, ' / month', 'Most popular', 'Get Elite') +
+    card('vip', '$' + pr.vip.month, ' / month', 'Any broker', 'Go VIP') +
+    '</div>' +
+    btn('Compare all plans', { kind: 'plain', act: 'ac-store', arg: '#plans', cls: 'wide' }) +
+    '<div class="ac-row">' + btn('Try the demo', { kind: 'ghost', act: 'ac-demo', icon: 'play' }) + btn('Log out', { kind: 'ghost', act: 'ac-logout', icon: 'logout' }) + '</div>';
+}
+function guideSteps(lic, compact) {
+  const acc = lic && lic.mt5 ? '#' + lic.mt5 : 'your MT5 account';
+  const steps = [
+    ['download', 'Download your bot file', 'One file for your plan. Keep it on the computer or VPS where MT5 runs.', lic ? btn('Download the bot file', { kind: 'secondary', act: 'ac-file', icon: 'download', cls: 'wide' }) : ''],
+    ['fileText', 'Put it in MT5', 'In MT5: File, Open Data Folder, MQL5, Experts. Put the file there, then restart MT5.', ''],
+    ['globe', 'Allow the app link', 'Tools, Options, Expert Advisors: tick "Allow WebRequest for listed URL" and add this address:',
+      '<p class="ac-url"><code>' + BOT_SERVER + '</code>' + btn('Copy', { kind: 'ghost', size: 'sm', act: 'ac-copy', arg: BOT_SERVER }) + '</p>'],
+    ['candles', 'Open a gold chart', 'Open an XAUUSD chart on ' + esc(acc) + ' and drag the bot onto it.', ''],
+    ['key', 'Type your two passwords', 'In the bot\'s Inputs: your Bot Password and your App Password' + (compact ? '.' : ' (below).'), ''],
+    ['play', 'Turn on Algo Trading', 'The button at the top of MT5. The bot starts and reports to this app.', ''],
+  ];
+  return '<ol class="ac-steps">' + steps.map(([i, t, x, extra], k) => '<li class="card ac-step"><span class="ac-step-n">' + (k + 1) + '</span>' +
+    '<div class="ac-step-main"><p class="ac-step-t">' + ic(i, 18, 2) + '<span>' + esc(t) + '</span></p><p class="t-caption">' + esc(x) + '</p>' + extra + '</div></li>').join('') + '</ol>';
+}
+const shownKeys = {};
+function secretRow(label, value, key) {
+  const on = !!shownKeys[key];
+  return '<div class="ac-key"><span class="ac-key-l">' + esc(label) + '</span><code class="ac-key-v' + (on ? ' is-shown' : '') + '">' + esc(on ? value : '•'.repeat(12)) + '</code>' +
+    '<button type="button" class="ac-key-b" data-act="ac-eye" data-arg="' + esc(key) + '" aria-label="' + (on ? 'Hide' : 'Show') + ' ' + esc(label) + '" aria-pressed="' + on + '">' + ic(on ? 'eyeOff' : 'eye', 18, 1.8) + '</button>' +
+    '<button type="button" class="ac-key-b ac-key-copy" data-act="ac-copy" data-arg="' + esc(value) + '">Copy</button></div>';
+}
+function acctSetupView() {
+  const lic = acct.checkout && acct.checkout.licence;
+  const why = acctUi.linkWhy;
+  const note = why === 'password' ? 'The App Password in your bot is not the one on your account. Link with the one you typed in MT5.'
+    : why === 'locked' ? 'Too many wrong App Passwords: this account waits 10 minutes before it can link again.'
+      : 'Your bot has not reported yet. Follow these steps on the computer or VPS where MT5 runs, then link.';
+  return acctHead('Set up your bot', esc(note), null) +
+    (lic ? '<div class="card pad ac-keys" data-key="keys">' + chip(PLAN_INFO[lic.plan] ? PLAN_INFO[lic.plan].name + ' plan' : 'Your plan', lic.plan === 'vip' ? 'vip' : 'accent', { size: 'xs' }) +
+      secretRow('Bot Password', lic.bot_password, 'setup-bot') + secretRow('App Password', lic.app_password, 'setup-app') +
+      '<p class="t-small">Works only on MT5 account ' + esc(lic.mt5) + ', until ' + esc(dateText(Date.parse(lic.expires_at))) + '.</p></div>' : '') +
+    guideSteps(lic, false) +
+    acMsg() +
+    btn(acctUi.busy ? 'Linking...' : 'My bot is running: link the app', { act: 'ac-link', cls: 'wide', busy: acctUi.busy }) +
+    '<div class="ac-row">' + btn('Use MT5 login', { kind: 'ghost', act: 'ac-mt5', icon: 'key' }) + btn('Try the demo', { kind: 'ghost', act: 'ac-demo', icon: 'play' }) + '</div>' +
+    btn('Log out of my account', { kind: 'plain', act: 'ac-logout', cls: 'wide' });
+}
+async function acctLinkNow() {
+  const lic = acct.checkout && acct.checkout.licence;
+  if (!lic) return;
+  acctUi.busy = true; drawAcct(false);
+  for (const a of (lic.accounts || [lic])) store.set(refusedKey(a.mt5, a.app_password), null);   // try again on request
+  const r = await linkLicence(lic);
+  acctUi.busy = false;
+  if (r.ok) { enter(); toast('Your bot is linked.'); return; }
+  acctUi.linkWhy = r.why;
+  acctUi.msg = { text: r.why === 'password' ? 'The App Password did not match. Use "Use MT5 login" with the one in your bot.' : r.why === 'net' ? 'No connection to the server. Check your internet.' : 'Your bot has not reported yet. Check the steps above, then try again.', ok: false };
+  drawAcct(false);
+}
+async function acctLogout() {
+  try { const db = await sb(); await db.auth.signOut(); } catch (e) {}
+  acct.user = null; acct.profile = null; acct.checkout = null; site.licence = null;
+  store.set('rzgs_profile', null);
+  if (!$('main').hidden || app.token) { toast('Logged out of your RZGS-PRO account. The bot stays linked.'); renderAll(); return; }
+  showAcct('choose');
+}
+
+// the account screen's taps and forms
+$('acct').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-ac]');
+  if (!b) return;
+  const a = b.getAttribute('data-ac');
+  if (a === 'to-welcome') { $('acct').hidden = true; showIntro(); }
+  else if (a === 'to-app') backToAppFromAcct();
+  else if (a === 'to-choose') showAcct('choose');
+  else if (a === 'go-signin') showAcct('signin');
+  else if (a === 'go-signup') showAcct('signup');
+  else if (a === 'go-forgot') { acctUi.email = ($('acEmail') || {}).value || acctUi.email; showAcct('forgot'); }
+  else if (a === 'google') googleDemo();
+  else if (a === 'mt5') { $('acct').hidden = true; showLogin(''); }
+  else if (a === 'demo') { $('acct').hidden = true; startDemo(); }
+  else if (a === 'pw-eye') {
+    acctUi.pwShow = !acctUi.pwShow;
+    const pw = $('acPw');
+    if (pw) pw.type = acctUi.pwShow ? 'text' : 'password';
+    b.setAttribute('aria-pressed', String(acctUi.pwShow));
+    b.innerHTML = ic(acctUi.pwShow ? 'eyeOff' : 'eye', 20, 1.8);
+  }
+});
+$('acct').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const id = e.target.id;
+  if (id === 'acSignin') acctSignin(e.target);
+  else if (id === 'acSignup') acctSignup(e.target);
+  else if (id === 'acForgot') acctForgot(e.target);
+});
+$('acct').addEventListener('input', (e) => { if (e.target.classList.contains('input') && acctUi.msg) acctSay(''); });
+
+/* ---------------------------------------------------------------- the plans and the checkout: the website's own, in the app */
+// app-store.html shows the website's plans pop-up and checkout box full screen over the app; when it closes, the app
+// asks for the account again (a new plan, a bot ready to download). The same steps, prices and payments as the website.
+function openStore(q) {
+  let el = $('store');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'store';
+    el.className = 'store';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-label', 'Plans and checkout');
+    el.innerHTML = '<iframe title="Plans and checkout"></iframe><button type="button" class="store-x" aria-label="Close the plans">' + ic('x', 22, 2) + '</button>';
+    document.body.append(el);
+    el.querySelector('.store-x').addEventListener('click', closeStore);
+  }
+  el.querySelector('iframe').src = 'app-store' + (q || '#plans');
+  el.classList.remove('is-shown');
+  el.hidden = false;
+  document.body.classList.add('in-store');
+}
+async function closeStore() {
+  const el = $('store');
+  if (!el || el.hidden) return;
+  el.hidden = true;
+  el.querySelector('iframe').src = 'about:blank';
+  document.body.classList.remove('in-store');
+  await acctLoad(true);
+  if (!$('acct').hidden && !app.token) acctStart();
+}
+addEventListener('message', (e) => {
+  if (e.origin !== location.origin || !e.data || e.data.type !== 'rzgs-store') return;
+  // the plans or the checkout box is up: it has its own close button, so the app's one goes
+  if (e.data.shown && $('store')) $('store').classList.add('is-shown');
+  if (e.data.done) closeStore();
+  else if (e.data.changed) acctLoad(true);
+});
+
+/* ---------------------------------------------------------------- Settings: the account's pages */
+function acctCard() {
+  const p = acct.profile || readProfile() || {}, u = acct.user;
+  const name = String(p.full_name || p.username || (u && u.email) || 'Your account').trim();
+  const pic = /^https:\/\/zaziizzsbytkdlatoutv\.supabase\.co\/storage\/v1\/object\/public\/avatars\//.test(String(p.avatar_url || '')) ? p.avatar_url : '';
+  const l = acct.checkout && acct.checkout.licence;
+  const plan = l ? (PLAN_INFO[l.plan] ? PLAN_INFO[l.plan].name : l.plan) : null;
+  return '<button type="button" class="card profile acct-card" data-key="acct-card" data-act="page" data-arg="me" aria-label="Your profile">' +
+    '<span class="avatar">' + (pic ? '<img src="' + esc(pic) + '" alt="" width="68" height="68">' : '<span class="acct-initial">' + esc(name.charAt(0).toUpperCase()) + '</span>') + '</span>' +
+    '<span class="profile-main"><span class="profile-name">' + esc(name) + '</span><span class="t-caption">' + esc(p.email || (u && u.email) || '') + '</span>' +
+    '<span style="margin-top:4px">' + chip(plan ? plan + ' plan' : 'No plan yet', l && l.plan === 'vip' ? 'vip' : plan ? 'accent' : 'neutral') + '</span></span>' + ic('chevRight', 22, 2, 'row-chev') + '</button>';
+}
+function acctGroup() {
+  if (app.demo) return '';
+  if (!acctIn()) {
+    return group([row({ icon: 'user', label: 'Log in to your RZGS-PRO account', sub: 'Your profile, plan, payments and bot files, here in the app', act: 'ac-open' })], 'Account', 'g-acct');
+  }
+  const l = acct.checkout && acct.checkout.licence;
+  return acctCard() + group([
+    row({ icon: 'user', label: 'Profile', sub: 'Name, username, phone, Telegram', act: 'page', arg: 'me' }),
+    row({ icon: 'crown', label: 'Subscription', value: l ? (PLAN_INFO[l.plan] ? PLAN_INFO[l.plan].name : l.plan) : 'No plan', act: 'page', arg: 'plan' }),
+    row({ icon: 'key', label: 'My bot', sub: 'Bot Password, App Password, bot file' + (l && l.plan === 'vip' ? ', your MT5 accounts' : ''), act: 'page', arg: 'mybot' }),
+    row({ icon: 'mail', label: 'Email', value: (acct.user && acct.user.email) || '', act: 'page', arg: 'email' }),
+    row({ icon: 'lock', label: 'Account password', sub: 'For the website and this app', act: 'page', arg: 'sitepw' }),
+    row({ icon: 'notebook', label: 'Set-up guide', sub: 'From the bot file to a running bot', act: 'page', arg: 'guide' }),
+  ], 'Account', 'g-acct');
+}
+function pgMe() {
+  const p = acct.profile || {};
+  const f = (id, label, value, o) => '<div class="field-l"><label class="t-label" for="' + id + '">' + label + '</label><input class="input" id="' + id + '" value="' + esc(value || '') + '"' +
+    (o && o.mode ? ' inputmode="' + o.mode + '"' : '') + (o && o.auto ? ' autocomplete="' + o.auto + '"' : '') + (o && o.hint ? ' placeholder="' + esc(o.hint) + '"' : '') + ' maxlength="60"></div>';
+  return { title: 'Profile', body: '<div class="card pad form" data-key="me">' +
+    f('meName', 'Full name', p.full_name, { auto: 'name' }) + f('meUser', 'Username', p.username, { auto: 'username', hint: 'e.g. goldtrader' }) +
+    f('mePhone', 'Phone', p.phone, { mode: 'tel', auto: 'tel' }) + f('meTg', 'Telegram username', p.telegram_username, { hint: '@yourname' }) +
+    f('meCountry', 'Country', p.country, { auto: 'country-name' }) +
+    '<p class="err' + (ui.meMsg && ui.meMsg.ok ? ' ok' : '') + '" role="alert">' + esc(ui.meMsg ? ui.meMsg.text : '') + '</p>' +
+    btn(ui.meBusy ? 'Saving...' : 'Save my profile', { act: 'me-save', cls: 'wide', busy: ui.meBusy }) + '</div>' +
+    '<p class="t-caption center" style="padding:0 8px">Your photo and your links are changed on the website for now.</p>' };
+}
+async function saveMe() {
+  const v = (id) => ($(id) ? $(id).value.trim() : '');
+  const fields = { full_name: v('meName'), username: v('meUser').replace(/^@/, ''), phone: v('mePhone'), telegram_username: v('meTg').replace(/^@/, ''), country: v('meCountry') };
+  if (!fields.full_name) { ui.meMsg = { text: 'Type your name.', ok: false }; renderPage(false); return; }
+  ui.meBusy = true; ui.meMsg = null; renderPage(false);
+  try {
+    const db = await sb();
+    const { error } = await db.auth.updateUser({ data: fields });
+    ui.meBusy = false;
+    if (error) { ui.meMsg = { text: authWords(error), ok: false }; renderPage(false); return; }
+    acct.profile = Object.assign({}, acct.profile || {}, fields);
+    store.set('rzgs_profile', JSON.stringify(Object.assign({}, readProfile() || {}, fields)));
+    ui.meMsg = { text: 'Profile saved.', ok: true };
+    renderPage(false);
+    acctLoad(true);
+  } catch (e) { ui.meBusy = false; ui.meMsg = { text: authWords(e), ok: false }; renderPage(false); }
+}
+function pgEmail() {
+  const now = (acct.user && acct.user.email) || '';
+  return { title: 'Email', body: '<div class="card pad form" data-key="email">' +
+    '<div class="field-l"><span class="t-label">Your email now</span><p class="fact"><b>' + esc(now) + '</b></p></div>' +
+    '<div class="field-l"><label class="t-label" for="emNew">New email</label><input class="input" id="emNew" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false"></div>' +
+    '<div class="field-l"><label class="t-label" for="emPw">Your account password</label><input class="input" id="emPw" type="password" autocomplete="current-password"></div>' +
+    '<div class="ts-slot" id="emTs" data-own></div>' +
+    '<p class="err' + (ui.emMsg && ui.emMsg.ok ? ' ok' : '') + '" role="alert">' + esc(ui.emMsg ? ui.emMsg.text : '') + '</p>' +
+    btn(ui.emBusy ? 'Saving...' : 'Change my email', { act: 'em-save', cls: 'wide', busy: ui.emBusy }) + '</div>' +
+    '<p class="t-caption center" style="padding:0 8px">We send a link to the new email. Your email changes once it is opened.</p>' };
+}
+async function saveEmail() {
+  const next = ($('emNew') ? $('emNew').value.trim() : '').toLowerCase(), pw = $('emPw') ? $('emPw').value : '';
+  const now = ((acct.user && acct.user.email) || '').toLowerCase();
+  const e = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(next) ? 'Type the new email.' : next === now ? 'This is already your email.' : !pw ? 'Type your account password.' : null;
+  if (e) { ui.emMsg = { text: e, ok: false }; renderPage(false); return; }
+  ui.emBusy = true; ui.emMsg = null; renderPage(false);
+  try {
+    const db = await sb();
+    const captcha = await captchaToken($('emTs'));
+    const check = await db.auth.signInWithPassword({ email: now, password: pw, options: captcha ? { captchaToken: captcha } : {} });
+    if (check.error) { ui.emBusy = false; ui.emMsg = { text: check.error.code === 'invalid_credentials' ? 'Wrong password.' : authWords(check.error), ok: false }; renderPage(false); return; }
+    const { error } = await db.auth.updateUser({ email: next }, { emailRedirectTo: location.origin + location.pathname.replace(/\/[^/]*$/, '/') + 'app' });
+    ui.emBusy = false;
+    if (error) { ui.emMsg = { text: error.code === 'email_exists' ? 'This email is used by another account.' : authWords(error), ok: false }; renderPage(false); return; }
+    ui.emMsg = { text: 'Done. Open the link we sent to ' + next + ' to finish.', ok: true };
+    if ($('emPw')) $('emPw').value = '';
+    renderPage(false);
+  } catch (x) { ui.emBusy = false; ui.emMsg = { text: authWords(x), ok: false }; renderPage(false); }
+}
+function pgSitePw() {
+  const f = (id, label, auto) => '<div class="field-l"><label class="t-label" for="' + id + '">' + label + '</label><input class="input" id="' + id + '" type="password" autocomplete="' + auto + '"></div>';
+  return { title: 'Account password', body: '<div class="card pad form" data-key="sitepw">' + f('spOld', 'Current password', 'current-password') + f('spNew', 'New password', 'new-password') + f('spNew2', 'New password again', 'new-password') +
+    '<ul class="ac-rules" data-own>' + pwRules('').map(([w]) => '<li>' + esc(w) + '</li>').join('') + '</ul>' +
+    '<div class="ts-slot" id="spTs" data-own></div>' +
+    '<p class="err' + (ui.spMsg && ui.spMsg.ok ? ' ok' : '') + '" role="alert">' + esc(ui.spMsg ? ui.spMsg.text : '') + '</p>' +
+    btn(ui.spBusy ? 'Saving...' : 'Change my password', { act: 'sp-save', cls: 'wide', busy: ui.spBusy }) + '</div>' +
+    '<p class="t-caption center" style="padding:0 8px">This is the password of your RZGS-PRO account (website and app). The bot\'s App Password is changed in Change app password.</p>' };
+}
+async function saveSitePw() {
+  const old = $('spOld') ? $('spOld').value : '', p = $('spNew') ? $('spNew').value : '', p2 = $('spNew2') ? $('spNew2').value : '';
+  const e = !old ? 'Type your current password.' : !pwRules(p).every(([, ok]) => ok) ? 'The new password needs: ' + pwRules(p).filter(([, ok]) => !ok).map(([w]) => w.toLowerCase()).join(', ') + '.'
+    : p === old ? 'The new password must be different.' : p2 !== p ? 'The two new passwords are not the same.' : null;
+  if (e) { ui.spMsg = { text: e, ok: false }; renderPage(false); return; }
+  ui.spBusy = true; ui.spMsg = null; renderPage(false);
+  try {
+    const db = await sb();
+    const email = (acct.user && acct.user.email) || '';
+    const captcha = await captchaToken($('spTs'));
+    const check = await db.auth.signInWithPassword({ email, password: old, options: captcha ? { captchaToken: captcha } : {} });
+    if (check.error) { ui.spBusy = false; ui.spMsg = { text: check.error.code === 'invalid_credentials' ? 'Your current password is not right.' : authWords(check.error), ok: false }; renderPage(false); return; }
+    const { error } = await db.auth.updateUser({ password: p });
+    ui.spBusy = false;
+    ui.spMsg = error ? { text: authWords(error), ok: false } : { text: 'Password changed.', ok: true };
+    if (!error) for (const id of ['spOld', 'spNew', 'spNew2']) if ($(id)) $(id).value = '';
+    renderPage(false);
+  } catch (x) { ui.spBusy = false; ui.spMsg = { text: authWords(x), ok: false }; renderPage(false); }
+}
+function pgPlan() {
+  const l = acct.checkout && acct.checkout.licence, order = acct.checkout && acct.checkout.order;
+  const out = [];
+  if (order) {
+    out.push('<div class="card pad" data-key="order"><p class="t-label">Order #' + esc(order.id) + ' · ' + esc(PLAN_INFO[order.plan] ? PLAN_INFO[order.plan].name : order.plan) + '</p>' +
+      '<p class="t-caption">' + esc(order.stage === 'pay' ? 'Waiting for your payment.' : order.stage === 'review' ? 'Our team is checking it. You get a message soon.' : 'One more step to go.') + '</p>' +
+      '<div class="mt12">' + btn('Continue my order', { act: 'ac-store', arg: '?resume=1', cls: 'wide' }) + '</div></div>');
+  }
+  if (l) {
+    const info = PLAN_INFO[l.plan] || PLAN_INFO.elite, ends = Date.parse(l.expires_at), starts = Date.parse(l.starts_at);
+    const left = Math.max(0, Math.ceil((ends - Date.now()) / DAY_MS)), total = Math.max(1, Math.round((ends - starts) / DAY_MS));
+    out.push('<div class="card pad ac-sub ac-sub--' + esc(l.plan) + '" data-key="sub"><p class="ac-plan-top">' + tile(info.icon, l.plan === 'vip' ? 'vip' : 'accent', 44) +
+      '<span class="ac-plan-name">' + esc(info.name) + ' plan</span>' + chip(left + (left === 1 ? ' day' : ' days') + ' left', left <= 3 ? 'warn' : 'good', { size: 'xs' }) + '</p>' +
+      '<div class="track mt12"><i class="fill" style="--f:' + Math.min(1, left / total).toFixed(3) + ';background:var(--accent)"></i></div>' +
+      '<p class="t-caption mt10">Runs until ' + esc(dateText(ends)) + ' on MT5 account ' + esc(l.mt5) + (Array.isArray(l.accounts) && l.accounts.length > 1 ? ' and ' + (l.accounts.length - 1) + ' more' : '') + '.</p>' +
+      '<ul class="ac-plan-get">' + info.get.map((g) => '<li>' + ic('check', 16, 2) + '<span>' + esc(g) + '</span></li>').join('') + '</ul></div>');
+    out.push(group([
+      row({ icon: 'crown', label: l.plan === 'vip' ? 'See the plans' : 'Upgrade my plan', sub: l.plan === 'vip' ? 'Renew or switch to a year' : 'VIP: any broker, VIP mode, up to 5 accounts', act: 'ac-store', arg: l.plan === 'vip' ? '#plans' : '#vip' }),
+      row({ icon: 'xCircle', label: 'Cancel my plan', sub: 'Asks you twice first', act: 'ac-store', arg: '?cancel=1', danger: true }),
+    ], 'Your plan', 'g-plan'));
+  } else if (!order) {
+    out.push(empty('crown', 'No plan yet', 'Start with 7 free days, or choose Elite or VIP.'));
+    out.push(btn('See the plans', { act: 'ac-store', arg: '#plans', cls: 'wide' }));
+  }
+  out.push('<p class="t-caption center" style="padding:0 8px">Plans are paid by KHQR. The plans and the payment open here, as on the website.</p>');
+  return { title: 'Subscription', body: out.join('') };
+}
+function pgMyBot() {
+  const l = acct.checkout && acct.checkout.licence;
+  if (!l) return { title: 'My bot', body: empty('bot', 'No bot yet', 'Your bot file and passwords come here once you have a plan.') + btn('See the plans', { act: 'ac-store', arg: '#plans', cls: 'wide' }) };
+  const list = Array.isArray(l.accounts) && l.accounts.length ? l.accounts : [{ mt5: l.mt5, bot_password: l.bot_password, main: true }];
+  const vip = l.plan === 'vip', max = l.max_accounts || 5;
+  const out = ['<div class="card pad ac-keys" data-key="keys">' + secretRow('App Password', l.app_password, 'app') +
+    '<p class="t-small">The same App Password on every account. It is also how you log in to a bot in this app.</p></div>'];
+  out.push('<section class="grp" data-key="accts"><h2 class="grp-title">' + (vip ? 'Your MT5 accounts · ' + list.length + ' of ' + max : 'Your MT5 account') + '</h2>' +
+    list.map((a, i) => '<div class="card pad ac-acct"><p class="ac-acct-top"><b>#' + esc(a.mt5) + '</b>' + (a.main && vip ? chip('First', 'vip', { size: 'xs' }) : '') +
+      (a.online != null ? '<span class="ac-acct-state' + (a.online ? ' is-on' : '') + '">' + (a.online ? 'Reporting now' : 'Not reporting') + '</span>' : '') + '</p>' +
+      secretRow('Bot Password', a.bot_password, 'bot' + i) + '</div>').join('') + '</section>');
+  if (vip && list.length < max) {
+    out.push('<div class="card pad form" data-key="vipadd"><p class="t-label">Add an MT5 account · ' + (max - list.length) + ' left</p>' +
+      '<div class="field-l"><label class="t-label" for="vaNo">MT5 login number</label><input class="input" id="vaNo" inputmode="numeric" autocomplete="off" maxlength="14"></div>' +
+      '<div class="field-l"><label class="t-label" for="vaNo2">Type it again</label><input class="input" id="vaNo2" inputmode="numeric" autocomplete="off" maxlength="14"></div>' +
+      '<p class="err' + (ui.vaMsg && ui.vaMsg.ok ? ' ok' : '') + '" role="alert">' + esc(ui.vaMsg ? ui.vaMsg.text : '') + '</p>' +
+      btn(ui.vaBusy ? 'Adding...' : 'Add this account', { kind: 'secondary', act: 'va-add', cls: 'wide', busy: ui.vaBusy }) +
+      '<p class="t-small">Any broker. It stays on your plan once added; to change one, contact us.</p></div>');
+  }
+  out.push(btn('Download the bot file', { act: 'ac-file', icon: 'download', cls: 'wide' }));
+  out.push(row({ icon: 'notebook', label: 'Set-up guide', sub: 'Put it in MT5, step by step', act: 'page', arg: 'guide' }).replace('class="row', 'class="card row'));
+  return { title: 'My bot', body: out.join('') };
+}
+const VA_WORDS = { mt5_bad: 'That is not an MT5 number: 5 to 12 digits.', mt5_mismatch: 'The two numbers are not the same.', mt5_already: 'This MT5 account is already on your plan.',
+  mt5_taken: 'This MT5 account is used on another RZGS-PRO account. If it is yours, contact us.', vip_full: 'All 5 accounts are in use.', not_vip: 'More MT5 accounts come with VIP.',
+  net: 'No connection to the server. Check your internet.', signed_out: 'Please log in to your account again.' };
+async function vipAdd() {
+  const a = ($('vaNo') ? $('vaNo').value : '').replace(/\s+/g, ''), b = ($('vaNo2') ? $('vaNo2').value : '').replace(/\s+/g, '');
+  if (!/^[1-9]\d{4,11}$/.test(a)) { ui.vaMsg = { text: VA_WORDS.mt5_bad, ok: false }; renderPage(false); return; }
+  if (a !== b) { ui.vaMsg = { text: VA_WORDS.mt5_mismatch, ok: false }; renderPage(false); return; }
+  ui.vaBusy = true; ui.vaMsg = null; renderPage(false);
+  const r = await checkoutCall({ action: 'vip_add', mt5: a, confirm: b });
+  ui.vaBusy = false;
+  if (!r.ok) { ui.vaMsg = { text: VA_WORDS[r.code] || 'Something went wrong. Please try again.', ok: false }; renderPage(false); return; }
+  if (acct.checkout && r.licence) acct.checkout.licence = r.licence;
+  for (const id of ['vaNo', 'vaNo2']) if ($(id)) $(id).value = '';
+  ui.vaMsg = { text: 'Added #' + a + '. Its Bot Password is above.', ok: true };
+  renderPage(false);
+  acctLoad(true);
+}
+function pgGuide() {
+  const l = acct.checkout && acct.checkout.licence;
+  return { title: 'Set-up guide', body: '<p class="t-callout" data-key="lead" style="padding:0 4px">From your bot file to a running bot, in six steps. Do them on the computer or VPS where MT5 runs.</p>' +
+    guideSteps(l, true) + (l ? row({ icon: 'key', label: 'Your passwords', sub: 'Bot Password and App Password', act: 'page', arg: 'mybot' }).replace('class="row', 'class="card row') : '') +
+    '<div class="card pad" data-key="tour"><p class="t-label">New to the app?</p><p class="t-caption">A short tour of the five tabs.</p><div class="mt12">' + btn('Show me the app', { kind: 'ghost', act: 'tour', icon: 'play', cls: 'wide' }) + '</div></div>' };
+}
+
+/* ---------------------------------------------------------------- the first tour of the app */
+const TOUR = [
+  { sel: '#tab-home .avatar-btn', title: 'Your accounts', text: 'Tap here to switch between your MT5 accounts or add one.' },
+  { sel: '#navIn [data-arg="home"]', title: 'Home', text: 'Your balance, the bot and the gold session now.' },
+  { sel: '#navIn [data-arg="chart"]', title: 'Chart', text: 'Live gold with the bot\'s trades and levels.' },
+  { sel: '#navIn [data-arg="trade"]', title: 'Trade', text: 'Equity and every open trade. Close one, a side or all.' },
+  { sel: '#navIn [data-arg="history"]', title: 'History', text: 'Closed trades by day, and your P/L report.' },
+  { sel: '#navIn [data-arg="settings"]', title: 'Settings', text: 'The bot\'s strategy and shields, your profile, plan and passwords.' },
+];
+let tourAt = -1;
+function startTour() {
+  if (!$('main') || $('main').hidden) return;
+  if (page) closePage();
+  if (tab !== 'home') showTab('home');
+  tourAt = 0;
+  let el = $('tour');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'tour';
+    el.className = 'tour';
+    el.innerHTML = '<div class="tour-hole"></div><div class="tour-card" role="dialog" aria-modal="true" aria-labelledby="tourT"><p class="tour-n"></p><h2 class="tour-t" id="tourT"></h2><p class="tour-x"></p>' +
+      '<div class="btns"><button type="button" class="btn ghost" data-tour="skip"><span>Skip</span></button><button type="button" class="btn primary" data-tour="next"><span>Next</span></button></div></div>';
+    document.body.append(el);
+    el.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-tour]');
+      if (!b) return;
+      if (b.dataset.tour === 'skip') endTour(); else { tourAt++; if (tourAt >= TOUR.length) endTour(); else placeTour(); }
+    });
+    addEventListener('resize', () => { if (tourAt >= 0) placeTour(); });
+  }
+  el.hidden = false;
+  placeTour();
+}
+function placeTour() {
+  const el = $('tour'), step = TOUR[tourAt], target = document.querySelector(step.sel);
+  if (!target) { tourAt++; if (tourAt >= TOUR.length) endTour(); else placeTour(); return; }
+  const r = target.getBoundingClientRect(), pad = 6, hole = el.querySelector('.tour-hole'), card = el.querySelector('.tour-card');
+  Object.assign(hole.style, { left: (r.left - pad) + 'px', top: (r.top - pad) + 'px', width: (r.width + pad * 2) + 'px', height: (r.height + pad * 2) + 'px' });
+  el.querySelector('.tour-n').textContent = (tourAt + 1) + ' of ' + TOUR.length;
+  el.querySelector('.tour-t').textContent = step.title;
+  el.querySelector('.tour-x').textContent = step.text;
+  el.querySelector('[data-tour="next"] span').textContent = tourAt === TOUR.length - 1 ? 'Done' : 'Next';
+  const below = r.top < innerHeight / 2;
+  card.style.top = below ? Math.min(innerHeight - 200, r.bottom + 16) + 'px' : '';
+  card.style.bottom = below ? '' : (innerHeight - r.top + 16) + 'px';
+  card.querySelector('[data-tour="next"]').focus({ preventScroll: true });
+}
+function endTour() {
+  tourAt = -1;
+  store.set('rz_tour_done', '1');
+  if ($('tour')) $('tour').hidden = true;
+}
+
+$('welNext').addEventListener('click', () => (welAt >= WELCOME.length - 1 ? welcomeDone() : welcomeGo(welAt + 1)));
+$('welSkip').addEventListener('click', welcomeDone);
+$('welDots').addEventListener('click', (e) => { const d = e.target.closest('[data-wel]'); if (d) welcomeGo(Number(d.dataset.wel)); });
+$('lnOther').addEventListener('click', () => { $('login').hidden = true; adding = false; showAcct('choose'); });
+
 /* ================================================================ start */
 buildFrame();
 $('lnSite').setAttribute('href', siteBack);
@@ -2771,5 +4424,13 @@ $('lnSiteIcon').innerHTML = ic(siteIn ? 'dashboard' : 'home', 16, 2);
 $('pageBack').innerHTML = ic('arrowLeft', 26, 2);
 applyTheme(false);
 if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
-if (app.token) enter(); else showLogin('');
+// Where the app opens (the owner, 15 Dec 2026): a bot already linked on this phone goes straight in; someone logged in
+// on the website (or arriving from its email link) gets their bot linked by itself; someone who used the app before
+// gets its log in; anyone new gets the logo, the welcome and then logging in or signing up.
+const fromEmailLink = /access_token=|type=(signup|recovery|magiclink|email_change)/.test(location.hash);
+if (app.token) enter();
+else if (store.get(AUTH_KEY) || fromEmailLink) acctStart();
+else if (store.get('rz_accounts') || store.get('rz_account')) showLogin('');
+else if (!store.get('rz_intro_seen')) showIntro();
+else showAcct('choose');
 })();

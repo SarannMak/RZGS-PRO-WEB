@@ -19,6 +19,27 @@
     spring: (k) => (k <= 0 ? 0 : k >= 1 ? 1 : 1 - Math.cos(k * Math.PI * 2.6) * Math.exp(-k * 6.2)),
   };
 
+  /* ---------------------------------------------------------------- the night's end (14 Dec 2026, the owner: "mix this bg too,
+     below the broker"). The sky's stars and light stay on the screen while the night passes, so the night's end cut
+     them on a straight line. While that end is on the screen the sky is told where it is (--night-end), and neon.css
+     fades the stars and the light out just before it; the page's grid comes through the night's last part. */
+  const night = document.querySelector('.night');
+  const sky = night && night.querySelector(':scope > .fd-sky');
+  if (sky) {
+    let put = '';
+    const place = () => {
+      const end = night.getBoundingClientRect().bottom;
+      const v = end < innerHeight * 1.6 ? `${Math.round(end - sky.getBoundingClientRect().top)}px` : '';
+      if (v === put) return;
+      put = v;
+      if (v) sky.style.setProperty('--night-end', v);
+      else sky.style.removeProperty('--night-end');
+    };
+    addEventListener('scroll', place, { passive: true });
+    addEventListener('resize', place);
+    place();
+  }
+
   /* ---------------------------------------------------------------- 1. the six parts, told one by one while scrolling */
   const fd = document.querySelector('.fd');
   if (fd && !reduced.matches) {
@@ -31,12 +52,18 @@
     const fdStage = fd.querySelector('.fd-stage');
     fd.classList.add('is-pinned');
     let target = 0, cur = 0, raf = 0, narrow = false, shift = 0;
+    // the scroll that turns the parts: the track less the room the last part keeps at the end (14 Dec 2026, the owner:
+    // "I just want some space in the last card, to not finish when I scroll till it"; neon.css: --fd-end, in vh)
+    const run = () => {
+      const end = (parseFloat(getComputedStyle(fd).getPropertyValue('--fd-end')) || 0) * innerHeight / 100;
+      return Math.max(1, track.offsetHeight - innerHeight - end);
+    };
     // every part holds still for a moment: of each step of scrolling, the first and the last fifth do not move it
     const hold = (raw) => { const i = Math.floor(raw), k = clamp((raw - i - 0.2) / 0.6); return Math.min(N - 1, i + k * k * (3 - 2 * k)); };
     function measure() {
       narrow = innerWidth < 1100;
       shift = parts[0].board.offsetWidth + 80 + parts[0].text.offsetWidth;   // from beside the board to the other side of it
-      const total = track.offsetHeight - innerHeight;
+      const total = run();
       target = hold(clamp(-track.getBoundingClientRect().top / Math.max(1, total)) * (N - 1));
     }
     // on a phone or a tablet the board takes the height the tallest words under it leave free (theme.css: --below)
@@ -161,7 +188,7 @@
       aim = k;
       clearTimeout(aimTimer);
       aimTimer = setTimeout(() => { aim = null; }, 900);
-      const total = track.offsetHeight - innerHeight;
+      const total = run();
       const top = track.getBoundingClientRect().top + scrollY + (k / (N - 1)) * total;
       window.scrollTo({ top: Math.round(top), behavior: 'smooth' });
     }

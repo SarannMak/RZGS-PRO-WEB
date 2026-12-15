@@ -242,14 +242,14 @@ function build(THREE, box, guide = false) {
   const armour = new THREE.MeshPhysicalMaterial({ color: 0x0b1014, metalness: 0.9, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.22 });
   const plate = new THREE.MeshPhysicalMaterial({ color: 0x1b242a, metalness: 0.82, roughness: 0.4, clearcoat: 0.7, clearcoatRoughness: 0.35 });
   const rubber = new THREE.MeshStandardMaterial({ color: 0x07090b, metalness: 0.25, roughness: 0.72 });
-  // the monitors keep the light site's look (graphite cases, light grey hinges, blue lines): only the robot is black
-  const deskCase = new THREE.MeshStandardMaterial({ color: 0x252e3a, metalness: 0.3, roughness: 0.55 });
-  const deskPlate = new THREE.MeshPhysicalMaterial({ color: 0xcfd8e4, metalness: 0.22, roughness: 0.42, clearcoat: 0.6, clearcoatRoughness: 0.3 });
+  // the monitors in the robot's own black, with cyan lines (the neon look, back on 12 Dec 2026)
+  const deskCase = rubber;
+  const deskPlate = plate;
   const visorGlass = new THREE.MeshPhysicalMaterial({ color: 0x010203, metalness: 0.5, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 0.55 });
   const lit = (color) => new THREE.MeshBasicMaterial({ color, toneMapped: false });
   const haze = (color, opacity) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
-  const LIT = { cyan: lit(CYAN), lime: lit(LIME), desk: lit(0x0e86ee) };
-  const HAZE = { cyan: haze(CYAN, 0.2), lime: haze(LIME, 0.17), desk: haze(0x3a9fff, 0.16) };
+  const LIT = { cyan: lit(CYAN), lime: lit(LIME), desk: lit(CYAN) };
+  const HAZE = { cyan: haze(CYAN, 0.2), lime: haze(LIME, 0.17), desk: haze(CYAN, 0.2) };
 
   /* ------------------------------------------------------------ helpers */
   const add = (parent, geometry, material, x = 0, y = 0, z = 0) => {
@@ -722,8 +722,8 @@ function build(THREE, box, guide = false) {
   // robot turns. Every screen says little, in large letters: most of it is behind the robot.
   const desk = new THREE.Group();
   if (!guide) scene.add(desk);
-  const INK = { cyan: '#0b74de', lime: '#4d7c0f', mint: '#12a150', red: '#e5484d', gold: '#d97706', text: '#0b1426', muted: '#667085', dark: '#ffffff' };
-  const FONT = 'Poppins, "Segoe UI", system-ui, sans-serif';
+  const INK = { cyan: '#19d3ff', lime: '#a6ff1a', mint: '#2bf391', red: '#ff5a6a', gold: '#ffd23f', text: '#f3fbff', muted: '#8fb4c2', dark: '#03151d' };
+  const FONT = 'Oxanium, "Segoe UI", system-ui, sans-serif';
   // One monitor: a dark case, a lit screen with a cyan line round it. `draw` paints the screen.
   function monitor(w, h, across, draw) {
     const group = new THREE.Group();
@@ -747,11 +747,11 @@ function build(THREE, box, guide = false) {
       redraw() {
         // the screen's own light and its grid, then what it shows
         const light = ctx.createLinearGradient(0, 0, 0, canvas.height);
-        light.addColorStop(0, '#e8f1fd');
+        light.addColorStop(0, '#08374a');
         light.addColorStop(1, INK.dark);
         ctx.fillStyle = light;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.strokeStyle = 'rgba(11, 116, 222, 0.08)';
+        ctx.strokeStyle = 'rgba(25, 211, 255, 0.12)';
         ctx.lineWidth = 2;
         ctx.beginPath();
         for (let gx = 70; gx < canvas.width; gx += 70) {
@@ -770,7 +770,7 @@ function build(THREE, box, guide = false) {
     return screen;
   }
   const words = (ctx, text, x, y, size, color, align = 'left') => {
-    ctx.font = `700 ${size}px ${FONT}`;
+    ctx.font = `800 ${size}px ${FONT}`;
     ctx.fillStyle = color;
     ctx.textAlign = align;
     ctx.fillText(text, x, y);

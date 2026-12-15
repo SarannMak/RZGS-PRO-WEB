@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
 <!-- RZGS-PRO Control, the web app. 11 Dec 2026: the look and the screens of the new phone app (the owner: "copy all the
      new app ui ux to our web app"). The page is here; its look is app.css and its working is app.js. The version
@@ -9,7 +9,7 @@
 <script>(function (l) { var p = l.pathname.replace(/\.html$/, ''); if (p !== l.pathname && /[a-z]\.[a-z]/i.test(l.hostname)) history.replaceState(null, '', p + l.search + l.hash); })(location);</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f5f8fd">
+<meta name="theme-color" content="#030c13">
 <meta name="robots" content="noindex">
 <script>
 /* never run over plain http: the login and the commands must travel encrypted */
@@ -20,31 +20,53 @@ if (location.protocol === 'http:' && !/^(localhost|127\.0\.0\.1)$/.test(location
 <link rel="apple-touch-icon" href="assets/logo-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Oxanium:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
-/* light or dark, before anything is drawn: as chosen in Settings > Appearance, or as Telegram or the phone is set */
+/* neon dark or light, before anything is drawn: as chosen in Settings > Appearance (the phone's setting: as Telegram or
+   the phone is set); no choice yet is neon dark (12 Dec 2026). The fonts: Poppins for Light, Oxanium and IBM Plex for dark. */
 (function (d) {
   var t = null;
   try { t = localStorage.getItem('rzgs_app_theme'); } catch (e) {}
-  if (t !== 'light' && t !== 'dark') {
+  if (t === 'system') {
     var tg = window.Telegram && Telegram.WebApp && Telegram.WebApp.initData ? Telegram.WebApp : null;
     t = tg && (tg.colorScheme === 'dark' || tg.colorScheme === 'light') ? tg.colorScheme : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   }
+  else if (t !== 'light') t = 'dark';
   d.documentElement.setAttribute('data-theme', t);
   var m = d.querySelector('meta[name="theme-color"]');
-  if (m) m.setAttribute('content', t === 'dark' ? '#060b1c' : '#f5f8fd');
+  if (m) m.setAttribute('content', t === 'dark' ? '#030c13' : '#f5f8fd');
 })(document);
 /* a focus ring only for the keyboard: a tap or a click never leaves one */
 addEventListener('pointerdown', function () { document.documentElement.classList.add('by-pointer'); }, true);
 addEventListener('keydown', function (e) { if (e.key === 'Tab') document.documentElement.classList.remove('by-pointer'); }, true);
 </script>
-<link rel="stylesheet" href="app.css?v=1">
+<link rel="stylesheet" href="app.css?v=4">
 </head>
 <body>
 <div id="wash" aria-hidden="true"></div>
 
 <!-- ================= Link your bot ================= -->
+<!-- the first open, with no login (15 Dec 2026): the logo, then the welcome slides (drawn by app.js) -->
+<section class="intro" id="intro" aria-label="Welcome to RZGS-PRO" hidden>
+  <div class="splash" id="splash" aria-hidden="true">
+    <span class="splash-glow"></span>
+    <img class="splash-logo" src="assets/logo-192.png" alt="" width="104" height="104">
+    <p class="splash-name">RZGS<span>-PRO</span></p>
+    <p class="splash-sub">Gold bot &middot; Control app</p>
+  </div>
+  <div class="wel" id="wel" hidden>
+    <div class="wel-top"><p class="wel-brand"><img src="assets/logo-192.png" alt="" width="28" height="28"><span>RZGS<em>-PRO</em></span></p><button type="button" class="wel-skip" id="welSkip">Skip</button></div>
+    <div class="wel-track" id="welTrack"></div>
+    <div class="wel-foot"><div class="wel-dots" id="welDots" role="group" aria-label="Slides"></div><button type="button" class="btn primary" id="welNext"><span>Next</span></button></div>
+  </div>
+</section>
+
+<!-- the RZGS-PRO account: log in, sign up, the plans, setting up the bot (drawn by app.js) -->
+<section class="login acct" id="acct" aria-label="Your RZGS-PRO account" hidden>
+  <div class="body"><div class="content" id="acctContent"></div></div>
+</section>
+
 <section class="login" id="login" aria-label="Link your bot" hidden>
   <div class="body">
     <div class="content">
@@ -70,7 +92,9 @@ addEventListener('keydown', function (e) { if (e.key === 'Tab') document.documen
         <p class="err" id="loginErr" role="alert"></p>
         <button class="btn primary" id="loginBtn" type="submit"><span>Connect to bot</span></button>
       </form>
+      <button type="button" class="btn ghost" id="lnBack" hidden></button>
       <button type="button" class="btn ghost" id="demoBtn"><span>Try the demo</span></button>
+      <button type="button" class="btn plain" id="lnOther"><span>Log in with your RZGS-PRO account</span></button>
       <p class="t-caption center" style="padding:0 8px">No App Password yet? Open the bot's inputs in MT5, turn on <b>App link</b> and set a password there. It is not your website password: that one is for the dashboard profile.</p>
     </div>
   </div>
@@ -89,6 +113,6 @@ addEventListener('keydown', function (e) { if (e.key === 'Tab') document.documen
 </section>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="app.js?v=1"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

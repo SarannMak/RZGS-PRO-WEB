@@ -812,3 +812,119 @@ dialog.plan-confirm.co {
   --edge: var(--frame);
   --cut: 6px;
 }
+
+/* VIP: its MT5 accounts, up to 5 (the owner, 2026-12-14). Each account with its own Bot Password and whether its bot
+   reports now; the one App Password under them; then the form that adds one more, the number typed twice. */
+.co-accts {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.co-accts-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+}
+.co-accts-head b {
+  color: var(--text);
+  font: 700 15px/1.2 var(--font-display);
+  letter-spacing: 0.02em;
+}
+.co-accts-head span {
+  color: var(--vip, #ffc24d);
+  font: 600 12px/1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.co-accts-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.co-acct {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  background: rgba(2, 10, 16, 0.45);
+}
+.co-acct .co-key {
+  padding: 8px 10px;
+}
+.co-acct-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.co-acct-no {
+  color: var(--text);
+  font: 600 15px/1.2 var(--font-mono);
+  letter-spacing: 0.04em;
+}
+.co-acct-tag {
+  padding: 3px 6px;
+  border: 1px solid rgba(255, 194, 77, 0.45);
+  color: var(--vip, #ffc24d);
+  font: 600 10px/1 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.co-acct-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  color: var(--text-subtle);
+  font: 500 12px/1 var(--font-mono);
+}
+.co-acct-state::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.co-acct-state[data-on="yes"] {
+  color: var(--good, #2bf391);
+}
+.co-acct-state[data-on="yes"]::before {
+  box-shadow: 0 0 8px currentColor;
+}
+.co-acct.is-new {
+  animation: co-acct-in 0.7s var(--ease-out, ease-out);
+}
+@keyframes co-acct-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    border-color: var(--neon, #a6ff1a);
+  }
+}
+.co-acct-more {
+  margin-top: 0;
+}
+.co-acct-more summary small {
+  margin-left: 8px;
+  color: var(--text-subtle);
+  font: 500 12px/1 var(--font-mono);
+  letter-spacing: 0.06em;
+}
+.co-acct-add {
+  display: grid;
+  gap: 10px;
+  padding: 0 14px 4px;
+}
+.co-acct-add .co-small {
+  margin: 0 0 10px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .co-acct.is-new {
+    animation: none;
+  }
+}

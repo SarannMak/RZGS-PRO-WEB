@@ -349,7 +349,7 @@
         widget = turnstile.render(slot, {
           sitekey: TURNSTILE_SITE_KEY,
           action,
-          theme: 'light',
+          theme: 'dark',
           size: 'flexible',
           appearance: holder.hasAttribute('data-captcha-quiet') ? 'interaction-only' : 'always',
           callback: (answer) => { token = answer; broken = false; say(''); settle(); },

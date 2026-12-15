@@ -200,7 +200,7 @@
   const planLine = (plan) => {
     if (YEARLY.includes(plan) && order) {
       const price = freeMonth() ? '$0 · free month' : `${money(order.amount)} · ${yearly() ? '1 year' : '1 month'}`;
-      return `<p class="co-plan"><b>${PLANS[plan].name}</b> ${price} · 1 MT5 account${plan === 'vip' ? ' · any broker' : ''}</p>`;
+      return `<p class="co-plan"><b>${PLANS[plan].name}</b> ${price} · ${plan === 'vip' ? 'up to 5 MT5 accounts · any broker' : '1 MT5 account'}</p>`;
     }
     return `<p class="co-plan"><b>${PLANS[plan].name}</b> ${PLANS[plan].amount} · ${plan === 'trial' ? trialDays() : PLANS[plan].days} days · 1 MT5 account</p>`;
   };
@@ -579,23 +579,58 @@
 
   // What the bot needs in MT5: on the last step here, and on the dashboard for as long as the plan runs.
   // fileLast: the download button under the steps, as the last thing in the box.
-  function licenceHtml(licence, fileLast = false) {
-    // hidden like a password until its eye is tapped (the owner, 2026-11-03); Copy always copies the real one
-    const key = (label, value) => `<div class="co-key"><span>${label}</span><code data-co-secret="${esc(value)}">${dots(value)}</code>
+  // hidden like a password until its eye is tapped (the owner, 2026-11-03); Copy always copies the real one
+  const key = (label, value) => `<div class="co-key"><span>${label}</span><code data-co-secret="${esc(value)}">${dots(value)}</code>
       <button class="co-eye" type="button" data-co-eye aria-pressed="false" aria-label="Show your ${label}">${EYE}</button>
       <button class="co-copy" type="button" data-co-copy="${esc(value)}">Copy</button></div>`;
+
+  // VIP covers up to 5 MT5 accounts (the owner, 2026-12-14): each one with its own Bot Password and whether its bot
+  // reports now, the one App Password for all, and the form that adds one more (the number typed twice).
+  function accountsHtml(licence) {
+    const list = licence.accounts || [];
+    const max = licence.max_accounts || 5;
+    const left = Math.max(0, max - list.length);
+    return `<div class="co-accts" data-co-accts>
+        <p class="co-accts-head"><b>Your MT5 accounts</b><span>${list.length} of ${max}</span></p>
+        <ul class="co-accts-list">${list.map((account) => `<li class="co-acct">
+          <p class="co-acct-top"><span class="co-acct-no">${esc(account.mt5)}</span>${account.main ? '<span class="co-acct-tag">First</span>' : ''}
+            <span class="co-acct-state" data-on="${account.online ? 'yes' : 'no'}">${account.online ? 'Reporting now' : 'Not reporting'}</span></p>
+          ${key('Bot Password', account.bot_password)}</li>`).join('')}</ul>
+        <div class="co-keys">${key('App Password', licence.app_password)}</div>
+        <p class="co-small">Each Bot Password works only on its own account, until ${dateText(licence.expires_at)}. The same bot file and the same App Password work on all of them.</p>
+        ${left ? `<details class="co-steps co-acct-more"${list.length === 1 ? '' : ' open'}>
+          <summary>Add an MT5 account <small>${left} left</small></summary>
+          <form class="co-acct-add" data-co-vip-add novalidate>
+            <div class="co-field">
+              <label for="co-vip-mt5">MT5 login number</label>
+              <input class="co-input" id="co-vip-mt5" name="mt5" type="text" inputmode="numeric" autocomplete="off" maxlength="14" required>
+            </div>
+            <div class="co-field">
+              <label for="co-vip-again">Type it again</label>
+              <input class="co-input" id="co-vip-again" name="confirm" type="text" inputmode="numeric" autocomplete="off" maxlength="14" required>
+            </div>
+            <p class="co-msg" data-co-vip-msg role="alert" hidden></p>
+            <button class="btn btn-ghost btn-block" type="submit"><span data-plan-label>Add this account</span></button>
+            <p class="co-small">Any broker, a hedging account that can trade gold. An account stays on your plan once it is added; to change one, contact us.</p>
+          </form>
+        </details>` : '<p class="co-small">All 5 accounts are in use. To change one, contact us.</p>'}
+      </div>`;
+  }
+
+  function licenceHtml(licence, fileLast = false) {
     const broker = brokerById(licence.broker && String(licence.broker).toLowerCase());
     const file = mainButton('Download your bot file', 'type="button" data-co-file');
-    return `<div class="co-keys">${key('Bot Password', licence.bot_password)}${key('App Password', licence.app_password)}</div>
-      <p class="co-small">Your Bot Password works only on account ${esc(licence.mt5)}${broker ? ` at ${broker.name}` : ''}, until ${dateText(licence.expires_at)}. Already running the bot? Put this file in place of the old one and type the new Bot Password.</p>
+    const many = Array.isArray(licence.accounts);
+    return `${many ? accountsHtml(licence) : `<div class="co-keys">${key('Bot Password', licence.bot_password)}${key('App Password', licence.app_password)}</div>
+      <p class="co-small">Your Bot Password works only on account ${esc(licence.mt5)}${broker ? ` at ${broker.name}` : ''}, until ${dateText(licence.expires_at)}. Already running the bot? Put this file in place of the old one and type the new Bot Password.</p>`}
       ${fileLast ? '' : file}
       <details class="co-steps">
         <summary>Set it up in MetaTrader 5</summary>
         <ol>
           <li>File &rarr; Open Data Folder &rarr; MQL5 &rarr; Experts. Put the file there, then restart MT5.</li>
           <li>Tools &rarr; Options &rarr; Expert Advisors: tick &ldquo;Allow WebRequest for listed URL&rdquo; and add this address: <span class="co-url"><code>${BOT_SERVER}</code><button class="co-copy" type="button" data-co-copy="${BOT_SERVER}">Copy</button></span></li>
-          <li>Open an XAUUSD chart on account ${esc(licence.mt5)} and drag the bot onto it.</li>
-          <li>In the Inputs tab, type the two passwords above.</li>
+          <li>Open an XAUUSD chart on ${many ? 'each of your accounts' : `account ${esc(licence.mt5)}`} and drag the bot onto it.</li>
+          <li>In the Inputs tab, type ${many ? 'that account\'s Bot Password and your App Password' : 'the two passwords above'}.</li>
           <li>Turn on Algo Trading.</li>
         </ol>
         <p class="co-small">Then open the control app on your phone and log in with your MT5 login number and your App Password.</p>
@@ -622,6 +657,9 @@
     mt5_bad: 'That is not an MT5 number. It has 5 to 12 digits and no letters.',
     mt5_mismatch: 'The two numbers are not the same. Please type your MT5 login number again.',
     mt5_taken: 'This MT5 account is already used on another RZGS-PRO account. If it is yours, please contact us.',
+    mt5_already: 'This MT5 account is already on your plan.',
+    vip_full: 'All 5 accounts of your VIP plan are in use. To change one, please contact us.',
+    not_vip: 'More MT5 accounts come with the VIP plan.',
     plan_bad: 'This plan is not sold any more. Please choose another plan.',
     too_many: 'That is a lot of tries for one day. Please try again tomorrow, or contact us.',
     net: "We couldn't reach our server. Check your connection and try again.",
@@ -812,6 +850,38 @@
         `<a class="btn btn-primary" href="${pageUrl('./#plans')}" data-plans>See plans</a>`);
     }
   }
+
+  // VIP: one more MT5 account, from the dashboard or the last step of the box. The list comes back with it.
+  document.addEventListener('submit', async (event) => {
+    const form = event.target.closest && event.target.closest('[data-co-vip-add]');
+    if (!form) return;
+    event.preventDefault();
+    const line = form.querySelector('[data-co-vip-msg]');
+    const fields = [...form.querySelectorAll('.co-input')];
+    const tell = (text, field) => {
+      line.hidden = false;
+      line.dataset.tone = 'error';
+      line.textContent = text;
+      fields.forEach((input) => input.classList.toggle('is-wrong', input === field));
+      if (field) field.focus();
+      if (window.rzgsMotion) window.rzgsMotion.shake(line);
+    };
+    const mt5 = fields[0].value.replace(/\s+/g, ''), confirm = fields[1].value.replace(/\s+/g, '');
+    if (!/^[1-9]\d{4,11}$/.test(mt5)) return tell(WORDS.mt5_bad, fields[0]);
+    if (mt5 !== confirm) return tell(WORDS.mt5_mismatch, fields[1]);
+    const button = form.querySelector('[type="submit"]');
+    setBusy(button, true, 'Adding...');
+    const result = await call('vip_add', { mt5, confirm });
+    setBusy(button, false);
+    if (!result.ok) return tell(WORDS[result.code] || WORDS.server, result.code === 'mt5_mismatch' ? fields[1] : fields[0]);
+    const place = form.closest('[data-co-accts]');
+    if (place && result.licence) {
+      place.outerHTML = accountsHtml(result.licence);
+      const added = document.querySelector('[data-co-accts] .co-acct:last-child');
+      if (added && window.rzgsMotion && window.rzgsMotion.shake) added.classList.add('is-new');
+    }
+    announce();
+  });
 
   // Show, copy and download also work on the dashboard, outside the box.
   document.addEventListener('click', async (event) => {
