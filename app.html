@@ -21,7 +21,15 @@ if (location.protocol === 'http:' && !/^(localhost|127\.0\.0\.1)$/.test(location
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Oxanium:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+/* Telegram's own script only inside Telegram (16 Dec 2026): it waits for telegram.org, and a slow telegram.org left the
+   app blank everywhere else. Telegram opens the app with #tgWebApp... in the address and keeps it for a reload. */
+(function () {
+  var inTg = /tgWebApp/.test(location.hash);
+  try { inTg = inTg || !!sessionStorage.getItem('__telegram__initParams'); } catch (e) {}
+  if (inTg) document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\/script>');
+})();
+</script>
 <script>
 /* neon dark or light, before anything is drawn: as chosen in Settings > Appearance (the phone's setting: as Telegram or
    the phone is set); no choice yet is neon dark (12 Dec 2026). The fonts: Poppins for Light, Oxanium and IBM Plex for dark. */
@@ -41,7 +49,7 @@ if (location.protocol === 'http:' && !/^(localhost|127\.0\.0\.1)$/.test(location
 addEventListener('pointerdown', function () { document.documentElement.classList.add('by-pointer'); }, true);
 addEventListener('keydown', function (e) { if (e.key === 'Tab') document.documentElement.classList.remove('by-pointer'); }, true);
 </script>
-<link rel="stylesheet" href="app.css?v=4">
+<link rel="stylesheet" href="app.css?v=7">
 </head>
 <body>
 <div id="wash" aria-hidden="true"></div>
@@ -55,10 +63,12 @@ addEventListener('keydown', function (e) { if (e.key === 'Tab') document.documen
     <p class="splash-name">RZGS<span>-PRO</span></p>
     <p class="splash-sub">Gold bot &middot; Control app</p>
   </div>
+  <!-- the welcome (16 Dec 2026, the owner: "like the card flip in the website, all animation from the website"): the home
+       page's "Why choose" boards in app-welcome.html, full size; the app's bar and Next lie over it -->
   <div class="wel" id="wel" hidden>
+    <iframe class="wel-frame" id="welFrame" title="What RZGS-PRO does" tabindex="-1"></iframe>
     <div class="wel-top"><p class="wel-brand"><img src="assets/logo-192.png" alt="" width="28" height="28"><span>RZGS<em>-PRO</em></span></p><button type="button" class="wel-skip" id="welSkip">Skip</button></div>
-    <div class="wel-track" id="welTrack"></div>
-    <div class="wel-foot"><div class="wel-dots" id="welDots" role="group" aria-label="Slides"></div><button type="button" class="btn primary" id="welNext"><span>Next</span></button></div>
+    <div class="wel-foot"><button type="button" class="btn primary" id="welNext"><span>Next</span></button></div>
   </div>
 </section>
 
@@ -71,19 +81,18 @@ addEventListener('keydown', function (e) { if (e.key === 'Tab') document.documen
   <div class="body">
     <div class="content">
       <div class="ln-head">
-        <img class="logo" src="assets/logo-192.png" alt="RZGS-PRO" width="64" height="64">
-        <span id="lnChip"></span>
-        <a class="ln-site" id="lnSite" href="dashboard"><span id="lnSiteIcon"></span><span id="lnSiteText">Dashboard</span></a>
+        <a class="ln-site" id="lnSite" href="./"><span id="lnSiteIcon"></span><span id="lnSiteText">Home</span></a>
+        <img class="logo" src="assets/logo-192.png" alt="RZGS-PRO" width="44" height="44">
       </div>
       <h1 class="ln-title" data-letters="Link your bot">Link your bot</h1>
       <p class="t-callout ln-lead">Log in with your MT5 account number and the App Password you set in the bot inputs.</p>
       <form class="card pad form" id="loginForm" autocomplete="on" novalidate>
         <div class="field-l">
-          <label class="t-label" for="acc">MT5 account</label>
+          <label class="t-label" for="acc">MT5 account <span class="req" aria-hidden="true">*</span></label>
           <input class="input" id="acc" name="username" inputmode="numeric" autocomplete="username" placeholder="e.g. 10012345">
         </div>
         <div class="field-l">
-          <label class="t-label" for="pw">App password</label>
+          <label class="t-label" for="pw">App password <span class="req" aria-hidden="true">*</span></label>
           <div class="pwbox">
             <input class="input" id="pw" name="password" type="password" autocomplete="current-password" placeholder="App Password" autocapitalize="none" spellcheck="false">
             <button type="button" class="eye" id="lnEye" aria-label="Show password" aria-pressed="false"></button>
@@ -95,7 +104,7 @@ addEventListener('keydown', function (e) { if (e.key === 'Tab') document.documen
       <button type="button" class="btn ghost" id="lnBack" hidden></button>
       <button type="button" class="btn ghost" id="demoBtn"><span>Try the demo</span></button>
       <button type="button" class="btn plain" id="lnOther"><span>Log in with your RZGS-PRO account</span></button>
-      <p class="t-caption center" style="padding:0 8px">No App Password yet? Open the bot's inputs in MT5, turn on <b>App link</b> and set a password there. It is not your website password: that one is for the dashboard profile.</p>
+      <p class="t-caption center" style="padding:0 8px">No App Password yet? Open the bot's inputs in MT5, turn on <b>App link</b> and set a password there. It is not the password of your RZGS-PRO account.</p>
     </div>
   </div>
 </section>
@@ -113,6 +122,6 @@ addEventListener('keydown', function (e) { if (e.key === 'Tab') document.documen
 </section>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

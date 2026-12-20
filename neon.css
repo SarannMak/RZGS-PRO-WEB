@@ -7069,3 +7069,14 @@ html {
     transform-origin: 22px -36px;
   }
 }
+
+/* ============ the account pages inside the app (16 Dec 2026, the owner: "the login, sign up and reset password like in the
+   website"): app.html shows log in, sign up and reset password as they are, with its own bar; the website's bar, its
+   footer and the floating community button are left out there, and the card starts near the top */
+html.in-app .site-header,
+html.in-app .site-footer,
+html.in-app .tg-float,
+html.in-app .skip-link,
+html.in-app .auth-note { display: none !important; }
+html.in-app body { padding-top: 0; }
+html.in-app .auth-section { padding-top: 78px; padding-bottom: 32px; min-height: 100svh; }

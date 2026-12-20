@@ -51,6 +51,30 @@
     } catch (e) { /* no storage: the dashboard */ }
     return 'dashboard';
   }
+  // Inside the app (app.html shows log in, sign up and reset password as they are; html.in-app, set in each page's head):
+  // once someone is in, the app takes over instead of this page going on to the dashboard. Links to the website's other
+  // pages open outside the app; log in, sign up and reset password stay in it. Cloudflare's box shows only when it
+  // needs a tap (the owner crossed the box out in his design, 16 Dec 2026).
+  const IN_APP = document.documentElement.classList.contains('in-app');
+  function goOn(where) {
+    if (IN_APP) {
+      try { parent.postMessage({ type: 'rzgs-auth', signedIn: true }, location.origin); } catch (e) { /* the app reloads by itself */ }
+      return;
+    }
+    location.replace(where);
+  }
+  if (IN_APP) {
+    document.querySelectorAll('[data-captcha]').forEach((box) => { box.setAttribute('data-captcha-quiet', ''); box.classList.add('captcha--quiet'); });
+    document.addEventListener('click', (event) => {
+      const link = event.target.closest && event.target.closest('a[href]');
+      if (!link || event.defaultPrevented) return;
+      let url;
+      try { url = new URL(link.getAttribute('href'), location.href); } catch (e) { return; }
+      if (url.origin === location.origin && (/\/(login|signup|reset-password)(\.html)?$/.test(url.pathname) || url.pathname === location.pathname)) return;
+      event.preventDefault();
+      try { parent.postMessage({ type: 'rzgs-auth', open: url.href }, location.origin); } catch (e) { /* stays */ }
+    }, true);
+  }
   // Just logged in or just signed up: plans.js looks at this on the next page.
   function markJustIn() {
     try { sessionStorage.setItem('rzgs_just_in', '1'); } catch (e) { /* private window: no offer, nothing lost */ }
@@ -427,7 +451,7 @@
 
     const { data: { session } } = await db.auth.getSession();
     if (session) {
-      location.replace(afterSignIn());
+      goOn(afterSignIn());
       return;
     }
 
@@ -472,7 +496,7 @@
         return;
       }
       markJustIn();
-      location.replace(afterSignIn());
+      goOn(afterSignIn());
     });
   }
 
@@ -577,7 +601,7 @@
 
     const { data: { session } } = await db.auth.getSession();
     if (session) {
-      location.replace(afterSignIn());
+      goOn(afterSignIn());
       return;
     }
 
@@ -738,7 +762,7 @@
       if (data.session) {
         // email confirmation is switched off in Supabase: the person is already signed in
         markJustIn();
-        location.replace(afterSignIn());
+        goOn(afterSignIn());
         return;
       }
       showCode(address, true);
@@ -768,7 +792,7 @@
       try { sessionStorage.removeItem(VERIFY_KEY); } catch (e) { /* ignore */ }
       showMessage('Your email is confirmed. Welcome to RZGS-PRO!', 'success');
       markJustIn();
-      setTimeout(() => location.replace(afterSignIn()), 700);
+      setTimeout(() => goOn(afterSignIn()), 700);
     });
   }
 
@@ -834,7 +858,7 @@
         return;
       }
       showMessage('Your password is updated. Taking you to your account.', 'success');
-      setTimeout(() => location.replace('dashboard'), 1200);
+      setTimeout(() => goOn('dashboard'), 1200);
     });
   }
 

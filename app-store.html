@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="style.css?v=40">
   <link rel="stylesheet" href="plans.css?v=9">
   <link rel="stylesheet" href="motion.css?v=7">
-  <link rel="stylesheet" href="neon.css?v=11">
+  <link rel="stylesheet" href="neon.css?v=12">
   <style>
     html, body { min-height: 100%; background: var(--bg); }
     .store-wait { min-height: 100vh; display: grid; place-items: center; color: var(--text-subtle); font: 500 13px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
@@ -80,6 +80,18 @@
       else if (q.get('cancel')) p.cancel();
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+    // a link to another page never opens inside the app's store: "Go to my dashboard" (the dashboard is the app now)
+    // closes the store; any other page of the site opens outside the app
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (!a || e.defaultPrevented || a.hasAttribute('data-plans') || a.hasAttribute('data-checkout')) return;
+      var url;
+      try { url = new URL(a.getAttribute('href'), location.href); } catch (x) { return; }
+      if (url.origin === location.origin && url.pathname === location.pathname) return;   // a part of this page
+      e.preventDefault();
+      if (url.origin === location.origin && /\/(dashboard|app)(\.html)?$/.test(url.pathname)) tell({ changed: true, done: true });
+      else tell({ open: url.href });
+    }, true);
     // the plans pop-up or the checkout box is a dialog; none open for a moment = closed (from the plans to a checkout
     // there is a short time with none, so it waits)
     setInterval(function () {
