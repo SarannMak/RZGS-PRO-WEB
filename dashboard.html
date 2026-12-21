@@ -8,19 +8,6 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#030c13">
   <meta name="color-scheme" content="dark">
-  <!-- Since 15 Dec 2026 the dashboard is in the app (the owner: "yes, the dashboard sends people to the app"): every
-       address of this page opens the app's "My account" on the same part. An email link (#access_token=...) goes on
-       as it is, so the app signs the person in. Settings, Security and Help were moved to Manage account before. -->
-  <script>
-    (function () {
-      var h = location.hash, s = location.search;
-      var manage = { '#tools': '', '#settings': '', '#security': '', '#support': '#help', '#legal': '#help' };
-      if (h in manage) { location.replace('manage-account' + manage[h]); return; }
-      var to = { '': '#account', '#core': '#account', '#plan': '#account-plan', '#awards': '#account-tasks', '#log': '#account-activity',
-                 '#profile': '#account-profile', '#plans': '#plans', '#pricing': '#plans', '#vip': '#vip' }[h];
-      location.replace('app' + s + (to === undefined ? h : to));
-    })();
-  </script>
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="Dashboard — RZGS-PRO">
