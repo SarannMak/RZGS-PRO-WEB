@@ -46,10 +46,10 @@ const store = {
 const tg = window.Telegram && Telegram.WebApp && Telegram.WebApp.initData ? Telegram.WebApp : null;
 const tgAtLeast = (v) => { try { return !!(tg && tg.isVersionAtLeast && tg.isVersionAtLeast(v)); } catch (e) { return false; } };
 
-// Logged in on the website on this device. Since 15 Dec 2026 the dashboard is in the app ("My account"), so the way
-// back for them is that page, and the website's home page for anyone else.
+// The way back to the website (the owner, 3 Nov 2026): the dashboard for someone logged in on the website, the home
+// page for anyone else, who would only meet the log in page there.
 const siteIn = !!store.get('sb-zaziizzsbytkdlatoutv-auth-token');
-const siteBack = './';
+const siteBack = siteIn ? 'dashboard' : './';
 
 /* ---------------------------------------------------------------- money, prices, times (as the phone app writes them) */
 const MINUS = '\u2212';
@@ -148,8 +148,6 @@ const ICONS = {
   home: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   external: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
   user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
-  mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
-  key: '<path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/>',
   userPlus: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',
   zap: '<path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/>',
   hexagon: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16"/>',
@@ -1257,7 +1255,7 @@ document.addEventListener('pointerdown', (e) => {
 let trapped = false, ignorePop = false;
 const isRoot = () => !sheet && !page && tab === 'home';
 function syncTrap() {
-  const inApp = !$('main').hidden || !!page || !!sheet, root = !inApp || isRoot();
+  const inApp = !$('main').hidden, root = !inApp || isRoot();
   if (!root && !trapped) { history.pushState({ rz: 1 }, ''); trapped = true; }
   else if (root && trapped) { trapped = false; ignorePop = true; history.back(); }
   if (tg && tg.BackButton && tgAtLeast('6.1')) { try { if (root) tg.BackButton.hide(); else tg.BackButton.show(); } catch (e) {} }
@@ -1265,7 +1263,7 @@ function syncTrap() {
 function stepBack() {
   if (sheet) closeSheet('dismiss');
   else if (page) closePage();
-  else if (tab !== 'home' && !$('main').hidden) showTab('home');
+  else if (tab !== 'home') showTab('home');
   syncTrap();
 }
 addEventListener('popstate', () => {
@@ -2339,7 +2337,6 @@ function scrSettings() {
     '<span class="profile-main"><span class="profile-name">MT5 #' + esc(app.account || '—') + '</span>' +
     '<span class="t-caption">' + esc((app.symbol || 'XAUUSD') + (app.demo ? ' · Demo' : '')) + '</span>' +
     (S ? '<span style="margin-top:4px">' + chip('License ' + s.license, licTone(s)) + '</span>' : '') + '</span>' + ic('chevRight', 22, 2, 'row-chev') + '</button>');
-  out.push(acctGroup());
   out.push(group([
     row({ icon: 'sliders', label: 'Strategy', sub: 'Take profit, grid, basket, levels', act: 'page', arg: 'strategy' }),
     row({ icon: 'shield', label: 'Risk Management', sub: 'Max lots, equity stop, daily target', act: 'page', arg: 'protection' }),
@@ -2357,7 +2354,7 @@ function scrSettings() {
     row({ icon: 'phone', label: 'Manage devices', value: app.devices == null ? null : app.devices + (app.devices === 1 ? ' device' : ' devices'), act: 'page', arg: 'devices' }),
   ], 'Security', 'g-sec'));
   out.push(group([
-    row({ icon: acctIn() ? 'dashboard' : 'home', label: acctIn() ? 'My account' : 'Website', sub: acctIn() ? 'Plans, payments, your profile and tasks' : 'rzgspro.com', act: 'site' }),
+    row({ icon: siteIn ? 'dashboard' : 'home', label: siteIn ? 'Your dashboard' : 'Website', sub: siteIn ? 'Plans, payments and your profile' : 'rzgspro.com', act: 'site' }),
     row({ icon: 'help', label: 'Help', act: 'page', arg: 'help' }),
     row({ icon: 'info', label: 'About', act: 'page', arg: 'about' }),
   ], 'Support', 'g-sup'));
@@ -2512,7 +2509,7 @@ function slideList() {
   return [
     { key: 'vip', chip: 'VIP plan', title: 'VIP mode, at any broker you like', text: 'From ' + cash(pr.vip.month) + ' a month', go: 'Go VIP', url: './#vip' },
     { key: 'elite', chip: 'Elite plan', title: 'A year of Elite, ' + (pr.elite.months_free || 3) + ' months free', text: cash(pr.elite.year) + ' for 12 months', go: 'See plans', url: './#plans' },
-    { key: 'invite', chip: 'Invite friends', title: 'Invite 5 friends, get 1 month of Elite free', text: 'It counts when each friend gets their bot', go: 'Invite friends', url: 'manage-account#affiliate' },
+    { key: 'invite', chip: 'Invite friends', title: 'Invite 5 friends, get 1 month of Elite free', text: 'It counts when each friend gets their bot', go: 'Invite friends', url: 'dashboard#awards' },
     { key: 'community', chip: 'Community', title: 'Join the RZGS-PRO traders on Telegram', text: 'News, help and updates in one place', go: 'Join', url: TELEGRAM_GROUP },
     { key: 'news', chip: 'New', title: 'A new home for your bot', text: 'Your balance, your plan and every tool in one place', go: null },
   ];
@@ -2560,7 +2557,7 @@ function openTool(k) {
   if (k === 'strategy' || k === 'protection' || k === 'risk') openPage(k);
   else if (k === 'vip') { if (view().cfg.vip === true) openPage('vip'); else openVip(); }
   else if (k === 'settings') showTab('settings');
-  else if (k === 'invite') openUrl('manage-account#affiliate');
+  else if (k === 'invite') openUrl('dashboard#awards');
   else if (k === 'community') openUrl(TELEGRAM_GROUP);
   else if (k === 'plan') {
     const box = document.querySelector('#tab-home [data-key="plan"]');
@@ -2647,8 +2644,8 @@ function scrHome() {
     const details = site_
       ? det('Plan price', esc(price || '—')) + det('Plan type', p.billing === 'year' ? 'Yearly' : p.billing === 'trial' ? 'Free trial' : 'Monthly') +
         det('Started', esc(dateText(p.starts))) + det(p.ended ? 'Ended' : 'Ends', esc(dateText(p.ends))) + det('Renewing', 'Once it has ended') +
-        (p.id !== 'trial' && !p.ended ? '<div class="detail"><span>Cancel any time</span><button type="button" class="link tone-bad" data-act="' + (app.demo ? 'demo-cancel' : 'ac-store') + '" data-arg="?cancel=1">Cancel plan</button></div>' : '')
-      : '<p class="t-caption">Log in to your RZGS-PRO account to see your plan’s price and dates here.</p>' + btn('Log in to my account', { kind: 'secondary', size: 'md', act: 'ac-open', cls: 'wide' });
+        (p.id !== 'trial' && !p.ended ? '<div class="detail"><span>Cancel any time</span><button type="button" class="link tone-bad" data-act="' + (app.demo ? 'demo-cancel' : 'url') + '" data-arg="dashboard#plan">Cancel plan</button></div>' : '')
+      : '<p class="t-caption">Log in on the website on this device to see your plan’s price and dates here.</p>' + btn('Open your dashboard', { kind: 'secondary', size: 'md', act: 'url', arg: 'dashboard', cls: 'wide' });
     out.push('<div class="stack" data-key="plan">' + secHead('Plan and subscription') +
       '<div class="card plan' + (open ? ' open' : '') + '">' +
         '<button type="button" class="plan-head" data-act="plan-toggle" aria-expanded="' + open + '">' +
@@ -2827,7 +2824,7 @@ const CONTACTS = [
   { label: 'Telegram community', icon: 'send', url: TELEGRAM_GROUP },
   { label: 'Contact us', icon: 'message', url: 'contact' },
   { label: 'Website', icon: 'globe', url: './' },
-  { label: 'My account', icon: 'dashboard', url: '#account' },
+  { label: 'Your dashboard', icon: 'dashboard', url: 'dashboard' },
 ];
 const FAQ = [
   { q: 'What does Pause do?', a: 'Pause stops new trades. Trades already open are still managed: their take profit and the basket still close them.' },
@@ -2889,7 +2886,7 @@ function pgJournal() {
 }
 // Bot (since 12 Dec 2026 a page, opened from the logo on Home): its state, Activate / Pause / Finish, the lot mode, the cooldown
 function pgBot() { return { title: 'Bot', right: linkChip(), body: scrBot().body }; }
-const PAGES = { dash: pgDash, me: pgMe, email: pgEmail, sitepw: pgSitePw, plan: pgPlan, mybot: pgMyBot, guide: pgGuide, bot: pgBot, report: pgReport, chartColors: pgChartColors, strategy: pgStrategy, protection: pgProtection, vip: pgVip, risk: pgRisk, appearance: pgAppearance, alerts: pgAlerts, password: pgPassword,
+const PAGES = { bot: pgBot, report: pgReport, chartColors: pgChartColors, strategy: pgStrategy, protection: pgProtection, vip: pgVip, risk: pgRisk, appearance: pgAppearance, alerts: pgAlerts, password: pgPassword,
                 devices: pgDevices, help: pgHelp, about: pgAbout, account: pgAccount, journal: pgJournal };
 
 
@@ -2942,7 +2939,7 @@ function openPage(id) {
   if (!PAGES[id]) return;
   if (sheet) closeSheet('silent');
   page = { id };
-  ui.faq = null; ui.pwMsg = null; ui.meMsg = null; ui.meErr = null; ui.picMsg = null; ui.emMsg = null; ui.spMsg = null; ui.vaMsg = null; ui.eyes = {}; ui.journalQ = ''; ui.colorDraft = null; ui.linePick = null; ui.barPick = null; ui.hMenu = null;
+  ui.faq = null; ui.pwMsg = null; ui.eyes = {}; ui.journalQ = ''; ui.colorDraft = null; ui.linePick = null; ui.barPick = null; ui.hMenu = null;
   const el = $('page');
   el.querySelector('.content').innerHTML = '';
   el.querySelector('.tb-right').innerHTML = '';
@@ -2965,8 +2962,7 @@ function closePage() {
     el.classList.remove('in'); el.classList.add('out');
     setTimeout(() => { if (!page) { el.hidden = true; el.classList.remove('out'); } }, 200);
   }
-  if (!$('main').hidden) renderTab(tab, false);
-  else if (!$('acct').hidden) drawAcct(false);
+  renderTab(tab, false);
   syncTrap();
 }
 function renderPage(playing) {
@@ -2986,8 +2982,6 @@ function renderAll() {
     if (page) renderPage(false);
     background();
   }
-  else if (page) renderPage(false);                        // a page over the account home
-  if (!$('acct').hidden && acctUi.view === 'home') drawAcct(false);
   if (sheet) renderSheet();
 }
 /** what the open screen asks the server for, now and then */
@@ -3206,9 +3200,9 @@ const ACTIONS = {
   'color-hollow': () => { if (ui.colorDraft) ui.colorDraft.hollow = ui.colorDraft.hollow === false; renderPage(false); },
   'color-reset': () => { ui.colorDraft = Object.assign({}, COLOR_DEFAULT); renderPage(false); },
   'color-apply': () => { setPref('chartColors', Object.assign({}, ui.colorDraft || COLOR_DEFAULT)); ui.colorDraft = null; toast('Chart colors saved.'); goBack(); renderAll(); },
-  'demo-cancel': () => toast('Demo: a plan is cancelled in My account, with one more question first.'),
-  site: () => { if (acctIn()) openPage('dash'); else openUrl(siteBack); },
-  url: (u) => { if (String(u).charAt(0) === '#') location.hash = u; else openUrl(u); },
+  'demo-cancel': () => toast('Demo: a plan is cancelled on your dashboard, with one more question first.'),
+  site: () => { location.href = siteBack; },
+  url: (u) => openUrl(u),
   seg: (k, el) => {
     const name = el.getAttribute('data-seg');
     if (name === 'posFilter') { ui.filter = k; ui.openPos = null; }
@@ -3219,7 +3213,6 @@ const ACTIONS = {
     else if (name === 'journal') setPref('logTab', k);
     else if (name === 'toolsView') setPref('toolsView', k);
     else if (name === 'planPick') ui.planPick = k;
-    else if (name === 'dash') { ui.dashTab = k; dashRedraw(); return; }
     else if (name === 'chartStyle') setPref('chartType', k);
     else if (name === 'chartTheme' && ui.colorDraft) ui.colorDraft.theme = k;
     else if (name === 'mode') {
@@ -3279,48 +3272,10 @@ const ACTIONS = {
   'vip-go': () => { closeSheet('done'); openUrl('./#vip'); },
   'signout-ask': () => askSignOut(),
   accounts: () => openAccounts(),
-  // the whole account in the app (15 Dec 2026)
-  'ac-open': () => openAuth('login'),
-  'ac-store': (q) => openStore(q),
-  'ac-file': (a, el) => downloadBotFile(el),
-  'ac-copy': async (v) => { try { await navigator.clipboard.writeText(v); toast('Copied'); } catch (e) { toast('Could not copy: select it instead'); } },
-  'ac-eye': (k) => { shownKeys[k] = !shownKeys[k]; if (!$('acct').hidden) drawAcct(false); else renderPage(false); },
-  'ac-link': () => acctLinkNow(),
-  'ac-mt5': () => { const l = acct.checkout && acct.checkout.licence; $('acct').hidden = true; showLogin(''); if (l && l.mt5) $('acc').value = l.mt5; },
-  'ac-demo': () => { $('acct').hidden = true; startDemo(); },
-  'ac-logout': () => acctLogout(),
-  'ac-google-email': () => { closeSheet('done'); openAuth('signup'); },
-  'dash-tab': (k) => { ui.dashTab = k; dashRedraw(); const b = document.querySelector(page && page.id === 'dash' ? '#page .body' : '#acct .body'); const s = document.querySelector('.dash-seg'); if (b && s) b.scrollTo({ top: Math.max(0, s.offsetTop - 12), behavior: reduced() ? 'auto' : 'smooth' }); },
-  'dash-open-bot': () => { closePage(); if (tab !== 'home') showTab('home'); },
-  'dash-menu': () => dashMenu(),
-  'dash-resend': () => dashResend(),
-  'dash-drop': () => openSheet('drop', () => ({ title: 'Drop this order?', html: '<p class="sheet-text">Its steps are closed. Dropping it costs nothing, and you can start a new order any time.</p>' +
-    '<div class="btns">' + btn('Keep it', { kind: 'ghost', act: 'sheet-cancel' }) + btn('Drop it', { kind: 'danger', act: 'dash-drop-yes' }) + '</div>' }), { focus: '[data-act="sheet-cancel"]' }),
-  'dash-drop-yes': async () => {
-    closeSheet('done');
-    const r = await checkoutCall({ action: 'close' });
-    toast(r && r.ok !== false ? 'The order is dropped.' : 'That did not work. Please try again.');
-    await acctLoad(true);
-  },
-  dm: (k) => {
-    closeSheet('done');
-    if (k === 'mt5') ACTIONS['ac-mt5']();
-    else if (k === 'demo') ACTIONS['ac-demo']();
-    else if (k === 'manage') openUrl('manage-account');
-    else if (k === 'site') openUrl('./');
-    else if (k === 'logout') acctLogout();
-  },
-  'me-save': () => saveMe(),
-  'me-photo': () => { const i = $('mePhoto'); if (i) i.click(); },
-  'me-photo-del': () => savePhoto(null),
-  'em-save': () => saveEmail(),
-  'sp-save': () => saveSitePw(),
-  'va-add': () => vipAdd(),
   tour: () => startTour(),
   'acct-switch': (a) => switchAccount(a),
   'acct-add': () => addAccount(),
   'acct-details': () => openPage('account'),
-  'sheet-page': (id) => { closeSheet('done'); openPage(id); },
   'vip-lock': () => openVip(),
   signout: () => { ui.signingOut = true; renderSheet(); logout(); },
   'devices-out': () => askLogoutOthers(),
@@ -3338,9 +3293,7 @@ document.addEventListener('click', (e) => {
   const fn = ACTIONS[el.getAttribute('data-act')];
   if (fn) fn(el.getAttribute('data-arg'), el, e);
 });
-document.addEventListener('change', (e) => { if (e.target.id === 'mePhoto') { const file = e.target.files[0]; e.target.value = ''; if (file) savePhoto(file); } });
 document.addEventListener('input', (e) => {
-  if (e.target.id === 'meAbout' && $('meCount')) $('meCount').textContent = e.target.value.length + ' / 160';
   if (e.target.id === 'edInput') renderSheet();
   else if (e.target.id === 'journalQ') { ui.journalQ = e.target.value; renderPage(false); }
   else if (e.target.dataset && e.target.dataset.color && ui.colorDraft) { ui.colorDraft[e.target.dataset.color] = e.target.value.toLowerCase(); renderPage(false); }
@@ -3409,8 +3362,6 @@ $('lnEye').addEventListener('click', () => {
 });
 $('demoBtn').addEventListener('click', startDemo);
 function showLogin(message) {
-  $('intro').hidden = true;
-  $('acct').hidden = true;
   $('login').hidden = false;
   // adding one more account, or other accounts saved on this phone: a way back to one of them
   const back = adding ? (app.demo ? null : app.account) : (otherAccounts()[0] || {}).account;
@@ -3438,11 +3389,6 @@ function enter() {
   rememberAccount();
   adding = false;
   $('login').hidden = true;
-  $('intro').hidden = true;
-  $('acct').hidden = true;
-  if (store.get(AUTH_KEY)) acctLoad(true);
-  // the first time in: a short tour of the tabs (the owner, 15 Dec 2026: "the app has a tutorial, like a real app")
-  if (!store.get('rz_tour_done')) setTimeout(() => { if (!$('main').hidden && tourAt < 0) startTour(); }, 1600);
   $('main').hidden = false;
   document.body.classList.remove('no-nav');
   tab = 'home'; page = null;
@@ -3492,9 +3438,7 @@ async function logout() {
   try { await Promise.race([rpc('app_logout', { p_token: t }), new Promise((done) => setTimeout(done, 1500))]); } catch (e) {}
   const next = savedAccounts()[0];
   if (next) { ui.signingOut = false; switchAccount(next.account); return; }   // another account of this phone goes on
-  ui.signingOut = false;
-  closeSheet('silent');
-  if (store.get(AUTH_KEY)) acctStart(); else showAcct('choose');   // the account home, or logging in again
+  location.replace(siteBack);
 }
 
 /* ================================================================ more than one account on this phone */
@@ -3515,7 +3459,6 @@ function openAccounts() {
             esc(a.demo ? 'The demo' : (a.symbol || 'XAUUSD') + (on ? ' · In use now' : '')) + '</span></span>' + radio(on) + '</button>';
       }).join('') + '</div>' +
       btn('Add another account', { kind: 'secondary', act: 'acct-add', cls: 'wide', icon: 'userPlus' }) +
-      (acctIn() ? btn('My RZGS-PRO account', { kind: 'ghost', act: 'sheet-page', arg: 'dash', cls: 'wide', icon: 'dashboard' }) : '') +
       btn('Account details', { kind: 'ghost', act: 'acct-details', cls: 'wide', icon: 'user' }) +
       '<p class="t-small center">Each account logs in with its own MT5 number and App Password. VIP covers up to 5 accounts.</p>' };
   }, { focus: '[aria-checked="true"]' });
@@ -3601,1045 +3544,6 @@ if (tg) { try { tg.onEvent('themeChanged', () => { if (prefs.theme === 'system')
   document.addEventListener('focusout', () => setTimeout(measure, 150));
 })();
 
-/* ================================================================ the whole account in the app (15 Dec 2026) */
-// The owner (15 Dec 2026): "the app has the website's functions too ... a direct /app with no login shows a splash, a
-// welcome page introducing the app and the bot (Strategy, Brain, Live, Shields, Session and more), log in / sign up
-// (Google later, email now), a tutorial, and the dashboard's own things: edit profile, change password and email, the
-// subscription and its checkout. The future Google Play app, on the website first; it can take the dashboard's place."
-// Two logins live side by side: the website account (email, the same session as the website's pages) and the bot's
-// link (MT5 number + App Password, as before). With the first, the second is made by itself where it can.
-const SB_URL = 'https://zaziizzsbytkdlatoutv.supabase.co';
-const SB_LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0';
-const CHECKOUT_FN = SB_URL + '/functions/v1/checkout?forceFunctionRegion=ap-southeast-1';
-const TURNSTILE_KEY = '0x4AAAAAAFwg386OwHI2rRsi';   // Cloudflare's "not a robot" check, as on the website's forms
-const BOT_SERVER = SB_URL;                        // the address MT5 must allow (Tools > Options > Expert Advisors)
-const wait = (ms) => new Promise((done) => setTimeout(done, ms));
-
-let sbPromise = null;
-/** the website's sign-in, shared with its pages (the same saved session) */
-function sb() {
-  if (!sbPromise) {
-    sbPromise = new Promise((resolve, reject) => {
-      const make = () => resolve(window.supabase.createClient(SB_URL, APIKEY, {
-        auth: { flowType: 'implicit', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
-      }));
-      if (window.supabase) { make(); return; }
-      const s = document.createElement('script');
-      s.src = SB_LIB;
-      s.onload = make;
-      s.onerror = () => { sbPromise = null; reject(new Error('The sign-in library did not load')); };
-      document.head.append(s);
-    });
-  }
-  return sbPromise;
-}
-
-let tsLoad = null;
-function turnstileLib() {
-  if (window.turnstile && window.turnstile.render) return Promise.resolve(window.turnstile);
-  if (!tsLoad) {
-    tsLoad = new Promise((resolve, reject) => {
-      window.rzAppTurnstile = () => resolve(window.turnstile);
-      const s = document.createElement('script');
-      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=rzAppTurnstile';
-      s.onerror = () => { tsLoad = null; reject(new Error('turnstile')); };
-      document.head.append(s);
-    });
-  }
-  return tsLoad;
-}
-/** a "not a robot" answer for one request, shown in `slot` only if Cloudflare needs a tap; none when it can't be had
- *  (the server decides: it accepts the request without one as long as its CAPTCHA is off) */
-async function captchaToken(slot) {
-  if (!TURNSTILE_KEY) return undefined;
-  let ts;
-  try { ts = await Promise.race([turnstileLib(), wait(8000).then(() => { throw new Error('slow'); })]); } catch (e) { return undefined; }
-  return new Promise((resolve) => {
-    const box = document.createElement('div');
-    (slot || document.body).append(box);
-    let id = null, over = false;
-    const end = (v) => { if (over) return; over = true; try { if (id != null) ts.remove(id); } catch (e) {} box.remove(); resolve(v || undefined); };
-    try {
-      id = ts.render(box, { sitekey: TURNSTILE_KEY, theme: themeNow() === 'dark' ? 'dark' : 'light', appearance: 'interaction-only',
-        callback: end, 'error-callback': () => end(), 'timeout-callback': () => end(), 'expired-callback': () => end() });
-    } catch (e) { end(); }
-    setTimeout(() => end(), 25000);
-  });
-}
-function authWords(error) {
-  const code = error && (error.code || error.error_code), m = String(error && error.message || '');
-  if (code === 'invalid_credentials' || /invalid login/i.test(m)) return 'Wrong email or password.';
-  if (code === 'email_not_confirmed') return 'Please confirm your email first: open the link we sent you, then log in.';
-  if (code === 'captcha_failed' || /captcha/i.test(m)) return 'The safety check did not pass. Please try again.';
-  if (code === 'user_already_exists' || code === 'email_exists') return 'This email already has an account. Log in instead.';
-  if (code === 'weak_password') return 'Please choose a stronger password.';
-  if (/rate limit|too many/i.test(m) || code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit') return 'Too many tries. Please wait a minute and try again.';
-  if (/fetch|network/i.test(m)) return 'No connection to the server. Check your internet.';
-  return m || 'Something went wrong. Please try again.';
-}
-
-/* ---------------------------------------------------------------- the website account: who, their profile, their plan */
-const acct = { user: null, profile: null, checkout: null, bot: null, at: 0, busy: null };
-const acctIn = () => !!(acct.user || siteSession());
-function acctLoad(force) {
-  if (acct.busy) return acct.busy;
-  if (!force && Date.now() - acct.at < 60000) return Promise.resolve();
-  acct.busy = (async () => {
-    try {
-      const db = await sb();
-      const { data } = await db.auth.getSession();
-      acct.user = data && data.session ? data.session.user : null;
-      if (acct.user) {
-        const [p, c, bot] = await Promise.all([
-          db.from('web_users').select('full_name, username, avatar_url, email, plan, plan_expires_at, country, phone, telegram_username, trial_used, created_at, email_confirmed_at, last_sign_in_at, accepted_terms_at, mt5_account, broker, bot_mt5_account, bot_broker').eq('id', acct.user.id).maybeSingle(),
-          db.rpc('web_my_checkout'),
-          db.rpc('web_my_bot'),
-        ]);
-        acct.profile = p && p.data ? p.data : null;
-        acct.checkout = c && c.data && c.data.ok ? c.data : null;
-        if (bot && bot.data && bot.data.ok) acct.bot = bot.data;
-        const l = acct.checkout && acct.checkout.licence;
-        // the plan and its dates for the screens that already show it (Home's plan card)
-        site.licence = l ? { plan: String(l.plan || ''), mt5: String(l.mt5 || ''), starts: Date.parse(l.starts_at), ends: Date.parse(l.expires_at) } : null;
-        site.trialUsed = !!(acct.checkout && acct.checkout.trial_used);
-        if (acct.profile) store.set('rzgs_profile', JSON.stringify(Object.assign({}, readProfile() || {}, acct.profile)));
-      } else {
-        acct.profile = null; acct.checkout = null; acct.bot = null;
-      }
-    } catch (e) { /* what was known stays */ }
-    acct.at = Date.now();
-    acct.busy = null;
-    renderAll();
-  })();
-  return acct.busy;
-}
-async function acctToken() {
-  const db = await sb();
-  const { data } = await db.auth.getSession();
-  return data && data.session ? data.session.access_token : null;
-}
-/** the checkout function (the website's): the bot file, one more VIP account */
-async function checkoutCall(body) {
-  const token = await acctToken();
-  if (!token) return { ok: false, code: 'signed_out' };
-  try {
-    const r = await fetch(CHECKOUT_FN, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: APIKEY, Authorization: 'Bearer ' + token }, body: JSON.stringify(body) });
-    if (body.action === 'file') return r;
-    return await r.json();
-  } catch (e) { return { ok: false, code: 'net' }; }
-}
-async function downloadBotFile(button) {
-  if (button) { button.disabled = true; button.querySelector('span').textContent = 'Downloading...'; }
-  const r = await checkoutCall({ action: 'file' });
-  if (button) { button.disabled = false; button.querySelector('span').textContent = 'Download the bot file'; }
-  if (!r || !r.ok || typeof r.blob !== 'function') { toast('The download did not work. Please try again.'); return; }
-  const name = ((r.headers.get('content-disposition') || '').match(/filename="([^"]+)"/) || [])[1] || 'RZGS-PRO.ex5';
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(await r.blob());
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-  toast('Saved: ' + name);
-}
-
-/* ---------------------------------------------------------------- the bot linked by itself */
-// With the website account, the bot's App Password is known (the dashboard gives it), so the app logs in to the bot
-// by itself: every MT5 account of the plan (VIP: up to 5) goes into this phone's list. A pair that was refused is not
-// tried again (5 wrong App Passwords lock an account for 10 minutes).
-const refusedKey = (mt5, pw) => 'rz_autolink_no_' + mt5 + '_' + String(pw).length + String(pw).slice(-2);
-async function linkLicence(lic) {
-  if (!lic || !lic.mt5) return { ok: false, why: 'none' };
-  const list = Array.isArray(lic.accounts) && lic.accounts.length ? lic.accounts : [{ mt5: lic.mt5, app_password: lic.app_password }];
-  let first = null, why = 'unknown';
-  for (const a of list) {
-    if (!a.mt5 || !a.app_password || store.get(refusedKey(a.mt5, a.app_password))) continue;
-    try {
-      const r = await rpc('app_login', { p_account: Number(a.mt5), p_password: a.app_password });
-      if (r && r.ok) {
-        const entry = { account: String(r.account), token: r.token, symbol: r.symbol || '' };
-        const saved = savedAccounts().filter((x) => String(x.account) !== entry.account);
-        saved.push(entry);
-        keepAccounts(saved);
-        if (!first) first = entry;
-      } else if (r && r.err === 'password') {
-        store.set(refusedKey(a.mt5, a.app_password), '1');
-        why = 'password';
-      } else if (r && r.err === 'locked') why = 'locked';
-    } catch (e) { why = 'net'; }
-  }
-  if (!first) return { ok: false, why };
-  resetWorking();
-  Object.assign(app, { token: first.token, account: first.account, symbol: first.symbol, demo: false, S: null, age: null, online: false, netErr: false,
-                       events: [], kindEvents: {}, oldBars: [], devices: null, polled: false });
-  savedAccount = app.account;
-  store.set('rz_token', app.token); store.set('rz_account', app.account);
-  return { ok: true };
-}
-
-/* ---------------------------------------------------------------- the first open: the logo, then the welcome */
-let welAt = 0, welN = 6;
-const WEL_PAGE = 'app-welcome';
-function showIntro() {
-  hideAll();
-  const el = $('intro');
-  el.hidden = false;
-  document.body.classList.add('no-nav');
-  const splash = $('splash'), wel = $('wel');
-  wel.hidden = true; splash.hidden = false;
-  if (!$('welFrame').getAttribute('src')) $('welFrame').setAttribute('src', WEL_PAGE);   // it loads behind the logo
-  splash.classList.remove('out'); void splash.offsetWidth; splash.classList.add('in');
-  setTimeout(() => {
-    splash.classList.add('out');
-    setTimeout(() => { splash.hidden = true; showWelcome(); }, reduced() ? 0 : 420);
-  }, reduced() ? 300 : 1500);
-  syncTrap();
-}
-function showWelcome() {
-  const wel = $('wel'), f = $('welFrame');
-  if (!f.getAttribute('src')) f.setAttribute('src', WEL_PAGE);
-  wel.hidden = false;
-  welAt = 0;
-  paintWelcome();
-}
-function paintWelcome() {
-  const end = welAt >= welN - 1;
-  $('welNext').innerHTML = '<span>' + (end ? 'Get started' : 'Next') + '</span>' + ic(end ? 'arrowRight' : 'chevRight', 18, 2);
-}
-/** the website's own card turn: the page in the frame turns to the next part, and says which one is in front */
-function welcomeGo(dir) {
-  const f = $('welFrame');
-  if (f && f.contentWindow) f.contentWindow.postMessage({ type: 'rzgs-welcome-go', dir }, location.origin);
-}
-addEventListener('message', (e) => {
-  if (e.origin !== location.origin || !e.data || e.data.type !== 'rzgs-welcome') return;
-  if (e.data.n) welN = e.data.n;
-  if (e.data.at != null && e.data.at !== welAt) { welAt = e.data.at; paintWelcome(); }
-});
-function welcomeDone() {
-  store.set('rz_intro_seen', '1');
-  $('welFrame').setAttribute('src', 'about:blank');   // its drawings stop
-  $('welFrame').removeAttribute('src');
-  showAcct('choose');
-}
-
-/* ---------------------------------------------------------------- the account screen: log in, sign up, set up the bot */
-const acctUi = { view: 'choose', msg: null, busy: false, fromApp: false };
-function hideAll() {
-  for (const id of ['intro', 'acct', 'login']) $(id).hidden = true;
-}
-function showAcct(view, o) {
-  o = o || {};
-  if (o.fromApp != null) acctUi.fromApp = o.fromApp;
-  clearInterval(timer); timer = 0;
-  if (page) { page = null; $('page').hidden = true; }
-  if (sheet) closeSheet('silent');
-  hideAll();
-  $('main').hidden = true;
-  acctUi.view = view; acctUi.msg = o.msg || null; acctUi.busy = false;
-  const el = $('acct');
-  el.hidden = false;
-  document.body.classList.add('no-nav');
-  drawAcct(true);
-  el.querySelector('.body').scrollTop = 0;
-  syncTrap();
-}
-function backToAppFromAcct() {
-  acctUi.fromApp = false;
-  $('acct').hidden = true;
-  if (app.token || app.demo) enter(); else showAcct('choose');
-}
-const pwRules = (p) => [
-  ['8 to 15 characters', p.length >= 8 && p.length <= 15],
-  ['An upper and a lower case letter', /[a-z]/.test(p) && /[A-Z]/.test(p)],
-  ['A number', /[0-9]/.test(p)],
-  ['A special character, like ! @ # $', /[^A-Za-z0-9]/.test(p)],
-];
-const GOOGLE_G = '<svg class="g-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.8 3.6-4.9 6.7-4.9z"/></svg>';
-function acctHead(title, lead, back) {
-  return '<div class="ac-top">' + (back ? '<button type="button" class="back ac-back" data-ac="' + back + '" aria-label="Back">' + ic('arrowLeft', 24, 2) + '</button>' : '<span></span>') +
-    '<img class="ac-logo" src="assets/logo-192.png" alt="RZGS-PRO" width="44" height="44"></div>' +
-    (title ? '<h1 class="ln-title ac-title" data-letters="' + esc(title) + '">' + esc(title) + '</h1>' : '') + (lead ? '<p class="t-callout ln-lead">' + lead + '</p>' : '');
-}
-const acMsg = () => '<p class="err' + (acctUi.msg && acctUi.msg.ok ? ' ok' : '') + '" id="acMsg" role="alert">' + esc(acctUi.msg ? acctUi.msg.text : '') + '</p>';
-function acctView() {
-  const v = acctUi.view;
-  if (v === 'loading') return '<div class="ac-wait"><img class="ac-logo ac-logo--big" src="assets/logo-192.png" alt="" width="72" height="72"><p class="t-callout"><i class="spin" aria-hidden="true"></i> Opening your account...</p></div>';
-  if (v === 'choose') {
-    return acctHead('Welcome to RZGS-PRO', 'Your gold bot and your account, in one app. Log in or create your account.', acctUi.fromApp ? 'to-app' : 'to-welcome') +
-      '<div class="ac-stack">' +
-      '<button type="button" class="btn ac-google" data-ac="google">' + GOOGLE_G + '<span>Continue with Google</span></button>' +
-      '<button type="button" class="btn primary" data-ac="go-signup">' + ic('mail', 18, 2) + '<span>Sign up with email</span></button>' +
-      '<button type="button" class="btn ghost" data-ac="go-signin"><span>Log in</span></button>' +
-      '<p class="ac-or"><span>or</span></p>' +
-      '<button type="button" class="btn ghost" data-ac="mt5">' + ic('key', 18, 2) + '<span>Log in with MT5 instead</span></button>' +
-      '<button type="button" class="btn plain" data-ac="demo">' + ic('play', 18, 2) + '<span>Try the demo</span></button>' +
-      '</div><p class="t-small center ac-legal">By continuing you agree to our <a href="terms" target="_blank" rel="noopener">Terms</a> and <a href="privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>';
-  }
-  if (v === 'home' || v === 'plans' || v === 'setup') return dashHtml('acct');
-  return '';
-}
-function drawAcct(playing) {
-  const box = $('acctContent');
-  if (playing) box.innerHTML = acctView(); else morph(box, acctView());
-  if (playing) rise(box);
-  settle($('acct'), playing);
-}
-function acctSay(text, ok) {
-  acctUi.msg = text ? { text, ok: !!ok } : null;
-  const m = $('acMsg');
-  if (m) { m.textContent = text || ''; m.classList.toggle('ok', !!ok); }
-}
-/* ---------------------------------------------------------------- log in, sign up, a new password: the website's own pages */
-// The owner (16 Dec 2026): "the login, sign up and reset password like in the website". app.html shows login, signup and
-// reset-password as they are (their card, steps, referral code, email code and motion), full size with a way back; the
-// page leaves out the website's bar there (html.in-app) and tells the app once someone is in (auth.js), and the app
-// opens again with the account.
-const VERIFY_KEY = 'rzgs_verify_email';          // the website's own key: a sign-up waiting for its email code
-const waitingCode = () => { try { const e = sessionStorage.getItem(VERIFY_KEY); return e && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? e : ''; } catch (x) { return ''; } };
-function openAuth(name) {
-  let el = $('authf');
-  if (!el) {
-    el = document.createElement('div');
-    el.id = 'authf';
-    el.className = 'store authf';
-    el.setAttribute('role', 'dialog');
-    el.setAttribute('aria-label', 'Your RZGS-PRO account');
-    el.innerHTML = '<iframe title="Your RZGS-PRO account"></iframe><button type="button" class="store-x" aria-label="Back">' + ic('arrowLeft', 22, 2) + '</button>';
-    document.body.append(el);
-    el.querySelector('.store-x').addEventListener('click', closeAuth);
-  }
-  el.querySelector('iframe').src = name;
-  el.hidden = false;
-  document.body.classList.add('in-store');
-}
-function closeAuth() {
-  const el = $('authf');
-  if (!el || el.hidden) return;
-  el.hidden = true;
-  el.querySelector('iframe').src = 'about:blank';
-  document.body.classList.remove('in-store');
-}
-addEventListener('message', (e) => {
-  if (e.origin !== location.origin || !e.data || e.data.type !== 'rzgs-auth') return;
-  if (e.data.open && /^https?:\/\//.test(e.data.open)) openUrl(e.data.open);
-  if (e.data.signedIn) { closeAuth(); location.replace(location.pathname); }   // the app opens again, with the account
-});
-function googleDemo() {
-  openSheet('google', () => ({ title: 'Google sign-in is coming soon', html:
-    '<div class="ac-mail">' + GOOGLE_G.replace('g-logo', 'g-logo g-logo--big') + '</div>' +
-    '<p class="sheet-text">Signing in with Google will be ready soon. For now, sign up or log in with your email: it takes a minute.</p>' +
-    '<div class="btns">' + btn('Close', { kind: 'ghost', act: 'sheet-cancel' }) + btn('Use my email', { act: 'ac-google-email' }) + '</div>' }), { focus: '[data-act="ac-google-email"]' });
-}
-
-/** signed in on the website: the bot links by itself if it can, otherwise the set-up guide or the plans */
-async function acctStart() {
-  showAcct('loading');
-  await acctLoad(true);
-  if (!acct.user) { showAcct('choose'); return; }
-  const lic = acct.checkout && acct.checkout.licence;
-  if (lic) {
-    const r = await linkLicence(lic);
-    if (r.ok) { enter(); toast('Welcome' + (acct.profile && acct.profile.full_name ? ', ' + String(acct.profile.full_name).split(/\s+/)[0] : '') + '. Your bot is linked.'); return; }
-    acctUi.linkWhy = r.why;
-  }
-  showAcct('home');
-}
-function guideSteps(lic, compact) {
-  const acc = lic && lic.mt5 ? '#' + lic.mt5 : 'your MT5 account';
-  const steps = [
-    ['download', 'Download your bot file', 'One file for your plan. Keep it on the computer or VPS where MT5 runs.', lic ? btn('Download the bot file', { kind: 'secondary', act: 'ac-file', icon: 'download', cls: 'wide' }) : ''],
-    ['fileText', 'Put it in MT5', 'In MT5: File, Open Data Folder, MQL5, Experts. Put the file there, then restart MT5.', ''],
-    ['globe', 'Allow the app link', 'Tools, Options, Expert Advisors: tick "Allow WebRequest for listed URL" and add this address:',
-      '<p class="ac-url"><code>' + BOT_SERVER + '</code>' + btn('Copy', { kind: 'ghost', size: 'sm', act: 'ac-copy', arg: BOT_SERVER }) + '</p>'],
-    ['candles', 'Open a gold chart', 'Open an XAUUSD chart on ' + esc(acc) + ' and drag the bot onto it.', ''],
-    ['key', 'Type your two passwords', 'In the bot\'s Inputs: your Bot Password and your App Password' + (compact ? '.' : ' (below).'), ''],
-    ['play', 'Turn on Algo Trading', 'The button at the top of MT5. The bot starts and reports to this app.', ''],
-  ];
-  return '<ol class="ac-steps">' + steps.map(([i, t, x, extra], k) => '<li class="card ac-step"><span class="ac-step-n">' + (k + 1) + '</span>' +
-    '<div class="ac-step-main"><p class="ac-step-t">' + ic(i, 18, 2) + '<span>' + esc(t) + '</span></p><p class="t-caption">' + esc(x) + '</p>' + extra + '</div></li>').join('') + '</ol>';
-}
-const shownKeys = {};
-function secretRow(label, value, key) {
-  const on = !!shownKeys[key];
-  return '<div class="ac-key"><span class="ac-key-l">' + esc(label) + '</span><code class="ac-key-v' + (on ? ' is-shown' : '') + '">' + esc(on ? value : '•'.repeat(12)) + '</code>' +
-    '<button type="button" class="ac-key-b" data-act="ac-eye" data-arg="' + esc(key) + '" aria-label="' + (on ? 'Hide' : 'Show') + ' ' + esc(label) + '" aria-pressed="' + on + '">' + ic(on ? 'eyeOff' : 'eye', 18, 1.8) + '</button>' +
-    '<button type="button" class="ac-key-b ac-key-copy" data-act="ac-copy" data-arg="' + esc(value) + '">Copy</button></div>';
-}
-async function acctLinkNow() {
-  const lic = acct.checkout && acct.checkout.licence;
-  if (!lic) return;
-  acctUi.busy = true; drawAcct(false);
-  for (const a of (lic.accounts || [lic])) store.set(refusedKey(a.mt5, a.app_password), null);   // try again on request
-  const r = await linkLicence(lic);
-  acctUi.busy = false;
-  if (r.ok) { enter(); toast('Your bot is linked.'); return; }
-  acctUi.linkWhy = r.why;
-  acctUi.msg = { text: r.why === 'password' ? 'The App Password did not match. Use "Use MT5 login" with the one in your bot.' : r.why === 'net' ? 'No connection to the server. Check your internet.' : 'Your bot has not reported yet. Follow the steps in Tasks, then try again.', ok: false };
-  drawAcct(false);
-}
-async function acctLogout() {
-  try { const db = await sb(); await db.auth.signOut(); } catch (e) {}
-  acct.user = null; acct.profile = null; acct.checkout = null; acct.bot = null; site.licence = null;
-  store.set('rzgs_profile', null);
-  if (!$('main').hidden || app.token) { toast('Logged out of your RZGS-PRO account. The bot stays linked.'); renderAll(); return; }
-  showAcct('choose');
-}
-
-// the account screen's taps and forms
-$('acct').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-ac]');
-  if (!b) return;
-  const a = b.getAttribute('data-ac');
-  if (a === 'to-welcome') { $('acct').hidden = true; showIntro(); }
-  else if (a === 'to-app') backToAppFromAcct();
-  else if (a === 'to-choose') showAcct('choose');
-  else if (a === 'go-signin') openAuth('login');
-  else if (a === 'go-signup') openAuth('signup');
-  else if (a === 'google') googleDemo();
-  else if (a === 'mt5') { $('acct').hidden = true; showLogin(''); }
-  else if (a === 'demo') { $('acct').hidden = true; startDemo(); }
-});
-
-/* ---------------------------------------------------------------- the plans and the checkout: the website's own, in the app */
-// app-store.html shows the website's plans pop-up and checkout box full screen over the app; when it closes, the app
-// asks for the account again (a new plan, a bot ready to download). The same steps, prices and payments as the website.
-function openStore(q) {
-  let el = $('store');
-  if (!el) {
-    el = document.createElement('div');
-    el.id = 'store';
-    el.className = 'store';
-    el.setAttribute('role', 'dialog');
-    el.setAttribute('aria-label', 'Plans and checkout');
-    el.innerHTML = '<iframe title="Plans and checkout"></iframe><button type="button" class="store-x" aria-label="Close the plans">' + ic('x', 22, 2) + '</button>';
-    document.body.append(el);
-    el.querySelector('.store-x').addEventListener('click', closeStore);
-  }
-  el.querySelector('iframe').src = 'app-store' + (q || '#plans');
-  el.classList.remove('is-shown');
-  el.hidden = false;
-  document.body.classList.add('in-store');
-}
-async function closeStore() {
-  const el = $('store');
-  if (!el || el.hidden) return;
-  el.hidden = true;
-  el.querySelector('iframe').src = 'about:blank';
-  document.body.classList.remove('in-store');
-  await acctLoad(true);
-  if (!$('acct').hidden && !app.token && acctUi.view !== 'home') acctStart();
-}
-addEventListener('message', (e) => {
-  if (e.origin !== location.origin || !e.data || e.data.type !== 'rzgs-store') return;
-  // the plans or the checkout box is up: it has its own close button, so the app's one goes
-  if (e.data.shown && $('store')) $('store').classList.add('is-shown');
-  if (e.data.open && /^https?:\/\//.test(e.data.open)) openUrl(e.data.open);
-  if (e.data.done) closeStore();
-  else if (e.data.changed) acctLoad(true);
-});
-
-/* ---------------------------------------------------------------- Settings: the account's pages */
-function acctCard() {
-  const p = acct.profile || readProfile() || {}, u = acct.user;
-  const name = String(p.full_name || p.username || (u && u.email) || 'Your account').trim();
-  const pic = /^https:\/\/zaziizzsbytkdlatoutv\.supabase\.co\/storage\/v1\/object\/public\/avatars\//.test(String(p.avatar_url || '')) ? p.avatar_url : '';
-  const l = acct.checkout && acct.checkout.licence;
-  const plan = l ? (PLAN_INFO[l.plan] ? PLAN_INFO[l.plan].name : l.plan) : null;
-  return '<button type="button" class="card profile acct-card" data-key="acct-card" data-act="page" data-arg="dash" aria-label="My account">' +
-    '<span class="avatar">' + (pic ? '<img src="' + esc(pic) + '" alt="" width="68" height="68">' : '<span class="acct-initial">' + esc(name.charAt(0).toUpperCase()) + '</span>') + '</span>' +
-    '<span class="profile-main"><span class="profile-name">' + esc(name) + '</span><span class="t-caption">' + esc(p.email || (u && u.email) || '') + '</span>' +
-    '<span style="margin-top:4px">' + chip(plan ? plan + ' plan' : 'No plan yet', l && l.plan === 'vip' ? 'vip' : plan ? 'accent' : 'neutral') + '</span></span>' + ic('chevRight', 22, 2, 'row-chev') + '</button>';
-}
-function acctGroup() {
-  if (app.demo) return '';
-  if (!acctIn()) {
-    return group([row({ icon: 'user', label: 'Log in to your RZGS-PRO account', sub: 'Your profile, plan, payments and bot files, here in the app', act: 'ac-open' })], 'Account', 'g-acct');
-  }
-  const l = acct.checkout && acct.checkout.licence;
-  return acctCard() + group([
-    row({ icon: 'user', label: 'Edit profile', sub: 'Photo, name, about you, links', act: 'page', arg: 'me' }),
-    row({ icon: 'crown', label: 'Subscription', value: l ? (PLAN_INFO[l.plan] ? PLAN_INFO[l.plan].name : l.plan) : 'No plan', act: 'page', arg: 'plan' }),
-    row({ icon: 'key', label: 'My bot', sub: 'Bot Password, App Password, bot file' + (l && l.plan === 'vip' ? ', your MT5 accounts' : ''), act: 'page', arg: 'mybot' }),
-    row({ icon: 'mail', label: 'Email', value: (acct.user && acct.user.email) || '', act: 'page', arg: 'email' }),
-    row({ icon: 'lock', label: 'Account password', sub: 'For the website and this app', act: 'page', arg: 'sitepw' }),
-    row({ icon: 'notebook', label: 'Set-up guide', sub: 'From the bot file to a running bot', act: 'page', arg: 'guide' }),
-  ], 'Account', 'g-acct');
-}
-// Edit profile, as the dashboard's box (auth.js wireEditProfile): the photo, the name, a few words, the country, the
-// phone and Telegram, the social links and the trading account. Saved in the account's own details (the website's
-// web_users copy follows), the photo in the "avatars" storage folder named after the person's id.
-const COUNTRY_CODES = 'AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW';
-let countryList = null;
-function countries() {
-  if (countryList) return countryList;
-  try {
-    const names = new Intl.DisplayNames(['en'], { type: 'region' });
-    countryList = COUNTRY_CODES.split(' ').map((c) => names.of(c)).filter((n) => n && n.length > 2).sort((x, y) => x.localeCompare(y));
-  } catch (e) { countryList = ['Cambodia', 'Thailand', 'Vietnam', 'Indonesia', 'Malaysia', 'India', 'Türkiye', 'Brazil', 'United Kingdom', 'United States', 'Other']; }
-  return countryList;
-}
-function pgMe() {
-  const v = (k) => acctStored(k), socials = v('socials') || {}, pic = acctPic(), about = String(v('about') || '');
-  const f = (id, label, value, o) => { o = o || {}; return '<div class="field-l"><label class="t-label" for="' + id + '">' + label + (o.req ? ' <span class="req" aria-hidden="true">*</span>' : o.opt ? ' <span class="t-small">(optional)</span>' : '') + '</label>' +
-    (o.pre ? '<div class="prebox"><span aria-hidden="true">' + o.pre + '</span>' : '') +
-    '<input class="input" id="' + id + '" value="' + esc(value || '') + '"' + (o.mode ? ' inputmode="' + o.mode + '"' : '') + (o.type ? ' type="' + o.type + '"' : '') + ' autocomplete="' + (o.auto || 'off') + '"' +
-    (o.hint ? ' placeholder="' + esc(o.hint) + '"' : '') + ' maxlength="' + (o.max || 60) + '" autocapitalize="' + (o.cap || 'none') + '" spellcheck="false"' + (ui.meErr && ui.meErr[id] ? ' aria-invalid="true"' : '') + '>' +
-    (o.pre ? '</div>' : '') + (ui.meErr && ui.meErr[id] ? '<p class="err">' + esc(ui.meErr[id]) + '</p>' : '') + '</div>'; };
-  const cs = countries(), mine = String(v('country') || '');
-  return { title: 'Edit profile', body:
-    '<div class="card pad form" data-key="me-pic"><p class="t-label">Profile picture</p><div class="me-pic">' + acctAvatar(72) +
-      '<div class="me-pic-acts">' + btn(ui.picBusy ? 'Saving...' : pic ? 'Change photo' : 'Upload a photo', { kind: 'secondary', size: 'sm', act: 'me-photo', icon: 'userPlus', busy: ui.picBusy }) +
-      (pic ? btn('Remove', { kind: 'ghost', size: 'sm', act: 'me-photo-del', disabled: ui.picBusy }) : '') + '</div></div>' +
-      '<input type="file" id="mePhoto" accept="image/jpeg,image/png,image/webp" hidden data-own>' +
-      '<p class="t-small">JPG, PNG or WebP. Saved as soon as you pick it.</p>' + (ui.picMsg ? '<p class="err' + (ui.picMsg.ok ? ' ok' : '') + '" role="status">' + esc(ui.picMsg.text) + '</p>' : '') + '</div>' +
-    '<div class="card pad form" data-key="me">' +
-    f('meName', 'Full name', v('full_name'), { auto: 'name', req: true, cap: 'words', max: 100 }) +
-    f('meUser', 'Username', v('username'), { auto: 'username', req: true, hint: 'e.g. goldtrader', max: 24 }) +
-    '<div class="field-l"><label class="t-label" for="meAbout">About you <span class="t-small">(optional)</span></label><textarea class="input" id="meAbout" rows="3" maxlength="160" placeholder="Describe your trading journey in a few words">' + esc(about) + '</textarea>' +
-      '<p class="t-small me-count" id="meCount" data-own>' + about.length + ' / 160</p></div>' +
-    '<div class="field-l"><label class="t-label" for="meCountry">Country <span class="req" aria-hidden="true">*</span></label><select class="input" id="meCountry" autocomplete="country-name"' + (ui.meErr && ui.meErr.meCountry ? ' aria-invalid="true"' : '') + '>' +
-      '<option value="">Choose your country</option>' + (mine && !cs.includes(mine) ? '<option selected>' + esc(mine) + '</option>' : '') +
-      cs.map((c) => '<option' + (c === mine ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select>' + (ui.meErr && ui.meErr.meCountry ? '<p class="err">' + esc(ui.meErr.meCountry) + '</p>' : '') + '</div>' +
-    f('mePhone', 'Phone number', v('phone'), { mode: 'tel', type: 'tel', auto: 'tel', opt: true, hint: '+855 12 345 678', max: 24 }) +
-    f('meTg', 'Telegram', v('telegram_username'), { opt: true, pre: '@', max: 33 }) +
-    '<p class="t-label me-group">Social links</p><p class="t-small">Type your name there, or paste the link to your page.</p>' +
-    Object.keys(SOCIAL).map((k) => f('meS_' + k, SOCIAL[k].name, socials[k] || '', { opt: true, max: 200 })).join('') +
-    '<p class="t-label me-group">Trading account</p><p class="t-small">We use these details to set up your license.</p>' +
-    f('meMt5', 'MT5 account number', v('mt5_account'), { mode: 'numeric', opt: true, max: 18 }) +
-    f('meBroker', 'Broker', v('broker'), { opt: true, max: 60, cap: 'words' }) +
-    '<p class="err' + (ui.meMsg && ui.meMsg.ok ? ' ok' : '') + '" role="alert">' + esc(ui.meMsg ? ui.meMsg.text : '') + '</p>' +
-    btn(ui.meBusy ? 'Saving...' : 'Save my profile', { act: 'me-save', cls: 'wide', busy: ui.meBusy }) + '</div>' };
-}
-async function saveMe() {
-  const v = (id) => ($(id) ? $(id).value.trim() : '');
-  const name = v('meName'), user = v('meUser'), country = v('meCountry'), phone = v('mePhone'), tgName = v('meTg').replace(/^@/, ''), mt5 = v('meMt5');
-  const err = {};
-  if (name.length < 2) err.meName = 'Enter your full name.'; else if (name.length > 100) err.meName = 'Use 100 characters or fewer.';
-  if (user.length < 3) err.meUser = 'Use at least 3 characters.'; else if (user.length > 24) err.meUser = 'Use 24 characters or fewer.'; else if (!/^[A-Za-z0-9_]+$/.test(user)) err.meUser = 'Use only letters, numbers and underscores (_).';
-  if (!country) err.meCountry = 'Choose your country.';
-  if (phone && !(/^[+\d][\d\s().-]*$/.test(phone) && phone.replace(/\D/g, '').length >= 6 && phone.replace(/\D/g, '').length <= 15)) err.mePhone = 'Enter a valid phone number with country code, like +855 12 345 678.';
-  if (tgName && !/^[A-Za-z0-9_]{5,32}$/.test(tgName)) err.meTg = 'A Telegram username has 5 to 32 letters, numbers or underscores.';
-  if (mt5 && !/^\d{5,18}$/.test(mt5.replace(/\s/g, ''))) err.meMt5 = 'An MT5 account number has 5 or more digits.';
-  const socials = {};
-  for (const k of Object.keys(SOCIAL)) { const url = socialLink(k, v('meS_' + k)); if (url === null) err['meS_' + k] = 'Type your ' + SOCIAL[k].name + ' name, or paste the link to your page.'; else socials[k] = url; }
-  ui.meErr = err;
-  if (Object.keys(err).length) { ui.meMsg = { text: 'Please check the fields marked above.', ok: false }; renderPage(false); const first = $(Object.keys(err)[0]); if (first) first.focus(); return; }
-  const fields = { full_name: name, username: user, country, phone, telegram_username: tgName, about: v('meAbout').slice(0, 160), socials, mt5_account: mt5.replace(/\D/g, ''), broker: v('meBroker') };
-  ui.meBusy = true; ui.meMsg = null; renderPage(false);
-  try {
-    const db = await sb();
-    const { data, error } = await db.auth.updateUser({ data: fields });
-    ui.meBusy = false;
-    if (error) { ui.meMsg = { text: authWords(error), ok: false }; renderPage(false); return; }
-    if (data && data.user) acct.user = data.user;
-    acct.profile = Object.assign({}, acct.profile || {}, fields);
-    store.set('rzgs_profile', JSON.stringify(Object.assign({}, readProfile() || {}, { full_name: fields.full_name, username: fields.username })));
-    ui.meMsg = { text: 'Profile saved.', ok: true };
-    renderPage(false);
-    acctLoad(true);
-  } catch (e) { ui.meBusy = false; ui.meMsg = { text: authWords(e), ok: false }; renderPage(false); }
-}
-/** the photo: cut to a centred square of 320 px (a phone photo is several MB), one file kept in the person's folder */
-async function squarePhoto(file) {
-  let src;
-  try { src = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
-  catch (e) { src = await new Promise((ok, no) => { const img = new Image(); img.onload = () => ok(img); img.onerror = no; img.src = URL.createObjectURL(file); }); }
-  const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height, side = Math.min(w, h);
-  const cv = document.createElement('canvas');
-  cv.width = 320; cv.height = 320;
-  cv.getContext('2d').drawImage(src, (w - side) / 2, (h - side) / 2, side, side, 0, 0, 320, 320);
-  return new Promise((ok) => cv.toBlob(ok, 'image/jpeg', 0.86));
-}
-async function savePhoto(file) {
-  if (!acct.user) return;
-  if (file && !/^image\/(jpeg|png|webp)$/.test(file.type)) { ui.picMsg = { text: 'Choose a JPG, PNG or WebP picture.', ok: false }; renderPage(false); return; }
-  ui.picBusy = true; ui.picMsg = null; renderPage(false);
-  const uid = acct.user.id;
-  try {
-    const db = await sb();
-    let url = '', keep = '';
-    if (file) {
-      let photo = null;
-      try { photo = await squarePhoto(file); } catch (e) { /* not a picture the browser can read */ }
-      if (!photo) { ui.picBusy = false; ui.picMsg = { text: "We couldn't read this picture. Try another one.", ok: false }; renderPage(false); return; }
-      keep = uid + '/avatar-' + Date.now() + '.jpg';
-      const up = await db.storage.from('avatars').upload(keep, photo, { contentType: 'image/jpeg', cacheControl: '31536000' });
-      if (up.error) { ui.picBusy = false; ui.picMsg = { text: navigator.onLine ? "We couldn't save the picture. Please try again." : "You're offline. Check your connection and try again.", ok: false }; renderPage(false); return; }
-      url = AVATAR_DIR + keep;
-    }
-    const { data, error } = await db.auth.updateUser({ data: { avatar_url: url } });
-    ui.picBusy = false;
-    if (error) { ui.picMsg = { text: authWords(error), ok: false }; renderPage(false); return; }
-    if (data && data.user) acct.user = data.user;
-    acct.profile = Object.assign({}, acct.profile || {}, { avatar_url: url });
-    store.set('rzgs_profile', JSON.stringify(Object.assign({}, readProfile() || {}, { avatar_url: url })));
-    ui.picMsg = { text: file ? 'Profile picture saved.' : 'Profile picture removed.', ok: true };
-    renderPage(false);
-    try {                                                          // older pictures go (a leftover does no harm)
-      const { data: files } = await db.storage.from('avatars').list(uid);
-      const old = (files || []).map((x) => uid + '/' + x.name).filter((p) => p !== keep);
-      if (old.length) await db.storage.from('avatars').remove(old);
-    } catch (e) {}
-  } catch (e) { ui.picBusy = false; ui.picMsg = { text: authWords(e), ok: false }; renderPage(false); }
-}
-function pgEmail() {
-  const now = (acct.user && acct.user.email) || '';
-  return { title: 'Email', body: '<div class="card pad form" data-key="email">' +
-    '<div class="field-l"><span class="t-label">Your email now</span><p class="fact"><b>' + esc(now) + '</b></p></div>' +
-    '<div class="field-l"><label class="t-label" for="emNew">New email</label><input class="input" id="emNew" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false"></div>' +
-    '<div class="field-l"><label class="t-label" for="emPw">Your account password</label><input class="input" id="emPw" type="password" autocomplete="current-password"></div>' +
-    '<div class="ts-slot" id="emTs" data-own></div>' +
-    '<p class="err' + (ui.emMsg && ui.emMsg.ok ? ' ok' : '') + '" role="alert">' + esc(ui.emMsg ? ui.emMsg.text : '') + '</p>' +
-    btn(ui.emBusy ? 'Saving...' : 'Change my email', { act: 'em-save', cls: 'wide', busy: ui.emBusy }) + '</div>' +
-    '<p class="t-caption center" style="padding:0 8px">We send a link to the new email. Your email changes once it is opened.</p>' };
-}
-async function saveEmail() {
-  const next = ($('emNew') ? $('emNew').value.trim() : '').toLowerCase(), pw = $('emPw') ? $('emPw').value : '';
-  const now = ((acct.user && acct.user.email) || '').toLowerCase();
-  const e = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(next) ? 'Type the new email.' : next === now ? 'This is already your email.' : !pw ? 'Type your account password.' : null;
-  if (e) { ui.emMsg = { text: e, ok: false }; renderPage(false); return; }
-  ui.emBusy = true; ui.emMsg = null; renderPage(false);
-  try {
-    const db = await sb();
-    const captcha = await captchaToken($('emTs'));
-    const check = await db.auth.signInWithPassword({ email: now, password: pw, options: captcha ? { captchaToken: captcha } : {} });
-    if (check.error) { ui.emBusy = false; ui.emMsg = { text: check.error.code === 'invalid_credentials' ? 'Wrong password.' : authWords(check.error), ok: false }; renderPage(false); return; }
-    const { error } = await db.auth.updateUser({ email: next }, { emailRedirectTo: location.origin + location.pathname.replace(/\/[^/]*$/, '/') + 'app' });
-    ui.emBusy = false;
-    if (error) { ui.emMsg = { text: error.code === 'email_exists' ? 'This email is used by another account.' : authWords(error), ok: false }; renderPage(false); return; }
-    ui.emMsg = { text: 'Done. Open the link we sent to ' + next + ' to finish.', ok: true };
-    if ($('emPw')) $('emPw').value = '';
-    renderPage(false);
-  } catch (x) { ui.emBusy = false; ui.emMsg = { text: authWords(x), ok: false }; renderPage(false); }
-}
-function pgSitePw() {
-  const f = (id, label, auto) => '<div class="field-l"><label class="t-label" for="' + id + '">' + label + '</label><input class="input" id="' + id + '" type="password" autocomplete="' + auto + '"></div>';
-  return { title: 'Account password', body: '<div class="card pad form" data-key="sitepw">' + f('spOld', 'Current password', 'current-password') + f('spNew', 'New password', 'new-password') + f('spNew2', 'New password again', 'new-password') +
-    '<ul class="ac-rules" data-own>' + pwRules('').map(([w]) => '<li>' + esc(w) + '</li>').join('') + '</ul>' +
-    '<div class="ts-slot" id="spTs" data-own></div>' +
-    '<p class="err' + (ui.spMsg && ui.spMsg.ok ? ' ok' : '') + '" role="alert">' + esc(ui.spMsg ? ui.spMsg.text : '') + '</p>' +
-    btn(ui.spBusy ? 'Saving...' : 'Change my password', { act: 'sp-save', cls: 'wide', busy: ui.spBusy }) + '</div>' +
-    '<p class="t-caption center" style="padding:0 8px">This is the password of your RZGS-PRO account (website and app). The bot\'s App Password is changed in Change app password.</p>' };
-}
-async function saveSitePw() {
-  const old = $('spOld') ? $('spOld').value : '', p = $('spNew') ? $('spNew').value : '', p2 = $('spNew2') ? $('spNew2').value : '';
-  const e = !old ? 'Type your current password.' : !pwRules(p).every(([, ok]) => ok) ? 'The new password needs: ' + pwRules(p).filter(([, ok]) => !ok).map(([w]) => w.toLowerCase()).join(', ') + '.'
-    : p === old ? 'The new password must be different.' : p2 !== p ? 'The two new passwords are not the same.' : null;
-  if (e) { ui.spMsg = { text: e, ok: false }; renderPage(false); return; }
-  ui.spBusy = true; ui.spMsg = null; renderPage(false);
-  try {
-    const db = await sb();
-    const email = (acct.user && acct.user.email) || '';
-    const captcha = await captchaToken($('spTs'));
-    const check = await db.auth.signInWithPassword({ email, password: old, options: captcha ? { captchaToken: captcha } : {} });
-    if (check.error) { ui.spBusy = false; ui.spMsg = { text: check.error.code === 'invalid_credentials' ? 'Your current password is not right.' : authWords(check.error), ok: false }; renderPage(false); return; }
-    const { error } = await db.auth.updateUser({ password: p });
-    ui.spBusy = false;
-    ui.spMsg = error ? { text: authWords(error), ok: false } : { text: 'Password changed.', ok: true };
-    if (!error) for (const id of ['spOld', 'spNew', 'spNew2']) if ($(id)) $(id).value = '';
-    renderPage(false);
-  } catch (x) { ui.spBusy = false; ui.spMsg = { text: authWords(x), ok: false }; renderPage(false); }
-}
-function pgPlan() {
-  const l = acct.checkout && acct.checkout.licence, order = acct.checkout && acct.checkout.order;
-  const out = [];
-  if (order) {
-    out.push('<div class="card pad" data-key="order"><p class="t-label">Order #' + esc(order.id) + ' · ' + esc(PLAN_INFO[order.plan] ? PLAN_INFO[order.plan].name : order.plan) + '</p>' +
-      '<p class="t-caption">' + esc(order.stage === 'pay' ? 'Waiting for your payment.' : order.stage === 'review' ? 'Our team is checking it. You get a message soon.' : 'One more step to go.') + '</p>' +
-      '<div class="mt12">' + btn('Continue my order', { act: 'ac-store', arg: '?resume=1', cls: 'wide' }) + '</div></div>');
-  }
-  if (l) {
-    const info = PLAN_INFO[l.plan] || PLAN_INFO.elite, ends = Date.parse(l.expires_at), starts = Date.parse(l.starts_at);
-    const left = Math.max(0, Math.ceil((ends - Date.now()) / DAY_MS)), total = Math.max(1, Math.round((ends - starts) / DAY_MS));
-    out.push('<div class="card pad ac-sub ac-sub--' + esc(l.plan) + '" data-key="sub"><p class="ac-plan-top">' + tile(info.icon, l.plan === 'vip' ? 'vip' : 'accent', 44) +
-      '<span class="ac-plan-name">' + esc(info.name) + ' plan</span>' + chip(left + (left === 1 ? ' day' : ' days') + ' left', left <= 3 ? 'warn' : 'good', { size: 'xs' }) + '</p>' +
-      '<div class="track mt12"><i class="fill" style="--f:' + Math.min(1, left / total).toFixed(3) + ';background:var(--accent)"></i></div>' +
-      '<p class="t-caption mt10">Runs until ' + esc(dateText(ends)) + ' on MT5 account ' + esc(l.mt5) + (Array.isArray(l.accounts) && l.accounts.length > 1 ? ' and ' + (l.accounts.length - 1) + ' more' : '') + '.</p>' +
-      '<ul class="ac-plan-get">' + info.get.map((g) => '<li>' + ic('check', 16, 2) + '<span>' + esc(g) + '</span></li>').join('') + '</ul></div>');
-    out.push(group([
-      row({ icon: 'crown', label: l.plan === 'vip' ? 'See the plans' : 'Upgrade my plan', sub: l.plan === 'vip' ? 'Renew or switch to a year' : 'VIP: any broker, VIP mode, up to 5 accounts', act: 'ac-store', arg: l.plan === 'vip' ? '#plans' : '#vip' }),
-      row({ icon: 'xCircle', label: 'Cancel my plan', sub: 'Asks you twice first', act: 'ac-store', arg: '?cancel=1', danger: true }),
-    ], 'Your plan', 'g-plan'));
-  } else if (!order) {
-    out.push(empty('crown', 'No plan yet', 'Start with 7 free days, or choose Elite or VIP.'));
-    out.push(btn('See the plans', { act: 'ac-store', arg: '#plans', cls: 'wide' }));
-  }
-  out.push('<p class="t-caption center" style="padding:0 8px">Plans are paid by KHQR. The plans and the payment open here, as on the website.</p>');
-  return { title: 'Subscription', body: out.join('') };
-}
-function pgMyBot() {
-  const l = acct.checkout && acct.checkout.licence;
-  if (!l) return { title: 'My bot', body: empty('bot', 'No bot yet', 'Your bot file and passwords come here once you have a plan.') + btn('See the plans', { act: 'ac-store', arg: '#plans', cls: 'wide' }) };
-  const list = Array.isArray(l.accounts) && l.accounts.length ? l.accounts : [{ mt5: l.mt5, bot_password: l.bot_password, main: true }];
-  const vip = l.plan === 'vip', max = l.max_accounts || 5;
-  const out = ['<div class="card pad ac-keys" data-key="keys">' + secretRow('App Password', l.app_password, 'app') +
-    '<p class="t-small">The same App Password on every account. It is also how you log in to a bot in this app.</p></div>'];
-  out.push('<section class="grp" data-key="accts"><h2 class="grp-title">' + (vip ? 'Your MT5 accounts · ' + list.length + ' of ' + max : 'Your MT5 account') + '</h2>' +
-    list.map((a, i) => '<div class="card pad ac-acct"><p class="ac-acct-top"><b>#' + esc(a.mt5) + '</b>' + (a.main && vip ? chip('First', 'vip', { size: 'xs' }) : '') +
-      (a.online != null ? '<span class="ac-acct-state' + (a.online ? ' is-on' : '') + '">' + (a.online ? 'Reporting now' : 'Not reporting') + '</span>' : '') + '</p>' +
-      secretRow('Bot Password', a.bot_password, 'bot' + i) + '</div>').join('') + '</section>');
-  if (vip && list.length < max) {
-    out.push('<div class="card pad form" data-key="vipadd"><p class="t-label">Add an MT5 account · ' + (max - list.length) + ' left</p>' +
-      '<div class="field-l"><label class="t-label" for="vaNo">MT5 login number</label><input class="input" id="vaNo" inputmode="numeric" autocomplete="off" maxlength="14"></div>' +
-      '<div class="field-l"><label class="t-label" for="vaNo2">Type it again</label><input class="input" id="vaNo2" inputmode="numeric" autocomplete="off" maxlength="14"></div>' +
-      '<p class="err' + (ui.vaMsg && ui.vaMsg.ok ? ' ok' : '') + '" role="alert">' + esc(ui.vaMsg ? ui.vaMsg.text : '') + '</p>' +
-      btn(ui.vaBusy ? 'Adding...' : 'Add this account', { kind: 'secondary', act: 'va-add', cls: 'wide', busy: ui.vaBusy }) +
-      '<p class="t-small">Any broker. It stays on your plan once added; to change one, contact us.</p></div>');
-  }
-  out.push(btn('Download the bot file', { act: 'ac-file', icon: 'download', cls: 'wide' }));
-  out.push(row({ icon: 'notebook', label: 'Set-up guide', sub: 'Put it in MT5, step by step', act: 'page', arg: 'guide' }).replace('class="row', 'class="card row'));
-  return { title: 'My bot', body: out.join('') };
-}
-const VA_WORDS = { mt5_bad: 'That is not an MT5 number: 5 to 12 digits.', mt5_mismatch: 'The two numbers are not the same.', mt5_already: 'This MT5 account is already on your plan.',
-  mt5_taken: 'This MT5 account is used on another RZGS-PRO account. If it is yours, contact us.', vip_full: 'All 5 accounts are in use.', not_vip: 'More MT5 accounts come with VIP.',
-  net: 'No connection to the server. Check your internet.', signed_out: 'Please log in to your account again.' };
-async function vipAdd() {
-  const a = ($('vaNo') ? $('vaNo').value : '').replace(/\s+/g, ''), b = ($('vaNo2') ? $('vaNo2').value : '').replace(/\s+/g, '');
-  if (!/^[1-9]\d{4,11}$/.test(a)) { ui.vaMsg = { text: VA_WORDS.mt5_bad, ok: false }; renderPage(false); return; }
-  if (a !== b) { ui.vaMsg = { text: VA_WORDS.mt5_mismatch, ok: false }; renderPage(false); return; }
-  ui.vaBusy = true; ui.vaMsg = null; renderPage(false);
-  const r = await checkoutCall({ action: 'vip_add', mt5: a, confirm: b });
-  ui.vaBusy = false;
-  if (!r.ok) { ui.vaMsg = { text: VA_WORDS[r.code] || 'Something went wrong. Please try again.', ok: false }; renderPage(false); return; }
-  if (acct.checkout && r.licence) acct.checkout.licence = r.licence;
-  for (const id of ['vaNo', 'vaNo2']) if ($(id)) $(id).value = '';
-  ui.vaMsg = { text: 'Added #' + a + '. Its Bot Password is above.', ok: true };
-  renderPage(false);
-  acctLoad(true);
-}
-function pgGuide() {
-  const l = acct.checkout && acct.checkout.licence;
-  return { title: 'Set-up guide', body: '<p class="t-callout" data-key="lead" style="padding:0 4px">From your bot file to a running bot, in six steps. Do them on the computer or VPS where MT5 runs.</p>' +
-    guideSteps(l, true) + (l ? row({ icon: 'key', label: 'Your passwords', sub: 'Bot Password and App Password', act: 'page', arg: 'mybot' }).replace('class="row', 'class="card row') : '') +
-    '<div class="card pad" data-key="tour"><p class="t-label">New to the app?</p><p class="t-caption">A short tour of the five tabs.</p><div class="mt12">' + btn('Show me the app', { kind: 'ghost', act: 'tour', icon: 'play', cls: 'wide' }) + '</div></div>' };
-}
-
-/* ---------------------------------------------------------------- My account: the website's dashboard, in the app */
-// The owner (15 Dec 2026): "the dashboard sends people to the app, and the first app page copies the dashboard: choose
-// a plan, checkout, and more as in the dashboard". The same parts, data and rules as auth.js initDashboard: the profile
-// with today's numbers, the plan's ring, an order under way, the bot and its passwords, the next step, the plan, the
-// seven tasks and the account's activity. It is the first page for someone with no bot linked on this phone, and a page
-// ("My account") inside the app for everyone else.
-const SITE_PLAN = { trial: 'Free trial', elite: 'Elite', vip: 'VIP', diamond: 'Diamond' };
-const SITE_PLAN_DAYS = { trial: 7, elite: 30, vip: 30, diamond: 30 };
-const SITE_PAID = ['elite', 'vip', 'diamond'];
-const PLAN_CHIP = { trial: 'No payment', elite: 'Most popular', vip: 'Any broker' };
-const ORDER_STEPS = { trial: ['broker', 'mt5', 'bot'], elite: ['broker', 'mt5', 'pay', 'bot'], vip: ['mt5', 'pay', 'bot'], diamond: ['mt5', 'pay', 'bot'] };
-const ORDER_LABEL = { broker: 'Broker account', mt5: 'MT5 account', pay: 'Payment', bot: 'Bot delivered' };
-const ORDER_NOTE = { broker: 'Tell us your broker and the email you used there.', mt5: 'Tell us your MT5 account number.', pay: 'Pay with your KHQR code.' };
-const AVATAR_DIR = SB_URL + '/storage/v1/object/public/avatars/';
-const SOCIAL = {
-  facebook: { name: 'Facebook', base: 'https://www.facebook.com/', host: /(^|\.)(facebook\.com|fb\.com)$/i },
-  tiktok: { name: 'TikTok', base: 'https://www.tiktok.com/@', host: /(^|\.)tiktok\.com$/i },
-  youtube: { name: 'YouTube', base: 'https://www.youtube.com/@', host: /(^|\.)(youtube\.com|youtu\.be)$/i },
-  instagram: { name: 'Instagram', base: 'https://www.instagram.com/', host: /(^|\.)instagram\.com$/i },
-};
-/** a social link as the website keeps it: the person's name there or a link to their page; '' empty, null wrong */
-function socialLink(kind, raw) {
-  const text = String(raw || '').trim();
-  if (!text) return '';
-  const name = text.replace(/^@/, '');
-  if (/^[\w.-]{1,64}$/.test(name) && !SOCIAL[kind].host.test(name)) return SOCIAL[kind].base + name;
-  try {
-    const url = new URL(/^https?:\/\//i.test(text) ? text : 'https://' + text);
-    if (SOCIAL[kind].host.test(url.hostname)) { url.protocol = 'https:'; return url.href; }
-  } catch (e) { /* not an address */ }
-  return null;
-}
-const acctStored = (k) => { const p = acct.profile || {}, m = (acct.user && acct.user.user_metadata) || {}; return p[k] || m[k] || ''; };
-const acctPic = () => { const u = String(acctStored('avatar_url') || ''); return acct.user && u.startsWith(AVATAR_DIR + acct.user.id + '/') ? u : ''; };
-const longDay = (v) => new Date(v).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-const shortWhen = (v) => new Date(v).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-/** the plan as the dashboard tells it (auth.js planState) */
-function planNow() {
-  const p = acct.profile || {}, plan = SITE_PLAN[p.plan] ? p.plan : null;
-  if (!plan) return { plan: null, name: 'Not started', status: 'No plan', tone: 'neutral', until: '-', big: '--', sub: 'No plan', frac: 0, left: 0,
-    note: 'Claim your free 7-day trial, or choose a plan. It takes a few minutes, right here, and your bot file is here at the end.' };
-  const ends = p.plan_expires_at ? new Date(p.plan_expires_at) : null;
-  const base = { plan, name: SITE_PLAN[plan], until: ends ? longDay(ends) : 'No end date' };
-  if (!ends) return Object.assign(base, { status: 'Active', tone: 'good', big: 'ON', sub: 'Active', frac: 1, left: 0, note: 'Your plan is active.' });
-  const left = Math.ceil((ends - Date.now()) / DAY_MS), what = plan === 'trial' ? 'free trial' : 'plan';
-  if (left <= 0) return Object.assign(base, { status: 'Expired', tone: 'bad', big: '0', sub: 'Days left', frac: 0, left: 0,
-    note: 'Your ' + what + ' ended on ' + longDay(ends) + '. ' + (plan === 'trial' ? 'Choose a plan' : 'Renew') + ' to keep the bot running.' });
-  const soon = left <= 3;
-  return Object.assign(base, { status: soon ? 'Ends soon' : 'Active', tone: soon ? 'warn' : 'good', big: String(left), sub: left === 1 ? 'Day left' : 'Days left', left,
-    frac: Math.max(0.04, Math.min(1, left / (['vip', 'elite'].includes(plan) && left > 31 ? 365 : SITE_PLAN_DAYS[plan]))),
-    note: soon ? 'Your ' + what + ' ends on ' + longDay(ends) + '. ' + (plan === 'trial' ? 'Choose a plan now to avoid a break.' : 'You can renew it once it has ended.')
-      : 'Your ' + what + ' is valid until ' + longDay(ends) + '.' });
-}
-function acctAvatar(size) {
-  const pic = acctPic(), name = String(acctStored('full_name') || acctStored('username') || 'R').trim();
-  return '<span class="avatar dash-av" style="width:' + size + 'px;height:' + size + 'px">' + (pic ? '<img src="' + esc(pic) + '" alt="" width="' + size + '" height="' + size + '">'
-    : '<span class="acct-initial" style="width:' + size + 'px;height:' + size + 'px">' + esc(name.charAt(0).toUpperCase() || 'R') + '</span>') + '</span>';
-}
-const dashKv = (label, value) => '<div class="dash-kv"><span class="t-small">' + esc(label) + '</span><b>' + esc(value) + '</b></div>';
-const dashLine = (label, value) => '<div class="dash-line"><span class="t-caption">' + esc(label) + '</span><b>' + esc(value) + '</b></div>';
-/** the seven steps to a running bot (the dashboard's Tasks, auth.js renderAwards): only what really happened */
-function dashSteps() {
-  const p = acct.profile || {}, u = acct.user || {}, c = acct.checkout || {}, b = acct.bot || {};
-  const plan = SITE_PLAN[p.plan] ? p.plan : null, paid = SITE_PAID.includes(plan), delivered = !!(plan || c.licence);
-  const missing = [!acctPic() && 'your photo', !acctStored('about') && 'a few words about you', !acctStored('country') && 'your location'].filter(Boolean);
-  const join = (w) => (w.length < 2 ? w.join('') : w.slice(0, -1).join(', ') + ' and ' + w[w.length - 1]);
-  const mt5 = p.bot_mt5_account || (c.licence && c.licence.mt5) || '';
-  const order = c.order && ORDER_STEPS[c.order.plan] && c.order.stage !== 'done' ? c.order : null;
-  const keys = order ? ORDER_STEPS[order.plan] : ORDER_STEPS.trial, checking = !!order && order.stage === 'review';
-  const at = delivered ? keys.length : order ? keys.indexOf(checking ? order.review_from : order.stage) : -1;
-  const subs = keys.map((k, i) => ({ key: k, state: i < at ? 'done' : i === at ? (checking ? 'check' : 'now') : 'todo' }));
-  const connected = !!b.bot;
-  const steps = [
-    { key: 'account', title: 'Account created', done: true, did: 'You joined RZGS-PRO.' },
-    { key: 'email', title: 'Email confirmed', done: !!(p.email_confirmed_at || u.email_confirmed_at), did: 'Your email address is confirmed.', todo: 'Open the link we sent to ' + (u.email || 'your email') + '.' },
-    { key: 'profile', title: 'Profile complete', done: !missing.length, did: 'Your photo, your words and your location are in.', todo: 'Still to add: ' + join(missing) + '.' },
-    { key: 'bot', title: paid ? 'Bot delivered' : 'Free bot delivered', done: delivered, did: 'You have your bot file.',
-      todo: order ? (checking ? 'Our team is checking your details. The next step shows here when it is done.' : 'Pick up where you left off.') : 'A few short steps, right here in the app.' },
-    { key: 'connected', title: 'Bot connected', done: connected, did: mt5 ? 'Your bot reports from MT5 account ' + mt5 + '.' : 'Your bot reports to this app.',
-      todo: delivered ? 'Put the bot on a chart in MT5. It shows here as soon as it runs.' : 'Comes after your bot file is ready.' },
-    { key: 'trade', title: 'First closed trade', done: !!b.traded, did: 'Your bot has closed a trade.',
-      todo: connected ? 'Comes when your bot closes its first trade. Keep MT5 open and online.' : 'Comes after your bot is connected.' },
-    { key: 'paid', title: 'Elite or VIP', done: paid, did: 'You are on a paid plan.', todo: 'Move up to Elite or VIP when you are ready.' },
-  ];
-  return { steps, subs, order, checking, delivered, mt5, done: steps.filter((s) => s.done).length };
-}
-function dashProfile(where) {
-  const p = acct.profile || {}, u = acct.user || {}, st = planNow(), b = acct.bot || {}, known = b.ok === true;
-  const name = String(acctStored('full_name') || acctStored('username') || 'RZGS-PRO member').trim();
-  const handle = acctStored('username') ? '@' + acctStored('username') : (p.email || u.email || '');
-  const ended = st.status === 'Expired';
-  const about = acctStored('about'), joined = p.created_at || u.created_at, steps = dashSteps();
-  const socials = acctStored('socials') || {}, tgName = acctStored('telegram_username');
-  const links = (/^\w{1,32}$/.test(tgName) ? [['Telegram', 'https://t.me/' + tgName]] : [])
-    .concat(Object.keys(SOCIAL).filter((k) => socials[k]).map((k) => [SOCIAL[k].name, socialLink(k, socials[k])])).filter(([, url]) => url);
-  const n = (v) => (known ? String(v || 0) : '-');
-  return '<section class="card dash-prof" data-key="d-prof">' +
-    '<div class="dp-id">' + acctAvatar(64) + '<div class="dp-who"><p class="dp-name">' + esc(name) + '</p><p class="t-caption dp-handle">' + esc(handle) + '</p>' +
-      chip(st.plan ? st.name + (ended ? ' ended' : '') : 'No plan', !st.plan || ended ? 'neutral' : st.plan === 'vip' ? 'vip' : 'accent', { size: 'xs' }) + '</div></div>' +
-    '<dl class="dp-stats">' + [['Days left', String(st.left || 0)], ['TP hits', n(b.tp_today)], ['Baskets', n(b.baskets_today)], ['Cycles', n(b.cycles_today)]]
-      .map(([l, v]) => '<div><dt>' + l + '</dt><dd>' + esc(v) + '</dd></div>').join('') + '</dl>' +
-    '<p class="t-small dp-today">TP hits, baskets and cycles are today\'s.</p>' +
-    '<div class="dp-acts">' + btn('Edit profile', { kind: 'ghost', act: 'page', arg: 'me', icon: 'user' }) +
-      btn(st.plan ? 'See plans' : 'Get your bot', { kind: 'secondary', act: 'ac-store', arg: '#plans', icon: 'layers' }) + '</div>' +
-    '<button type="button" class="dp-about' + (about ? '' : ' is-empty') + '" data-act="page" data-arg="me">' + esc(about || 'Tell about yourself') + '</button>' +
-    '<ul class="dp-meta">' +
-      '<li><button type="button" data-act="dash-tab" data-arg="tasks">' + ic('badge', 18, 1.8) + '<span>Your achievements</span><b>' + steps.done + ' of ' + steps.steps.length + '</b></button></li>' +
-      '<li><button type="button" data-act="page" data-arg="me">' + ic('globe', 18, 1.8) + '<span>' + esc(acctStored('country') || 'Add your location') + '</span></button></li>' +
-      '<li><span class="dp-li">' + ic('calendarDays', 18, 1.8) + '<span>' + esc(joined ? 'Member since ' + new Date(joined).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : 'Member') + '</span></span></li>' +
-    '</ul>' +
-    '<div class="dp-socials">' + links.map(([l, url]) => '<a class="dp-social" href="' + esc(url) + '" target="_blank" rel="noopener nofollow">' + esc(l) + '</a>').join('') +
-      '<button type="button" class="dp-add" data-act="page" data-arg="me">' + ic('userPlus', 16, 2) + '<span>' + (links.length ? 'Edit links' : 'Add social links') + '</span></button></div>' +
-    '</section>';
-}
-function dashBot(where, st) {
-  const c = acct.checkout || {}, p = acct.profile || {}, lic = c.licence, b = acct.bot || {}, known = b.ok === true;
-  const plan = st.plan, linkedHere = where === 'page' && !!app.token && !app.demo;
-  const words = b.bot
-    ? (b.online ? ['good', 'Online', 'Your bot is reporting' + (p.bot_mt5_account ? ' from MT5 account ' + p.bot_mt5_account : '') + '.']
-      : ['bad', 'Offline', 'Last report: ' + (b.seen_at ? shortWhen(b.seen_at) : 'not known') + '. The bot only runs while MT5 is open and online.'])
-    : !plan ? ['neutral', 'No bot yet', 'Ready to run your bot? Choose a plan and get your bot file right here.']
-      : known ? ['warn', 'Waiting for your bot', 'Your bot has not reported yet. Add the file to MT5, type your passwords and turn on Algo Trading.']
-        : ['neutral', 'Your bot', 'Checking your bot...'];
-  const out = ['<section class="card pad dash-card" data-key="d-bot"><div class="dash-head"><h2 class="dash-h">My bot</h2>' + chip(words[1], words[0], { dot: true, pulse: words[0] === 'good' }) + '</div>',
-    '<p class="t-caption">' + esc(words[2]) + '</p>'];
-  if (lic) {
-    const list = Array.isArray(lic.accounts) && lic.accounts.length ? lic.accounts : [{ mt5: lic.mt5, bot_password: lic.bot_password, main: true }];
-    out.push('<div class="ac-keys mt12">' + secretRow('App Password', lic.app_password, 'd-app') +
-      list.map((a, i) => secretRow('Bot Password · #' + a.mt5, a.bot_password, 'd-bot' + i)).join('') +
-      '<p class="t-small">' + esc(PLAN_INFO[lic.plan] ? PLAN_INFO[lic.plan].name + ' plan' : 'Your plan') + ', until ' + esc(dateText(Date.parse(lic.expires_at))) +
-        (list.length > 1 ? '. ' + list.length + ' MT5 accounts.' : ', on MT5 account ' + esc(lic.mt5) + '.') + '</p></div>');
-    out.push('<div class="dash-row mt12">' + btn('Download the bot file', { kind: 'secondary', act: 'ac-file', icon: 'download' }) +
-      btn(lic.plan === 'vip' ? 'Accounts' : 'Set-up guide', { kind: 'ghost', act: 'page', arg: lic.plan === 'vip' ? 'mybot' : 'guide', icon: lic.plan === 'vip' ? 'userPlus' : 'notebook' }) + '</div>');
-  }
-  // one solid button per screen (the dashboard's rule): the bot while the plan is healthy, otherwise the plan step
-  const main = st.tone === 'good' ? 'primary' : 'ghost';
-  if (linkedHere) out.push('<div class="mt12">' + btn('Open my bot', { kind: main, act: 'dash-open-bot', icon: 'bot', cls: 'wide' }) + '</div>');
-  else if (lic) {
-    out.push((where === 'acct' ? acMsg() : '') + '<div class="mt12">' + btn(acctUi.busy ? 'Linking...' : b.bot ? 'Open my bot here' : 'My bot is running: link the app',
-      { kind: main, act: 'ac-link', icon: 'bot', cls: 'wide', busy: acctUi.busy }) + '</div>');
-  } else if (!plan) out.push('<div class="mt12">' + btn('See plans', { kind: 'ghost', act: 'ac-store', arg: '#plans', cls: 'wide' }) + '</div>');
-  out.push('</section>');
-  return out.join('');
-}
-function dashOrder() {
-  const order = acct.checkout && acct.checkout.order;
-  if (!order || !ORDER_STEPS[order.plan]) return '';
-  const waiting = order.stage === 'review', at = waiting ? order.review_from : order.stage, steps = ORDER_STEPS[order.plan], now = steps.indexOf(at);
-  return '<section class="card pad dash-card dash-order" data-key="d-order"><h2 class="dash-h">Your order: ' + esc(SITE_PLAN[order.plan]) + '</h2>' +
-    '<ol class="dash-steps">' + steps.map((k, i) => {
-      const s = i < now ? 'done' : i === now ? 'now' : 'todo';
-      return '<li data-state="' + s + '"' + (s === 'now' ? ' aria-current="step"' : '') + '><i aria-hidden="true">' + (s === 'done' ? ic('check', 14, 2.4) : i + 1) + '</i><span>' + esc(ORDER_LABEL[k]) + '</span>' +
-        (s !== 'todo' ? '<small>' + (s === 'done' ? 'Done' : waiting ? 'Checking' : 'Now') + '</small>' : '') + '</li>';
-    }).join('') + '</ol>' +
-    '<p class="t-caption">' + esc(waiting ? (at === 'pay' ? 'Our team is confirming your payment. Your bot appears here as soon as it is done.' : 'Our team is checking your broker account. The next step appears here as soon as it is done.') : order.note || ORDER_NOTE[at] || '') + '</p>' +
-    (waiting ? '' : '<div class="dash-row mt12">' + btn('Continue', { act: 'ac-store', arg: '?resume=1' }) + btn('Drop this order', { kind: 'ghost', act: 'dash-drop' }) + '</div>') + '</section>';
-}
-function dashNext(st) {
-  const trialUsed = !!(acct.checkout && acct.checkout.trial_used), healthy = st.tone === 'good';
-  let label = 'See plans', arg = '#plans';
-  if (!st.plan) { label = trialUsed ? 'Choose a plan' : 'Claim your free trial'; arg = trialUsed ? '#plans' : '?checkout=trial'; }
-  else if (st.plan === 'trial') label = 'Choose a plan';
-  else if (st.status === 'Expired') { label = 'Renew plan'; arg = '?checkout=' + st.plan; }
-  const also = (!st.plan && !trialUsed) || st.status === 'Expired';
-  const note = !st.plan && trialUsed ? 'Choose a plan. It takes a few minutes, right here, and your bot file is here at the end.' : st.note;
-  return '<section class="card pad dash-card" data-key="d-next"><h2 class="dash-h">Next step</h2><p class="t-caption">' + esc(note) + '</p>' +
-    '<div class="dash-row mt12">' + btn(label, { kind: healthy ? 'ghost' : 'primary', act: 'ac-store', arg }) + (also ? btn('See plans', { kind: 'ghost', act: 'ac-store', arg: '#plans' }) : '') + '</div></section>';
-}
-function dashOverview(where) {
-  const st = planNow(), p = acct.profile || {}, u = acct.user || {}, r = 44, c = 2 * Math.PI * r;
-  const ring = '<div class="ring" role="img" aria-label="' + esc(st.plan ? st.name + ': ' + st.big + ' ' + st.sub.toLowerCase() : 'No plan yet') + '"><svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true">' +
-    '<circle cx="48" cy="48" r="' + r + '" fill="none" stroke-width="8" style="stroke:var(--surface2)"/>' +
-    '<circle cx="48" cy="48" r="' + r + '" fill="none" stroke-width="8" stroke-linecap="round" style="stroke:' + (st.frac > 0 ? toneVar(st.tone) : 'transparent') + '" data-ring="' + st.frac.toFixed(4) + '" data-c="' + c.toFixed(2) + '" data-js="stroke-dasharray"/></svg>' +
-    '<div class="ring-in"><span class="ring-big">' + esc(st.big) + '</span><span class="ring-sub">' + esc(st.sub) + '</span></div></div>';
-  return [
-    '<section class="card pad" data-key="d-core"><div class="ringrow">' + ring + '<div class="ringrow-main">' + chip(st.status, st.tone, { dot: true }) +
-      dashKv('Plan', st.name) + dashKv('Valid until', st.until) + '</div></div></section>',
-    dashOrder(),
-    dashBot(where, st),
-    dashNext(st),
-    '<section class="card pad dash-card" data-key="d-info"><h2 class="dash-h">Account</h2><div class="dash-grid2">' +
-      dashKv('Member since', (p.created_at || u.created_at) ? longDay(p.created_at || u.created_at) : '-') +
-      dashKv('Email', (p.email_confirmed_at || u.email_confirmed_at) ? 'Confirmed' : 'Not confirmed') +
-      dashKv('MT5 account', p.bot_mt5_account || acctStored('mt5_account') || 'Not set') +
-      dashKv('Broker', p.bot_broker || acctStored('broker') || 'Not set') + '</div></section>',
-  ].join('');
-}
-function dashPlan() {
-  const st = planNow(), ended = st.status === 'Expired', pr = prices(), lic = acct.checkout && acct.checkout.licence;
-  const info = PLAN_INFO[st.plan], healthy = st.tone === 'good';
-  const price = st.plan === 'elite' ? '$' + pr.elite.month + ' / month' : st.plan === 'vip' ? '$' + pr.vip.month + ' / month' : st.plan === 'trial' ? '$0 / 7 days' : '';
-  const paidRunning = !!st.plan && st.plan !== 'trial' && !ended;
-  const accounts = lic && Array.isArray(lic.accounts) && lic.accounts.length ? lic.accounts.length : lic ? 1 : 0;
-  const renew = !st.plan ? 'Choose a plan' : ended ? 'Renew your plan' : st.plan === 'trial' ? 'Upgrade your plan' : 'See plans and prices';
-  return [
-    '<section class="card pad dash-hero dash-hero--' + esc(st.plan && !ended ? st.plan : 'off') + '" data-key="d-hero">' +
-      tile(info ? info.icon : 'layers', st.plan === 'vip' && !ended ? 'vip' : st.plan && !ended ? 'accent' : 'neutral', 56) +
-      '<div class="dh-text"><p class="t-small dh-chip">' + esc(!st.plan ? 'Start here' : ended ? 'Ended' : PLAN_CHIP[st.plan] || st.status) + '</p>' +
-      '<p class="dh-name">' + esc(st.plan ? st.name : 'No plan yet') + '</p>' +
-      '<p class="t-caption">' + esc(!st.plan ? 'Start with 7 free days. No payment needed.' : ended ? 'Ended on ' + st.until : st.status + ' until ' + st.until) + '</p></div>' +
-      (price && !ended ? '<p class="dh-price">' + esc(price) + '</p>' : '') + '</section>',
-    '<section class="card pad dash-card" data-key="d-plan"><h2 class="dash-h">Your plan</h2>' + dashLine('Plan', st.name) + dashLine('Status', st.status) + dashLine('Valid until', st.until) +
-      dashLine('MT5 accounts', lic && lic.plan === 'vip' ? accounts + ' of ' + (lic.max_accounts || 5) : '1') + '</section>',
-    '<section class="card pad dash-card" data-key="d-renew"><h2 class="dash-h">Renew or upgrade</h2><p class="t-caption">' +
-      esc(paidRunning ? 'Your ' + st.name + ' plan runs until ' + st.until + '. You can renew it or start another plan when it ends.' + (st.plan === 'elite' ? ' To move up now, choose VIP: it takes the place of Elite as soon as you pay.' : '')
-        : 'Free, Elite and VIP all start right here, in a few short steps.') + '</p>' +
-      '<div class="mt12">' + btn(renew, { kind: healthy ? 'ghost' : 'primary', act: 'ac-store', arg: st.plan === 'elite' && !ended ? '#vip' : '#plans', cls: 'wide' }) + '</div></section>',
-    group([
-      row({ icon: 'layers', label: 'Compare plans and prices', act: 'ac-store', arg: '#plans' }),
-      row({ icon: 'fileText', label: 'How buying works', act: 'url', arg: 'how-to-buy' }),
-      row({ icon: 'shield', label: 'License rules', act: 'url', arg: 'license' }),
-      paidRunning ? row({ icon: 'xCircle', label: 'Cancel my plan', sub: 'Asks you twice first', act: 'ac-store', arg: '?cancel=1', danger: true }) : '',
-    ], 'Good to know', 'd-know'),
-  ].join('');
-}
-function dashTasks() {
-  const t = dashSteps(), next = t.steps.find((s) => !s.done);
-  return '<section class="card pad dash-card" data-key="d-tasks"><h2 class="dash-h">Your achievements</h2><p class="t-caption"><b>' + t.done + ' of ' + t.steps.length + '</b> reached. Each one is a step to a running bot.</p>' +
-    '<ol class="jr">' + t.steps.map((s, i) => {
-      const state = s.done ? 'done' : s === next ? 'now' : 'todo';
-      let extra = '';
-      if (!s.done && s.key === 'email') {
-        extra = '<div class="ts-slot" id="dashTs" data-own></div>' + (ui.resendMsg ? '<p class="err' + (ui.resendMsg.ok ? ' ok' : '') + '" role="alert">' + esc(ui.resendMsg.text) + '</p>' : '') +
-          '<div class="jr-act">' + btn(ui.resendBusy ? 'Sending...' : 'Send the email again', { kind: 'secondary', size: 'sm', act: 'dash-resend', busy: ui.resendBusy }) + '</div>';
-      }
-      if (!s.done && s.key === 'profile') extra = '<div class="jr-act">' + btn('Edit profile', { kind: 'secondary', size: 'sm', act: 'page', arg: 'me' }) + '</div>';
-      if (!s.done && s.key === 'bot') {
-        const trialUsed = !!(acct.checkout && acct.checkout.trial_used);
-        extra = '<ol class="jr-subs">' + t.subs.map((x) => '<li data-state="' + x.state + '"><span>' + esc({ broker: 'Account opened with a partner broker', mt5: 'MT5 login number sent', pay: 'Payment received', bot: 'Bot file ready' }[x.key]) + '</span>' +
-          (x.state !== 'todo' ? '<small>' + (x.state === 'done' ? 'Done' : x.state === 'check' ? 'Checking' : 'Now') + '</small>' : '') + '</li>').join('') + '</ol>' +
-          (t.checking ? '' : '<div class="jr-act">' + btn(t.order ? 'Continue' : trialUsed ? 'See plans' : 'Claim your free bot', { kind: 'secondary', size: 'sm', act: 'ac-store', arg: t.order ? '?resume=1' : trialUsed ? '#plans' : '?checkout=trial' }) + '</div>');
-      }
-      if (!s.done && s.key === 'connected' && t.delivered) {
-        extra = '<details class="jr-how" open><summary>On your computer</summary><ol><li>File, Open Data Folder, MQL5, Experts. Put the bot file there, then restart MT5.</li>' +
-          '<li>Tools, Options, Expert Advisors: tick "Allow WebRequest for listed URL" and add <code>' + esc(BOT_SERVER) + '</code></li>' +
-          '<li>Open an XAUUSD chart' + (t.mt5 ? ' on account ' + esc(t.mt5) : '') + ' and drag the bot onto it.</li><li>In the Inputs tab, type your Bot Password and App Password.</li><li>Turn on Algo Trading.</li></ol></details>' +
-          '<details class="jr-how"><summary>On a VPS (MT5 virtual hosting)</summary><ol><li>Do the steps above first, so the bot runs on your chart.</li><li>In the Navigator, right-click your account, Register a Virtual Server, and choose a server.</li>' +
-          '<li>When it is ready, right-click it, Synchronize Experts, Indicators. The bot then runs there, even with your computer off.</li></ol></details>' +
-          '<div class="jr-act">' + btn('Your bot file and passwords', { kind: 'secondary', size: 'sm', act: 'page', arg: 'mybot' }) + '</div>';
-      }
-      if (!s.done && s.key === 'paid') extra = '<div class="jr-act">' + btn('See plans', { kind: 'secondary', size: 'sm', act: 'ac-store', arg: '#plans' }) + '</div>';
-      return '<li class="jr-step" data-state="' + state + '"' + (state === 'now' ? ' aria-current="step"' : '') + '><span class="jr-mark" aria-hidden="true">' + (s.done ? ic('check', 16, 2.4) : i + 1) + '</span>' +
-        '<div class="jr-body"><p class="jr-head"><span class="sr">Step ' + (i + 1) + ': </span><b>' + esc(s.title) + '</b><small>' + (state === 'done' ? 'Done' : state === 'now' ? 'Your next step' : 'Later') + '</small></p>' +
-        '<p class="t-caption">' + esc(s.done ? s.did : s.todo) + '</p>' + extra + '</div></li>';
-    }).join('') + '</ol></section>';
-}
-function dashLog() {
-  const p = acct.profile || {}, u = acct.user || {}, st = planNow();
-  const events = [
-    [p.created_at || u.created_at, 'account', 'Account created'],
-    [p.accepted_terms_at, 'account', 'Terms and conditions accepted'],
-    [p.email_confirmed_at || u.email_confirmed_at, 'account', 'Email address confirmed'],
-    [p.last_sign_in_at || u.last_sign_in_at, 'security', 'Signed in'],
-    [st.plan && p.plan_expires_at, 'plan', st.plan && st.name + ' plan ' + (new Date(p.plan_expires_at) > new Date() ? 'ends' : 'ended')],
-  ].filter(([when]) => when).sort((a, b) => new Date(b[0]) - new Date(a[0]));
-  return '<section class="card pad dash-card" data-key="d-log"><h2 class="dash-h">Account activity</h2>' +
-    (events.length ? '<ul class="dash-log">' + events.map(([when, kind, text]) => '<li><time datetime="' + esc(new Date(when).toISOString()) + '">' + esc(shortWhen(when)) + '</time>' +
-      '<span>' + esc(text) + '</span><i class="dash-k" data-kind="' + kind + '">' + kind + '</i></li>').join('') + '</ul>' : '<p class="t-caption">Nothing to show yet.</p>') + '</section>';
-}
-/** the whole page: in the account screen (where = 'acct', no bot linked here) or as a page of the app ('page') */
-function dashHtml(where) {
-  if (!acct.user) {
-    if (siteSession() && (acct.busy || !acct.at)) { acctLoad(); return skeleton(4, true, 'd-wait') + skeleton(3, false, 'd-wait2'); }
-    return empty('user', 'Log in to your account', 'Your profile, plan, payments and bot files, here in the app.') + btn('Log in', { act: 'ac-open', cls: 'wide', key: 'd-login' });
-  }
-  dashWatch();
-  const tab = ui.dashTab || 'home';
-  const top = where === 'acct' ? '<div class="ac-top dash-top" data-key="d-top"><span class="dash-brand"><img class="ac-logo" src="assets/logo-192.png" alt="" width="36" height="36"><b>My account</b></span>' +
-    '<button type="button" class="dash-more" data-act="dash-menu" aria-label="More">' + ic('ellipsis', 22, 2) + '</button></div>' : '';
-  return top + dashProfile(where) +
-    '<div class="dash-seg" data-key="d-seg">' + seg('dash', [{ key: 'home', label: 'Overview' }, { key: 'plan', label: 'Plan' }, { key: 'tasks', label: 'Tasks' }, { key: 'log', label: 'Activity' }], tab, true) + '</div>' +
-    (tab === 'plan' ? dashPlan() : tab === 'tasks' ? dashTasks() : tab === 'log' ? dashLog() : dashOverview(where));
-}
-function pgDash() { return { title: 'My account', body: dashHtml('page') }; }
-// while it is on screen: the plan, the order and the bot are asked again every 20 seconds (as the dashboard did)
-let dashTimer = 0;
-const dashOn = () => (!$('acct').hidden && acctUi.view === 'home') || !!(page && page.id === 'dash');
-function dashWatch() {
-  if (dashTimer) return;
-  dashTimer = setInterval(() => {
-    if (!dashOn()) { clearInterval(dashTimer); dashTimer = 0; return; }
-    if (!document.hidden) acctLoad(true);
-  }, 20000);
-}
-function dashRedraw() {
-  if (!$('acct').hidden && acctUi.view === 'home') drawAcct(false);
-  if (page) renderPage(false);
-}
-function dashMenu() {
-  openSheet('dashmenu', () => ({ title: 'More', html: '<div class="card group">' +
-    row({ icon: 'key', label: 'Log in with MT5 instead', sub: 'Your MT5 number and App Password', act: 'dm', arg: 'mt5' }) +
-    row({ icon: 'play', label: 'Try the demo', sub: 'The app with made-up figures', act: 'dm', arg: 'demo' }) +
-    row({ icon: 'settings', label: 'Manage account', sub: 'Sessions, usage and the affiliate program, on the website', act: 'dm', arg: 'manage' }) +
-    row({ icon: 'home', label: 'Website', sub: 'rzgspro.com', act: 'dm', arg: 'site' }) +
-    row({ icon: 'logout', label: 'Log out', act: 'dm', arg: 'logout', danger: true, chevron: false }) + '</div>' }));
-}
-async function dashResend() {
-  const email = acct.user && acct.user.email;
-  if (!email || ui.resendBusy) return;
-  ui.resendBusy = true; ui.resendMsg = null; dashRedraw();
-  try {
-    const db = await sb();
-    const captcha = await captchaToken($('dashTs'));
-    const { error } = await db.auth.resend({ type: 'signup', email, options: { emailRedirectTo: location.origin + location.pathname.replace(/\/[^/]*$/, '/') + 'app', ...(captcha ? { captchaToken: captcha } : {}) } });
-    ui.resendMsg = error ? { text: authWords(error), ok: false } : { text: 'Sent. Open the link in the email to confirm it.', ok: true };
-  } catch (e) { ui.resendMsg = { text: authWords(e), ok: false }; }
-  ui.resendBusy = false; dashRedraw();
-}
-/** "#account", "#account-plan" ...: the dashboard's old addresses and the app's own links (from dashboard.html) */
-function routeHash() {
-  const h = location.hash;
-  const m = /^#account(?:-(plan|tasks|activity|profile))?$/.exec(h), shop = /^#(plans|vip)$/.exec(h);
-  if (!m && !shop) return false;
-  history.replaceState(null, '', location.pathname + location.search);
-  if (!acctIn()) { showAcct('choose'); openAuth('login'); return true; }
-  if (m) ui.dashTab = { plan: 'plan', tasks: 'tasks', activity: 'log' }[m[1]] || 'home';
-  const open = () => {
-    if (m && m[1] === 'profile') openPage('me');
-    else if (shop) openStore('#' + shop[1]);
-  };
-  if (!$('main').hidden) { if (m) openPage('dash'); open(); }
-  else if (!$('acct').hidden && acctUi.view === 'home') { drawAcct(false); open(); }
-  else acctStart().then(() => { if (!$('main').hidden && m) openPage('dash'); open(); });
-  return true;
-}
-
 /* ---------------------------------------------------------------- the first tour of the app */
 const TOUR = [
   { sel: '#tab-home .avatar-btn', title: 'Your accounts', text: 'Tap here to switch between your MT5 accounts or add one.' },
@@ -4693,36 +3597,15 @@ function endTour() {
   if ($('tour')) $('tour').hidden = true;
 }
 
-$('welNext').addEventListener('click', () => (welAt >= welN - 1 ? welcomeDone() : welcomeGo(1)));
-$('welSkip').addEventListener('click', welcomeDone);
-$('lnOther').addEventListener('click', () => { $('login').hidden = true; adding = false; showAcct('choose'); });
 
 /* ================================================================ start */
 buildFrame();
-$('lnSite').setAttribute('href', siteIn ? '#account' : siteBack);
-$('lnSiteText').textContent = siteIn ? 'My account' : 'Home';
+$('lnSite').setAttribute('href', siteBack);
+$('lnSiteText').textContent = siteIn ? 'Dashboard' : 'Home';
 $('lnEye').innerHTML = ic('eye', 20, 1.8);
 $('lnSiteIcon').innerHTML = ic(siteIn ? 'dashboard' : 'home', 16, 2);
 $('pageBack').innerHTML = ic('arrowLeft', 26, 2);
 applyTheme(false);
 if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
-// Where the app opens (the owner, 15 Dec 2026): a bot already linked on this phone goes straight in; someone logged in
-// on the website (or arriving from its email link) gets their bot linked by itself; someone who used the app before
-// gets its log in; anyone new gets the logo, the welcome and then logging in or signing up.
-const fromEmailLink = /access_token=|type=(signup|recovery|magiclink|email_change)/.test(location.hash);
-addEventListener('hashchange', routeHash);
-if (/^#(account(-\w+)?|plans|vip)$/.test(location.hash) && (app.token || store.get(AUTH_KEY))) {
-  if (app.token) enter();
-  routeHash();
-}
-else if (/^#(account(-\w+)?|plans|vip)$/.test(location.hash)) {      // not logged in: the start, without the address part
-  history.replaceState(null, '', location.pathname + location.search);
-  showAcct('choose'); openAuth('login');                         // they came for their account: log in
-}
-else if (app.token) enter();
-else if (store.get(AUTH_KEY) || fromEmailLink) acctStart();
-else if (waitingCode()) { showAcct('choose'); openAuth('signup'); }   // a sign-up waiting for its email code (the page opens on it)
-else if (store.get('rz_accounts') || store.get('rz_account')) showLogin('');
-else if (!store.get('rz_intro_seen')) showIntro();
-else showAcct('choose');
+if (app.token) enter(); else showLogin('');
 })();

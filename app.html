@@ -49,34 +49,12 @@ if (location.protocol === 'http:' && !/^(localhost|127\.0\.0\.1)$/.test(location
 addEventListener('pointerdown', function () { document.documentElement.classList.add('by-pointer'); }, true);
 addEventListener('keydown', function (e) { if (e.key === 'Tab') document.documentElement.classList.remove('by-pointer'); }, true);
 </script>
-<link rel="stylesheet" href="app.css?v=7">
+<link rel="stylesheet" href="app.css?v=9">
 </head>
 <body>
 <div id="wash" aria-hidden="true"></div>
 
 <!-- ================= Link your bot ================= -->
-<!-- the first open, with no login (15 Dec 2026): the logo, then the welcome slides (drawn by app.js) -->
-<section class="intro" id="intro" aria-label="Welcome to RZGS-PRO" hidden>
-  <div class="splash" id="splash" aria-hidden="true">
-    <span class="splash-glow"></span>
-    <img class="splash-logo" src="assets/logo-192.png" alt="" width="104" height="104">
-    <p class="splash-name">RZGS<span>-PRO</span></p>
-    <p class="splash-sub">Gold bot &middot; Control app</p>
-  </div>
-  <!-- the welcome (16 Dec 2026, the owner: "like the card flip in the website, all animation from the website"): the home
-       page's "Why choose" boards in app-welcome.html, full size; the app's bar and Next lie over it -->
-  <div class="wel" id="wel" hidden>
-    <iframe class="wel-frame" id="welFrame" title="What RZGS-PRO does" tabindex="-1"></iframe>
-    <div class="wel-top"><p class="wel-brand"><img src="assets/logo-192.png" alt="" width="28" height="28"><span>RZGS<em>-PRO</em></span></p><button type="button" class="wel-skip" id="welSkip">Skip</button></div>
-    <div class="wel-foot"><button type="button" class="btn primary" id="welNext"><span>Next</span></button></div>
-  </div>
-</section>
-
-<!-- the RZGS-PRO account: log in, sign up, the plans, setting up the bot (drawn by app.js) -->
-<section class="login acct" id="acct" aria-label="Your RZGS-PRO account" hidden>
-  <div class="body"><div class="content" id="acctContent"></div></div>
-</section>
-
 <section class="login" id="login" aria-label="Link your bot" hidden>
   <div class="body">
     <div class="content">
@@ -103,8 +81,7 @@ addEventListener('keydown', function (e) { if (e.key === 'Tab') document.documen
       </form>
       <button type="button" class="btn ghost" id="lnBack" hidden></button>
       <button type="button" class="btn ghost" id="demoBtn"><span>Try the demo</span></button>
-      <button type="button" class="btn plain" id="lnOther"><span>Log in with your RZGS-PRO account</span></button>
-      <p class="t-caption center" style="padding:0 8px">No App Password yet? Open the bot's inputs in MT5, turn on <b>App link</b> and set a password there. It is not the password of your RZGS-PRO account.</p>
+      <p class="t-caption center" style="padding:0 8px">No App Password yet? Open the bot's inputs in MT5, turn on <b>App link</b> and set a password there. It is not your website password: that one is for the dashboard profile.</p>
     </div>
   </div>
 </section>
@@ -122,6 +99,6 @@ addEventListener('keydown', function (e) { if (e.key === 'Tab') document.documen
 </section>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>
