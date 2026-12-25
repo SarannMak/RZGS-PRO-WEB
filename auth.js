@@ -1162,7 +1162,7 @@
       const mt5 = profile.bot_mt5_account || (checkout.licence && checkout.licence.mt5) || '';
       // the bot's own steps: the order under way, or the free trial's steps
       const order = checkout.order && ORDER_STEPS[checkout.order.plan] && checkout.order.stage !== 'done' ? checkout.order : null;
-      const subKeys = order ? ORDER_STEPS[order.plan] : ORDER_STEPS.trial;
+      const subKeys = order ? stepsOf(order) : ORDER_STEPS.trial;
       const checking = Boolean(order) && order.stage === 'review';
       const at = delivered ? subKeys.length : order ? subKeys.indexOf(checking ? order.review_from : order.stage) : -1;
       const subs = subKeys.map((key, index) => ({ key, state: index < at ? 'done' : index === at ? (checking ? 'check' : 'now') : 'todo' }));
@@ -1381,6 +1381,8 @@
 
     /* ----- order: the buying steps of an order that is under way ----- */
     const ORDER_STEPS = { trial: ['broker', 'mt5', 'bot'], elite: ['broker', 'mt5', 'pay', 'bot'], vip: ['mt5', 'pay', 'bot'], diamond: ['mt5', 'pay', 'bot'] };
+    // an order at $0 (a free month, 25 Dec 2026) has no payment, and VIP has the broker step then
+    const stepsOf = (order) => (['elite', 'vip'].includes(order.plan) && Number(order.amount) === 0 ? ORDER_STEPS.trial : ORDER_STEPS[order.plan]);
     const ORDER_LABEL = { broker: 'Broker account', mt5: 'MT5 account', pay: 'Payment', bot: 'Bot delivered' };
     const ORDER_NOTE = {
       broker: 'Tell us your broker and the email you used there.',
@@ -1396,7 +1398,7 @@
       }
       const waiting = order.stage === 'review'; // our team is checking: nothing for the person to do
       const at = waiting ? order.review_from : order.stage;
-      const steps = ORDER_STEPS[order.plan];
+      const steps = stepsOf(order);
       const now = steps.indexOf(at);
       $('[data-order-steps]', box).replaceChildren(...steps.map((key, index) => {
         const item = document.createElement('li');

@@ -1444,3 +1444,194 @@ dialog.promo {
     transform: scale(1);
   }
 }
+
+/* ---------------------------------------------------------------- the free month's poster (the owner, 25 Dec 2026) */
+/* The robot in front of a big FREE (assets/free-month.webp), then the two plans to claim. A phone has the picture on top;
+   a computer has it on the left, so the whole poster fits a low laptop screen. */
+dialog.promo[data-kind="month"] {
+  width: min(430px, calc(100vw - 24px));
+}
+.promo[data-kind="month"] .promo-in {
+  padding: 0;
+  background: #04121a;
+}
+.promo[data-kind="month"] .plans-x--in {
+  z-index: 2;
+  top: 8px;
+  right: 8px;
+  background: rgba(3, 12, 19, 0.72);
+}
+.fm-art {
+  height: clamp(168px, 31dvh, 270px);
+  overflow: hidden;
+}
+.fm-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+.fm-body {
+  padding: 16px 20px 16px;
+}
+.fm-top {
+  margin: 0 0 12px;
+}
+.fm-body h2#promo-title {
+  margin: 0 0 8px;
+  font-size: 29px;
+}
+.fm-lead {
+  max-width: 38ch;
+  margin: 0 auto 14px;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.fm-picks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.fm-picks--one {
+  grid-template-columns: minmax(0, 220px);
+  justify-content: center;
+}
+.fm-pick {
+  --p: 25, 211, 255;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  min-width: 0;
+  padding: 14px 10px 10px;
+  border: 1px solid rgba(var(--p), 0.5);
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(var(--p), 0.16), rgba(var(--p), 0.05));
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.fm-pick--vip {
+  --p: 255, 194, 77;
+}
+.fm-pick:hover {
+  border-color: rgb(var(--p));
+  background-color: rgba(var(--p), 0.1);
+}
+.fm-pick:focus-visible {
+  outline: 2px solid rgb(var(--p));
+  outline-offset: 2px;
+}
+.fm-pick-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: rgb(var(--p));
+}
+.fm-pick-top .icon {
+  width: 20px;
+  height: 20px;
+}
+.fm-pick-top b {
+  color: var(--text);
+  font: 700 18px/1 var(--font-display);
+}
+.fm-pick-price {
+  font: 700 30px/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+.fm-pick-price s {
+  margin-right: 4px;
+  color: var(--text-subtle);
+  font-size: 18px;
+  font-weight: 600;
+}
+.fm-pick-go {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 42px;
+  margin-top: 2px;
+  background: rgb(var(--p));
+  color: #02131a;
+  font: 700 15px/1 var(--font-display);
+}
+.fm-pick.is-busy {
+  cursor: progress;
+}
+.fm-brokers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 14px;
+  margin: 14px 0 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.fm-brokers span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.fm-brokers span:first-child {
+  color: var(--text-subtle);
+}
+@media (max-width: 459.98px) {
+  .fm-brokers span:first-child {
+    display: none;
+  }
+}
+.fm-body .promo-later {
+  margin-top: 6px;
+}
+.fm-body .promo-small {
+  margin-top: 2px;
+  text-wrap: pretty;
+}
+.co-back.co-inline {
+  display: inline;
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+@media (min-width: 780px) {
+  dialog.promo[data-kind="month"] {
+    width: min(860px, calc(100vw - 48px));
+  }
+  .promo[data-kind="month"] .promo-in {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+  }
+  .fm-art {
+    height: auto;
+    min-height: 440px;
+    position: relative;
+  }
+  .fm-art img {
+    position: absolute;
+    inset: 0;
+    object-position: 50% 50%;
+  }
+  .fm-body {
+    align-self: center;
+    padding: 44px 28px 18px;
+  }
+  .fm-body h2#promo-title {
+    font-size: 34px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .promo[data-kind="month"][open] .fm-art img {
+    animation: fm-art 0.7s var(--ease-out) both;
+  }
+}
+@keyframes fm-art {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}

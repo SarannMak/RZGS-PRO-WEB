@@ -356,7 +356,7 @@
       const theme = document.querySelector('link[href*="theme.css"]');
       if (theme) theme.before(style); else document.head.append(style);
       const script = document.createElement('script');
-      script.src = pageUrl('checkout.js?v=9');
+      script.src = pageUrl('checkout.js?v=10');
       script.onload = () => resolve(window.rzgsCheckout);
       script.onerror = () => reject(new Error('The checkout did not load'));
       document.head.append(script);
@@ -555,6 +555,12 @@
   /* ---------------------------------------------------------------- the bar at the top */
   let bar = null;
 
+  // The free month (see "the free month" below): what web_free_month() said last, so the bar is right at once.
+  const FREE_KEY = 'rzgs_free_month';
+  let free = parse(read(FREE_KEY)); // { on, until, claim_until, plan_end, used, can }
+  const freeCan = () => Boolean(free && free.can && new Date(free.claim_until) > new Date());
+  const freeDay = () => new Date(free.claim_until).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'Asia/Phnom_Penh' });
+
   // Closed for this visit only: the offer is back the next time (the owner, 2026-11-02).
   const barClosed = () => { try { return sessionStorage.getItem(BAR_KEY); } catch (e) { return null; } };
 
@@ -571,21 +577,34 @@
     setTimeout(done, 400);
   }
 
+  // The bar is for people with no plan. During the free month offer also for someone whose plan is the free days or has
+  // ended: they can claim it too.
+  const barIsFor = (profile) => {
+    if (!profile.plan) return true;
+    const now = describeCurrent(profile);
+    return freeCan() && (now.plan === 'trial' || now.ended);
+  };
   function hideBarForClients(profile) {
-    if (bar && profile.plan) { bar.remove(); bar = null; }
+    if (bar && !barIsFor(profile)) { bar.remove(); bar = null; }
   }
 
   function showBar() {
     const header = document.querySelector('.site-header');
     forget(BAR_KEY); // from when closing it hid the offer for good
-    if (!header || document.body.dataset.authPage || barClosed() || storedProfile().plan) return;
+    if (!header || document.body.dataset.authPage || barClosed() || !barIsFor(storedProfile())) return;
     bar = document.createElement('div');
     bar.className = 'trial-bar';
     bar.setAttribute('role', 'region');
     bar.setAttribute('aria-label', 'Free trial offer');
     // during the visitor's welcome offer: 10 days, and the time it has left
-    const welcome = !signedIn() && welcomeUntil();
-    bar.innerHTML = `<div class="trial-bar-in">
+    const welcome = !freeCan() && !signedIn() && welcomeUntil();
+    if (freeCan()) bar.setAttribute('aria-label', 'Free month offer');
+    bar.innerHTML = freeCan() ? `<div class="trial-bar-in">
+      <span class="trial-bar-chip">${ICONS.gift}<span class="trial-bar-chip-word">Free month</span></span>
+      <p class="trial-bar-text"><strong>VIP or Elite, 1 month free.</strong><span class="trial-bar-more"> For accounts at our partner brokers, until ${freeDay()}.</span></p>
+      <a class="trial-bar-go" href="${pageUrl('signup')}" data-free-open>Claim now</a>
+      <button class="trial-bar-x" type="button" aria-label="Close this offer">${ICONS.x}</button>
+    </div>` : `<div class="trial-bar-in">
       <span class="trial-bar-chip">${ICONS.gift}<span class="trial-bar-chip-word">Free trial</span></span>
       <p class="trial-bar-text">${welcome
         ? `<strong>Start your free 10-day trial.</strong><span class="trial-bar-more"> Sign up in <b data-bar-left></b> to get 10 days instead of 7.</span>`
@@ -686,8 +705,11 @@
       }
       card.classList.toggle('is-locked', button.disabled);
       const upgrade = plan.id === 'vip' && movingUp(current);
-      const said = upgrade ? `Upgrade now. VIP starts when you pay and takes the place of your ${current.name} plan.`
-        : paidRunning && current.endsText ? `You can ${running ? 'renew' : 'start this'} after ${current.endsText}` : null;
+      const freeNow = Boolean(plan.billing) && freeCan() && billing[plan.id] === 1 && !button.disabled;
+      const said = freeNow && upgrade ? `One month, no payment. VIP takes the place of your ${current.name} plan.`
+        : freeNow ? (plan.id === 'vip' ? `For a partner broker account. Any other broker: ${money(prices.vip.month)}` : 'For a partner broker account. No payment')
+          : upgrade ? `Upgrade now. VIP starts when you pay and takes the place of your ${current.name} plan.`
+            : paidRunning && current.endsText ? `You can ${running ? 'renew' : 'start this'} after ${current.endsText}${freeCan() ? '. Your free month is ready then' : ''}` : null;
       if (plan.billing) underSaid[plan.id] = said; // paintBill writes it, or the words about the year
       else card.querySelector('.pc-under').textContent = said || plan.under;
     });
@@ -702,7 +724,7 @@
     // a free month of Elite from the Affiliate program is a month: it shows on Monthly only
     const elite = dialog.querySelector('[data-plan="elite"]');
     const eliteButton = elite.querySelector('[data-plan-go]');
-    const freeMonth = Boolean(promo && promo.left > 0) && !eliteButton.disabled && billing.elite === 1;
+    const freeMonth = Boolean(promo && promo.left > 0) && !eliteButton.disabled && billing.elite === 1 && !freeCan();
     if (freeMonth) underSaid.elite = 'From inviting 5 friends. No payment needed';
     paintBill('elite');
     paintBill('vip');
@@ -714,6 +736,21 @@
       swapText(elite.querySelector('[data-plan-per]'), '/ free month');
       if (!eliteButton.classList.contains('is-busy')) eliteButton.querySelector('[data-plan-label]').textContent = 'Use my free month';
     }
+    // the free month for partner broker accounts (25 Dec 2026): Elite and VIP at $0, on Monthly
+    if (freeCan()) {
+      dialog.querySelector('[data-plans-lead]').textContent = `Your first month of VIP or Elite is free with a partner broker account. Claim it until ${freeDay()}.`;
+    }
+    ['elite', 'vip'].forEach((id) => {
+      const card = dialog.querySelector(`[data-plan="${id}"]`);
+      const button = card.querySelector('[data-plan-go]');
+      if (!freeCan() || billing[id] !== 1 || button.disabled) return;
+      const was = card.querySelector('[data-plan-was]');
+      was.textContent = money(prices[id].month);
+      was.hidden = false;
+      paintAmount(card.querySelector('[data-plan-amount]'), 0);
+      swapText(card.querySelector('[data-plan-per]'), '/ first month');
+      if (!button.classList.contains('is-busy')) button.querySelector('[data-plan-label]').textContent = `Get ${planById(id).name} free`;
+    });
   }
 
   async function freshCurrent() {
@@ -724,6 +761,7 @@
       const [{ data }] = await Promise.all([
         db.from('web_users').select('plan, plan_expires_at').eq('id', session.user.id).maybeSingle(),
         loadInvites(true),
+        loadFree(true),
       ]);
       if (data) current = describeCurrent(data);
       renderCurrent();
@@ -799,6 +837,7 @@
       setTimeout(() => card.classList.remove('is-picked'), 2600);
     }
     if (signedIn()) freshCurrent();
+    else loadFree().then(renderCurrent);
   }
 
   async function goCancel() {
@@ -812,8 +851,9 @@
     if (button.disabled) return;
     setBusy(button, true);
     const session = await activeSession();
+    const isFree = Boolean(plan.billing) && billing[plan.id] === 1 && freeCan();
     if (session === null) {
-      write(PICK_KEY, JSON.stringify({ plan: plan.id, months: billing[plan.id] || 1, at: Date.now() }));
+      write(PICK_KEY, JSON.stringify({ plan: plan.id, months: billing[plan.id] || 1, at: Date.now(), ...(isFree ? { free: true } : {}) }));
       toSignUp();
       return;
     }
@@ -821,7 +861,7 @@
       const [checkout] = await Promise.all([loadCheckout(), wait(BUSY_MS / 3)]);
       setBusy(button, false);
       dialog.close();
-      checkout.open(plan.id, plan.billing ? { months: billing[plan.id] } : {});
+      checkout.open(plan.id, plan.billing ? { months: billing[plan.id], ...(isFree ? { free: true } : {}) } : {});
     } catch (e) {
       setBusy(button, false);
       button.querySelector('[data-plan-label]').textContent = 'Try again';
@@ -950,6 +990,8 @@
       promoBox.addEventListener('click', async (event) => {
         if (event.target === promoBox || event.target.closest('[data-promo-close]')) { promoBox.close(); return; }
         if (event.target.closest('[data-promo-signup]')) { event.preventDefault(); toSignUp(); return; }
+        const pick = event.target.closest('[data-free-pick]');
+        if (pick) { claimFree(pick.dataset.freePick, pick); return; }
         const copy = event.target.closest('[data-promo-copy]');
         if (copy) copyLink(copy, promoBox.querySelector('[data-promo-link]'));
         const share = event.target.closest('[data-promo-share]');
@@ -1028,6 +1070,102 @@
     if (until) tick();
   }
 
+  /* ---------------------------------------------------------------- the free month (the owner, 25 Dec 2026) */
+  // "Give all users and new users VIP or Elite free for a month, but only those who opened an account under our partner
+  // brokers, with a pop-up poster when the page is first opened." One month per person, they choose the plan. The dates
+  // and who can still claim are in the database (web_free_month(), 1 Website/free_month_offer.sql); the checkout
+  // function decides. Until that file is run nothing of this shows. While it runs it takes the place of the welcome box.
+  // Asked as the person logged in (their own last day, and whether they had it), or as a visitor.
+  // Only with a checkout that gives it: the one from before 25 Dec 2026 would ask for money. Asked once per visit.
+  async function checkoutKnowsFree() {
+    try {
+      if (sessionStorage.getItem('rzgs_free_ready')) return true;
+      const response = await fetch(`${SUPABASE_URL}/functions/v1/checkout?forceFunctionRegion=ap-southeast-1`);
+      const data = response.ok ? await response.json() : null;
+      if (!data || !data.free_month) return false;
+      sessionStorage.setItem('rzgs_free_ready', '1');
+      return true;
+    } catch (e) { return false; }
+  }
+  let freeAsked = null;
+  function loadFree(fresh = false) {
+    if (freeAsked && !fresh) return freeAsked;
+    freeAsked = (async () => {
+      let token = '';
+      if (signedIn()) {
+        let session = parse(read(AUTH_KEY)) || {};
+        if (!session.access_token || (session.expires_at || 0) * 1000 < Date.now()) session = (await activeSession()) || {};
+        token = session.access_token || '';
+      }
+      try {
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/web_free_month`, {
+          method: 'POST',
+          headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+          body: '{}',
+        });
+        const data = response.ok ? await response.json() : null;
+        free = data && data.ok && (!data.can || await checkoutKnowsFree()) ? data : null;
+        // the offer's rules in the Terms show once the offer is really there
+        document.querySelectorAll('[data-free-terms]').forEach((rules) => { rules.hidden = !free; });
+        if (free) write(FREE_KEY, JSON.stringify(free)); else forget(FREE_KEY);
+      } catch (e) { /* what the last visit knew stays */ }
+      return freeCan() ? free : null;
+    })();
+    return freeAsked;
+  }
+
+  // A plan on the poster: straight to the checkout, after signing up or logging in when needed.
+  async function claimFree(plan, button) {
+    if (button.disabled) return;
+    setBusy(button, true);
+    const session = signedIn() ? await activeSession() : null;
+    if (session === null) {
+      write(PICK_KEY, JSON.stringify({ plan, months: 1, free: true, at: Date.now() }));
+      toSignUp('', read(KNOWN_KEY) ? 'login' : 'signup');
+      return;
+    }
+    try {
+      const checkout = await loadCheckout();
+      setBusy(button, false);
+      promoBox.close();
+      checkout.open(plan, { months: 1, free: true });
+    } catch (e) {
+      setBusy(button, false);
+      button.querySelector('[data-plan-label]').textContent = 'Try again';
+    }
+  }
+
+  function paintFree() {
+    const now = describeCurrent(signedIn() ? storedProfile() : {});
+    const paid = Boolean(now.plan) && now.plan !== 'trial' && !now.ended;
+    const up = paid && now.plan === 'elite';   // Elite can go up to VIP now; VIP waits for its end
+    const pick = (id) => `<button class="fm-pick fm-pick--${id}" type="button" data-free-pick="${id}">
+          <span class="fm-pick-top">${ICONS[planById(id).icon]}<b>${planById(id).name}</b></span>
+          <span class="fm-pick-price"><s>${money(prices[id].month)}</s> $0</span>
+          <span class="fm-pick-go"><span data-plan-label>Claim ${planById(id).name}</span></span>
+        </button>`;
+    const lead = up ? `Your Elite plan runs until ${now.endsText}. Go up to VIP free today, or take your free month when Elite ends.`
+      : paid ? `Your ${now.name} plan runs until ${now.endsText}. Your free month is ready when it ends.`
+        : 'For everyone with an account at our partner brokers. Choose your plan:';
+    openPromo('month', `<button class="plans-x plans-x--in" type="button" data-promo-close aria-label="Close this offer">${ICONS.x}</button>
+      <div class="fm-art"><img src="${pageUrl('assets/free-month.webp')}" width="1000" height="1000" alt="FREE"></div>
+      <div class="fm-body">
+        <p class="fm-top"><span class="promo-chip">${ICONS.timer}Claim it until ${freeDay()}</span></p>
+        <h2 id="promo-title">1 month of <span class="text-gradient">VIP or Elite</span></h2>
+        <p class="fm-lead">${lead}</p>
+        ${paid && !up ? '' : `<div class="fm-picks${up ? ' fm-picks--one' : ''}">${pick('vip')}${up ? '' : pick('elite')}</div>`}
+        <p class="fm-brokers"><span>Partner brokers</span>${[['exness', 'Exness'], ['investizo', 'Investizo'], ['lirunex', 'Lirunex']]
+          .map(([id, name]) => `<span><img src="${pageUrl(`assets/broker-${id}.webp`)}" width="18" height="18" alt="">${name}</span>`).join('')}</p>
+        <button class="promo-later" type="button" data-promo-close>${paid && !up ? 'OK, got it' : 'Maybe later'}</button>
+        <p class="promo-small">No payment, one free month per person. It does not renew by itself. Trading gold has risk.</p>
+      </div>`);
+  }
+  document.addEventListener('click', (event) => {
+    if (!event.target.closest('[data-free-open]') || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    paintFree();
+  });
+
   /* the Affiliate program of the person logged in */
   let promo = null; // web_my_invites: code, invited, counted, earned, used, left, trial_days, friends
   const SHARE_TEXT = 'Try the RZGS-PRO gold bot free with my link:';
@@ -1077,17 +1215,26 @@
 
   // By itself: the welcome box at most every 6 hours while the offer runs, every 3 days after it; the invite box once
   // a day. Only when no other box is open and the page is in front.
-  function whenFree(run) {
+  function whenFree(run, after = 2800) {
     const go = () => {
       if (document.visibilityState !== 'visible') { document.addEventListener('visibilitychange', go, { once: true }); return; }
       if (document.querySelector('dialog[open]') || (promoBox && promoBox.open)) return;
       run();
     };
-    setTimeout(go, 2800);
+    setTimeout(go, after);
   }
   async function offerPromotion(profile, justLoggedIn) {
     const page = document.body.dataset.authPage;
     const last = seen();
+    // the free month: its poster when the site is first opened, once a day (a VIP client, who has to wait: once a week)
+    await loadFree();
+    if (freeCan()) {
+      if ((page && page !== 'dashboard') || justLoggedIn) return;
+      const now = describeCurrent(signedIn() ? storedProfile() : {});
+      if (Date.now() - (last.month || 0) < (now.plan === 'vip' && !now.ended ? 7 * DAY : DAY)) return;
+      whenFree(() => { markSeen('month'); paintFree(); }, 900);
+      return;
+    }
     if (!signedIn()) {
       if (page || read(KNOWN_KEY)) return;
       const wait = welcomeUntil() ? 6 * HOUR : 3 * DAY;
@@ -1180,6 +1327,13 @@
   buildNavMe();
   const profileLoaded = loadProfile();
   showBar();
+  // the offer began, changed or ended since the last visit: the bar says so
+  const freeKnew = freeCan();
+  loadFree().then(() => {
+    if (freeCan() === freeKnew) return;
+    if (bar) { bar.remove(); bar = null; }
+    showBar();
+  });
 
   // The plans come up by themselves only for someone with no plan running: no plan yet, or the plan or the free days
   // have ended (the owner, 2026-10-31). Anyone can open them at any time with a plans button.
@@ -1203,7 +1357,10 @@
     const picked = pick && planById(pick.plan) && Date.now() - pick.at < DAY ? pick : null;
     if (picked && picked.plan in billing) billing[picked.plan] = picked.months === 12 ? 12 : 1;
     profileLoaded.then((profile) => {
-      if (profile && needsPlan(profile)) whenPageIsReady(() => openPlans(picked ? picked.plan : null));
+      // the free month chosen before signing up: straight to its first step
+      if (profile && picked && picked.free) {
+        whenPageIsReady(() => loadCheckout().then((checkout) => checkout.open(picked.plan, { months: 1, free: true })).catch(() => openPlans(picked.plan)));
+      } else if (profile && needsPlan(profile)) whenPageIsReady(() => openPlans(picked ? picked.plan : null));
     });
   }
   whenPageIsReady(paintTrialDays);
@@ -1224,6 +1381,8 @@
     checkout: loadCheckout,
     // the promotions of the person logged in, once asked for (the checkout box shows the right number of free days)
     get promo() { return promo; },
+    // the free month: null when there is none for this person (the checkout box asks before it starts Elite or VIP)
+    freeMonth: loadFree,
     // the dashboard, right after the email was confirmed
     offer(profile) {
       if (needsPlan(profile)) openPlans();

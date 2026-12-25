@@ -183,10 +183,13 @@
 
   const paintLoading = () => paint(`<div class="co-loading" role="status">${SPINNER}<span>One moment...</span></div>`, { title: 'One moment', pose: 'rest' });
 
-  // A free month from the Affiliate program has no payment step (the order's amount is $0).
-  const freeMonth = () => Boolean(order && order.reward === 'free_month');
+  // A free month has no payment step (the order's amount is $0): from the Affiliate program, or the free month for
+  // partner broker accounts (25 Dec 2026). That one has the broker step for VIP too.
+  const partnerMonth = () => Boolean(order && order.reward === 'partner_month');
+  const freeMonth = () => partnerMonth() || Boolean(order && order.reward === 'free_month');
+  const stepsOf = (plan) => (partnerMonth() ? ['broker', 'mt5', 'bot'] : PLANS[plan].steps.filter((step) => !(step === 'pay' && freeMonth())));
   function rail(plan, at) {
-    const steps = PLANS[plan].steps.filter((step) => !(step === 'pay' && freeMonth()));
+    const steps = stepsOf(plan);
     const now = steps.indexOf(at);
     return `<ol class="co-rail" aria-label="Steps">${steps.map((step, index) => {
       const state = index < now ? 'done' : index === now ? 'now' : 'todo';
@@ -200,7 +203,7 @@
   const planLine = (plan) => {
     if (YEARLY.includes(plan) && order) {
       const price = freeMonth() ? '$0 · free month' : `${money(order.amount)} · ${yearly() ? '1 year' : '1 month'}`;
-      return `<p class="co-plan"><b>${PLANS[plan].name}</b> ${price} · ${plan === 'vip' ? 'up to 5 MT5 accounts · any broker' : '1 MT5 account'}</p>`;
+      return `<p class="co-plan"><b>${PLANS[plan].name}</b> ${price} · ${plan === 'vip' ? `up to 5 MT5 accounts · ${partnerMonth() ? 'partner broker' : 'any broker'}` : '1 MT5 account'}</p>`;
     }
     return `<p class="co-plan"><b>${PLANS[plan].name}</b> ${PLANS[plan].amount} · ${plan === 'trial' ? trialDays() : PLANS[plan].days} days · 1 MT5 account</p>`;
   };
@@ -211,7 +214,7 @@
     ? (p.months_free ? `${p.months_free} months free` : p.year_save > 0 ? `Save ${money(p.year_save)}` : '')
     : (p.year_off > 0 && p.year_save > 0 ? `Save ${p.year_off}%` : ''));
   function billSwitch() {
-    if (!order || !YEARLY.includes(order.plan)) return '';
+    if (!order || !YEARLY.includes(order.plan) || partnerMonth()) return '';
     const p = (allPrices && allPrices[order.plan]) || PRICE_DEFAULT[order.plan];
     // the order's own price for the length it has now, the other length at the price of the moment
     const [month, year] = yearly() ? [p.month, order.amount] : [order.amount, p.year];
@@ -228,6 +231,9 @@
     const text = `Hello, I need help with my RZGS-PRO order${order && order.id ? ` #${order.id}` : ''}.`;
     return `<p class="co-help">${words} <a href="https://t.me/sarannsadboi?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">Contact our team</a></p>`;
   };
+  // VIP on the free month: someone with no account at our brokers can still pay for any other broker.
+  const payInstead = () => (partnerMonth() && order.plan === 'vip'
+    ? `<p class="co-help">Another broker? <button class="co-back co-inline" type="button" data-co-pay-instead>Pay ${money(((allPrices && allPrices.vip) || PRICE_DEFAULT.vip).month)} a month for any broker</button></p>` : '');
   const agree = `<p class="plan-confirm-note">By continuing you agree to our <a href="${pageUrl('license')}">License Rules</a> and <a href="${pageUrl('terms')}">Terms &amp; Conditions</a>. Your plan does not renew by itself.</p>`;
 
   // A check that did not pass says "no" like a wrong password: the box turns red and shakes, the cursor goes back to it.
@@ -310,6 +316,7 @@
           ${mainButton('I Have Registered', 'type="button" data-co-registered')}
         </div>
       </div>
+      ${payInstead()}
       ${helpLine()}`, { title: 'Let\'s set up your bot', text: 'First, choose your broker. Everything happens right here, step by step.', pose: 'point' });
     paintBrokerGo();
   }
@@ -340,13 +347,14 @@
         <button class="btn btn-ghost btn-block co-ask" type="button" data-co-ask hidden>Ask our team to check</button>
         ${mainButton('Check My Account', 'type="submit"')}
         <button class="co-back" type="button" data-co-change-broker>Change broker</button>
+        ${payInstead()}
         ${helpLine()}
         ${agree}
       </form>`, { title: 'Now your email', text: 'It lets me check that your account is under our link.', pose: 'point' });
   }
 
   function paintMt5() {
-    const back = PLANS[order.plan].steps[0] !== 'mt5';
+    const back = stepsOf(order.plan)[0] !== 'mt5';
     // any broker (VIP): no broker can say whose number it is, so it is typed twice (the owner, 2026-11-19)
     const twice = order.plan === 'vip';
     const kept = takeTyped();
@@ -355,7 +363,9 @@
     paint(`${rail(order.plan, 'mt5')}${planLine(order.plan)}
       ${billSwitch()}
       <h2 id="co-title">Connect Your MT5</h2>
-      <p class="plan-confirm-lead">${twice
+      <p class="plan-confirm-lead">${partnerMonth()
+        ? `The login number of your ${(brokerById(order.broker) || { name: 'broker' }).name} account the bot will run on. It has to be a hedging account.`
+        : twice
         ? 'The login number of the account the bot will run on, at any broker. It has to be a hedging account that can trade gold.'
         : 'The login number of the account the bot will run on. It has to be a hedging account.'}</p>
       <form data-co-form="mt5" novalidate>
@@ -611,7 +621,7 @@
             </div>
             <p class="co-msg" data-co-vip-msg role="alert" hidden></p>
             <button class="btn btn-ghost btn-block" type="submit"><span data-plan-label>Add this account</span></button>
-            <p class="co-small">Any broker, a hedging account that can trade gold. An account stays on your plan once it is added; to change one, contact us.</p>
+            <p class="co-small">${licence.free_month ? `On your free month: another account of yours at ${(brokerById(String(licence.broker || '').toLowerCase()) || { name: 'the same broker' }).name}, opened with our link.` : 'Any broker, a hedging account that can trade gold.'} An account stays on your plan once it is added; to change one, contact us.</p>
           </form>
         </details>` : '<p class="co-small">All 5 accounts are in use. To change one, contact us.</p>'}
       </div>`;
@@ -659,6 +669,9 @@
     mt5_taken: 'This MT5 account is already used on another RZGS-PRO account. If it is yours, please contact us.',
     mt5_already: 'This MT5 account is already on your plan.',
     vip_full: 'All 5 accounts of your VIP plan are in use. To change one, please contact us.',
+    month_used: 'This broker email already had its free month on another RZGS-PRO account.',
+    mt5_not_ours: "We can't find this number under your broker account with our link. Check the number and try again.",
+    broker_down: 'Your broker did not answer just now. Please try again in a minute.',
     not_vip: 'More MT5 accounts come with the VIP plan.',
     plan_bad: 'This plan is not sold any more. Please choose another plan.',
     too_many: 'That is a lot of tries for one day. Please try again tomorrow, or contact us.',
@@ -827,6 +840,8 @@
       afterAction(result);
       return;
     }
+    // the free VIP month, paid instead for any broker
+    if (event.target.closest('[data-co-pay-instead]')) { paintLoading(); afterAction(await call('start', { plan: 'vip', months: 1, free: false })); return; }
     const paid = event.target.closest('[data-co-paid]');
     if (paid) { lookForPayment(paid, false); return; }
     if (event.target.closest('[data-co-save]')) { savePoster(); return; }
@@ -947,14 +962,21 @@
     } catch (e) { /* the first price is shown */ }
   }
 
+  // Is the free month for partner broker accounts there for this person? (plans.js asks the database)
+  async function freeOffer() {
+    try { return Boolean(window.rzgsPlans && window.rzgsPlans.freeMonth && (await window.rzgsPlans.freeMonth())); } catch (e) { return false; }
+  }
+
   window.rzgsCheckout = {
     // A plan button: starts the order, or takes it up again where it was. options.months: Elite or VIP for 1 or 12 months.
+    // options.free: the free month (not said: it is used when it is there for this person).
     async open(plan, options = {}) {
       openBox();
       paintLoading();
       typed = null;
       const months = YEARLY.includes(plan) && Number(options.months) === 12 ? 12 : 1;
-      const [result] = await Promise.all([call('start', YEARLY.includes(plan) ? { plan, months } : { plan }), loadLast(), loadPrices()]);
+      const free = YEARLY.includes(plan) && months === 1 && (options.free ?? await freeOffer());
+      const [result] = await Promise.all([call('start', YEARLY.includes(plan) ? { plan, months, ...(free ? { free: true } : {}) } : { plan }), loadLast(), loadPrices()]);
       afterAction(result);
     },
     // "Continue" on the dashboard.
@@ -962,7 +984,12 @@
       openBox();
       paintLoading();
       typed = null;
-      const [result] = await Promise.all([call('state'), loadLast(), loadPrices()]);
+      let [result] = await Promise.all([call('state'), loadLast(), loadPrices()]);
+      // an Elite month started before the free month began: it is free now
+      const o = result.order;
+      if (result.ok && o && o.plan === 'elite' && o.amount > 0 && Number(o.months) !== 12 && o.stage !== 'review' && await freeOffer()) {
+        result = await call('start', { plan: 'elite', months: 1, free: true });
+      }
       afterAction(result);
     },
     // Asked before anything changes. The days left are gone (the owner, 2026-10-31).
